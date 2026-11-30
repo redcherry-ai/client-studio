@@ -29,6 +29,8 @@ revoke execute on function private.can_access_job_request(uuid) from public, ano
 grant execute on function private.can_access_job_request(uuid) to authenticated;
 
 alter table public.organisations alter column created_by set default auth.uid();
+alter table public.invitations alter column invited_by set default auth.uid();
+alter table public.artwork_approval_permissions alter column granted_by set default auth.uid();
 alter table public.projects alter column created_by set default auth.uid();
 alter table public.organisation_memberships alter column created_by set default auth.uid();
 alter table public.project_memberships alter column added_by set default auth.uid();

@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Placeholder Red Cherry brand tokens — replace with the final brand
+ * specification when supplied (logo + exact colour values).
+ */
+@theme {
+  --color-cherry-50: #fbf2f4;
+  --color-cherry-100: #f5e1e6;
+  --color-cherry-200: #e9bfca;
+  --color-cherry-500: #b3264d;
+  --color-cherry-600: #9e1f43;
+  --color-cherry-700: #8c1c3a;
+  --color-cherry-800: #6e1530;
+  --color-cherry-900: #4c0f22;
+
+  --color-paper: #f8f5f3;
+  --color-surface: #ffffff;
+  --color-ink: #2b2523;
+  --color-ink-soft: #5f5753;
+  --color-ink-faint: #8a817c;
+  --color-line: #ebe3df;
+
+  --color-ok-50: #eef7f1;
+  --color-ok-700: #2c6b45;
+  --color-warn-50: #fdf5e8;
+  --color-warn-700: #8a5a12;
+  --color-info-50: #eef3f8;
+  --color-info-700: #345a7f;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cherry-600);
+  outline-offset: 2px;
 }

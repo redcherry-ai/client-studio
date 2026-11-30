@@ -127,6 +127,7 @@ create table public.project_memberships (
   added_by         uuid references public.profiles (id),
   created_at       timestamptz not null default now(),
   primary key (project_id, user_id),
+  foreign key (user_id) references public.profiles (id),
   foreign key (project_id, organisation_id) references public.projects (id, organisation_id) on delete cascade,
   foreign key (organisation_id, user_id) references public.organisation_memberships (organisation_id, user_id) on delete cascade
 );
@@ -252,6 +253,7 @@ create table public.artwork_feedback (
   idempotency_key     uuid not null unique,
   created_at          timestamptz not null default now(),
   check (body is not null or attachment_file_id is not null),
+  foreign key (project_id, organisation_id) references public.projects (id, organisation_id),
   foreign key (artwork_version_id, organisation_id) references public.artwork_versions (id, organisation_id),
   foreign key (artwork_version_id, project_id) references public.artwork_versions (id, project_id),
   foreign key (attachment_file_id, organisation_id) references public.project_files (id, organisation_id)
@@ -272,6 +274,7 @@ create table public.artwork_approval_permissions (
   revoked_at       timestamptz,
   revoked_by       uuid references public.profiles (id),
   revoke_reason    text check (char_length(revoke_reason) <= 500),
+  foreign key (user_id) references public.profiles (id),
   foreign key (organisation_id, user_id) references public.organisation_memberships (organisation_id, user_id),
   foreign key (project_id, organisation_id) references public.projects (id, organisation_id)
 );
@@ -320,6 +323,7 @@ create table public.artwork_approvals (
   idempotency_key      uuid not null unique,
   approved_at          timestamptz not null default now(),
   unique (artwork_version_id, approver_id),
+  foreign key (project_id, organisation_id) references public.projects (id, organisation_id),
   foreign key (artwork_version_id, organisation_id) references public.artwork_versions (id, organisation_id),
   foreign key (artwork_version_id, project_id) references public.artwork_versions (id, project_id)
 );

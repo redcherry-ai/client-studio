@@ -1,0 +1,47 @@
+import Link from 'next/link';
+import type { CurrentUser } from '@/lib/auth/dal';
+import { Logo } from './ui';
+
+export function AppHeader({ user, nav }: { user: CurrentUser; nav: Array<{ href: string; label: string }> }) {
+  const name = user.fullName ?? user.email;
+  return (
+    <header className="border-b border-line bg-surface/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
+        <Link href={user.isAdmin ? '/admin' : '/dashboard'} aria-label="Red Cherry Client Studio home"><Logo /></Link>
+        <nav aria-label="Main" className="order-3 flex w-full gap-1 overflow-x-auto text-sm sm:order-2 sm:w-auto">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="order-2 flex items-center gap-3 text-sm sm:order-3">
+          <Link href="/account" className="hidden max-w-[14rem] truncate text-ink-soft hover:text-cherry-800 sm:block" title={user.email}>
+            {name}
+          </Link>
+          <form action="/auth/signout" method="post">
+            <button className="rounded-full border border-line px-3 py-1.5 text-ink-soft hover:border-cherry-200 hover:text-cherry-800">Sign out</button>
+          </form>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function AuthShell({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle?: React.ReactNode }) {
+  return (
+    <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="mb-8 flex justify-center"><Logo /></div>
+        <div className="rounded-3xl border border-line bg-surface p-7 shadow-[0_20px_50px_-30px_rgba(110,21,48,0.35)] sm:p-9">
+          <h1 className="font-display text-2xl tracking-tight">{title}</h1>
+          {subtitle && <div className="mt-2 text-sm text-ink-soft">{subtitle}</div>}
+          <div className="mt-7">{children}</div>
+        </div>
+        <p className="mt-6 text-center text-xs text-ink-faint">
+          Private portal for Red Cherry Marketing &amp; Design clients · <Link href="/privacy" className="underline hover:text-cherry-800">Privacy</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

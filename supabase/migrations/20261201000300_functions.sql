@@ -642,8 +642,9 @@ begin
   on conflict (organisation_id, user_id)
   do update set role = excluded.role, status = 'active';
 
+  -- The token hash is kept so a re-used link can say "already accepted";
+  -- it can never be redeemed again because accepted_at is now set.
   update public.invitations set accepted_at = now(), accepted_by = v_uid where id = v_inv.id;
-  delete from private.invitation_tokens where invitation_id = v_inv.id;
 
   perform private.log_activity('invitation.accepted', 'invitations', v_inv.id::text, v_inv.organisation_id);
   return v_inv.organisation_id;
