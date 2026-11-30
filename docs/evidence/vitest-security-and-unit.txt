@@ -1,0 +1,121 @@
+ RUN  v5.1.2 /home/user/red-cherry-client-studio
+ ✓ |unit| src/lib/invitations/token.test.ts > invitation tokens > are 256-bit, URL-safe and unique 16ms
+ ✓ |unit| src/lib/invitations/token.test.ts > invitation tokens > hash matches the database sha256(convert_to(token, UTF8)) 1ms
+ ✓ |unit| src/lib/invitations/token.test.ts > invitation tokens > rejects malformed tokens 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > email templates > invitation contains the link, organisation and role, and escapes HTML 22ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > email templates > approval notification names the project and version but carries no attachment 1ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /admin -> /admin 2ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /dashboard?x=1 -> /dashboard?x=1 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > https://evil.example -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > //evil.example -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /\evil.example -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > javascript:alert(1) -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /ok
+Set-Cookie: x -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > undefined -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > password policy > requires 12+ characters with letters and numbers 1ms
+ ✓ |unit| src/lib/validation.test.ts > password policy > requires matching confirmation 1ms
+ ✓ |unit| src/lib/validation.test.ts > email + slug normalisation > lower-cases and trims email 0ms
+ ✓ |unit| src/lib/validation.test.ts > email + slug normalisation > rejects junk 0ms
+ ✓ |unit| src/lib/validation.test.ts > email + slug normalisation > slugifies organisation names 0ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > buckets are private with a 100 MB per-file limit 8ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > a client can upload only into a quarantine slot they registered 87ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > a contributor cannot register uploads against an unassigned project or another organisation 17ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > clients cannot upload into the released bucket or register files as already clean 11ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > clients and anonymous users cannot read or list storage objects directly 66ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > files larger than 100 MB are rejected by the storage layer 1228ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > the database refuses metadata for files over 100 MB 7ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > session controls > a deactivated user loses all data access immediately, even with an unexpired session 318ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > session controls > once MFA is enrolled, an aal1 session sees nothing until the second factor is verified 351ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > notification outbox > duplicate events are de-duplicated by key 18ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > notification outbox > failed deliveries back off, are recorded, become dead after max attempts, and are visible to admins 41ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > notification outbox > concurrent workers never claim the same notification twice 10ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > only administrators can issue invitations 19ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > issuing an invitation queues an email without storing any token 30ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > invitee gets exactly the role in the invitation, once 196ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > a token cannot be redeemed by a different signed-in user 212ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > expired invitations are rejected 181ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > revoked invitations are rejected 187ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > resending rotates the token: the old link stops working 199ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > administrators cannot tamper with an invitation beyond revoking it 9ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > only one open invitation per email per organisation 11ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > garbage or missing tokens are rejected uniformly 180ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a client manager without the approver permission cannot approve 32ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a contributor without the approver permission cannot approve 22ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a designated approver cannot approve another organisation's artwork 21ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a project-scoped approver cannot approve other projects in the same organisation 40ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > requires explicit confirmation and the current declaration wording 14ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > a designated approver approves the current published version 12ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > retrying with the same idempotency key returns the same record (no duplicate) 10ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > records an audit event and queues an immediate notification to every administrator 7ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > approval records are immutable — even for the service role 8ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > the approval is visible to the project team and administrators, but not other organisations 38ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — version currency > replacement artwork requires fresh approval; superseded versions cannot be approved 43ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — version currency > draft and withdrawn versions cannot be approved 13ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — version currency > artwork whose file has not been released by the malware scan cannot be approved 18ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > a revoked approver can no longer approve 201ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > deactivating a membership revokes approval authority automatically 199ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > a deactivated account cannot approve even with a still-valid session token 182ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > approval is refused once the organisation is archived 205ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot self-register (public sign-up disabled) 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read organisations 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read organisation_memberships 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read projects 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read project_memberships 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read job_requests 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read project_messages 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read project_files 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_versions 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_feedback 2ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_approval_permissions 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_approvals 2ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read internal_notes 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read activity_events 2ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read profiles 2ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read invitations 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read notification_outbox 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read notification_deliveries 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read approval_declarations 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot call privileged functions 8ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in organisations 35ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in organisation_memberships 47ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in projects 45ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in project_memberships 17ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in job_requests 11ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in project_messages 30ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in project_files 57ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_versions 57ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_feedback 16ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_approval_permissions 25ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_approvals 11ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in internal_notes 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in activity_events 11ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager cannot see Alpha people 47ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Alpha users see no Bravo projects, files or approvals 1093ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager cannot write into Alpha 19ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > a Bravo row cannot be re-parented onto an Alpha project (composite FK) 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager cannot update or delete Alpha data 7ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client manager sees every project of their organisation 46ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client contributor sees only assigned projects 159ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client contributor cannot create job requests (managers only) 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client manager can create a draft job request but not pre-submit or attach it to a project 19ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > internal notes are invisible to every client role 38ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > draft proofs are hidden from clients 10ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > notification outbox and invitations are invisible to clients 11ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot make themselves a Red Cherry administrator 21ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > can edit their own name, but not their email or account status 30ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot change their organisation role or membership 15ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > a client manager is NOT automatically an approver and cannot grant approval authority 9ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot create, alter or delete formal approval records directly 22ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot create organisations, projects or publish artwork 20ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > invitation token hashes are unreachable through the API, even for administrators 19ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot write to the audit trail or the notification outbox 13ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > clients cannot use the "private" helper schema through the API 2ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > administrator can manage roles; changes are audited 12ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > administrator cannot deactivate their own account 5ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > approval permissions can only be revoked, never edited or reinstated 23ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > approval authority cannot be granted to someone outside the organisation 4ms
+ Test Files  8 passed (8)
+      Tests  115 passed (115)
+   Start at  22:10:02
+   Duration  12.52s (tests 97%, import 3%)

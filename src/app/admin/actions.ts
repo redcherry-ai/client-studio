@@ -26,7 +26,11 @@ const fail = (message: string): ActionState => ({ ok: false, message });
 function kickOutbox() {
   after(async () => {
     try {
-      await dispatchOutbox(20);
+      // Drain in bounded batches so a backlog cannot delay a new email.
+      for (let i = 0; i < 5; i++) {
+        const { claimed } = await dispatchOutbox(25);
+        if (claimed < 25) break;
+      }
     } catch (e) {
       console.error('[outbox] immediate dispatch failed; scheduled worker will retry', e);
     }

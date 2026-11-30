@@ -1,0 +1,60 @@
+# Red Cherry Client Studio
+
+Private client collaboration and artwork approval portal for **Red Cherry Marketing & Design** (New Zealand).
+
+**Status:** Stage 1 (Foundation & Security) complete — see [`docs/stage-1-report.md`](docs/stage-1-report.md).
+
+Stack: Next.js 16 (App Router, TypeScript, React 19), Tailwind CSS 4, Supabase (Postgres + RLS, Auth, Storage), Resend, Vercel.
+
+## Confirmed requirements (do not change without approval)
+1. Maximum individual upload: **100 MB** (bucket limit + DB constraint + tests).
+2. Formal artwork approval by **designated client approvers only** (`artwork_approval_permissions` + `approve_artwork()`).
+3. **Immediate** administrator email for new requests, feedback and approvals (durable outbox, dispatched straight after the action).
+4. **Invitation-only** registration controlled by Red Cherry administrators.
+
+## Quick start (local, free)
+```bash
+npm install
+```
+```bash
+npm run db:start
+```
+```bash
+node scripts/write-local-env.mjs && node --env-file=.env.local scripts/seed-demo.mjs
+```
+```bash
+npm run dev
+```
+Then open http://localhost:3000. Local email: http://127.0.0.1:54324.
+
+## Tests
+```bash
+npm test
+```
+```bash
+npm run build && npm run test:e2e
+```
+
+## Documentation
+| Doc | |
+|---|---|
+| [Architecture](docs/architecture.md) | layers, decisions, flows, security controls |
+| [Database](docs/database.md) | data model and constraints |
+| [Permission matrix](docs/permission-matrix.md) | who can do what, and where it is enforced |
+| [Privacy & compliance](docs/privacy-and-compliance.md) | NZ Privacy Act 2020 considerations (draft) |
+| [Setup & deployment](docs/deployment.md) | local setup, environments, production checklist |
+| [Implementation plan](docs/implementation-plan.md) | Stage 1–4 milestones |
+| [Stage 1 report](docs/stage-1-report.md) | test evidence, decisions needed, outstanding work |
+
+## Layout
+```
+supabase/migrations/   schema, RLS, functions, storage policies (source of truth for security)
+src/proxy.ts           session refresh + signed-out redirect
+src/lib/auth/          data access layer (requireUser / requireAdmin), MFA helpers
+src/lib/supabase/      user-scoped client, privileged admin client (server-only), generated types
+src/lib/notifications/ outbox dispatcher, email templates, transports
+src/app/               pages and server actions (admin/, dashboard/, invite/, login/, account/)
+tests/security/        API-level security acceptance suite (two demo organisations)
+tests/e2e/             Playwright browser journeys
+scripts/               create-admin, seed-demo (local only), write-local-env
+```

@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [desktop] › tests/e2e/stage1.spec.ts:12:5 › signed-out visitors are sent to sign in; there is no public sign-up (372ms)
+  ✓  2 [desktop] › tests/e2e/stage1.spec.ts:21:5 › wrong password gives a generic error (287ms)
+  ✓  3 [desktop] › tests/e2e/stage1.spec.ts:29:5 › full invitation journey: admin creates client, invites, invitee activates account (3.6s)
+  ✓  4 [desktop] › tests/e2e/stage1.spec.ts:91:5 › tenant isolation in the UI: each client sees only their own projects (1.3s)
+  ✓  5 [desktop] › tests/e2e/stage1.spec.ts:112:5 › deactivating an account cuts off an active session immediately (3.2s)
+  ✓  6 [desktop] › tests/e2e/stage1.spec.ts:146:5 › password reset by email (997ms)
+  ✓  7 [desktop] › tests/e2e/stage1.spec.ts:170:5 › optional two-step verification: enrol, then a code is required at sign-in (1.9s)
+
+  7 passed (12.1s)

@@ -1,0 +1,3 @@
+eslint: 0 problems
+tsc: 0 errors
+found 0 vulnerabilities
