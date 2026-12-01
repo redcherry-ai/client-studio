@@ -6,10 +6,12 @@ import { Discussion } from '@/components/discussion';
 import { MoodboardBuilder } from '@/components/moodboard-builder';
 import { PortalFrame } from '@/components/portal-frame';
 import { ProjectFiles } from '@/components/project-files';
+import { ProofPackageList } from '@/components/proofs';
 import { Badge, Card, CardTitle, Notice, PageHeader, StatusBadge } from '@/components/ui';
 import { requireUser } from '@/lib/auth/dal';
 import { CLIENT_ACTION_TEXT, CLOSED_STATUSES, formatDate, type ProjectStatus } from '@/lib/labels';
 import { loadProject } from '@/lib/projects';
+import { loadPackages } from '@/lib/proofs';
 import type { BoardItem } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
@@ -23,6 +25,7 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const p = await loadProject(supabase, id, { admin: false });
   if (!p) notFound();
+  const packages = await loadPackages(supabase, id);
   const pr = p.project;
   const closed = CLOSED_STATUSES.includes(pr.status as ProjectStatus);
   const action = CLIENT_ACTION_TEXT[pr.status as ProjectStatus];
@@ -39,7 +42,7 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
         description={<span className="inline-flex flex-wrap items-center gap-2"><StatusBadge status={pr.status} />{pr.category && <Badge>{pr.category.name}</Badge>}</span>} />
 
       <nav className="mb-6 flex flex-wrap gap-1 text-sm" aria-label="Sections">
-        {[['#overview', 'Overview'], ['#files', 'Files & Approvals'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#activity', 'Activity']].map(([h, l]) => (
+        {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#activity', 'Activity']].map(([h, l]) => (
           <a key={h} href={h} className="rounded-full px-3 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">{l}</a>))}
       </nav>
 
@@ -54,12 +57,12 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
               <div><dt className="text-ink-faint">Your Red Cherry contact</dt><dd>{contact?.full_name ?? contact?.email ?? 'Red Cherry team'}</dd></div>
             </dl>
           </Card>
+          <Card id="proofs">
+            <CardTitle>Proofs for review</CardTitle>
+            <ProofPackageList packages={packages} projectId={id} admin={false} />
+          </Card>
           <Card id="files">
-            <CardTitle>Files &amp; Approvals</CardTitle>
-            <div className="mb-6 rounded-xl border border-dashed border-line bg-paper/60 p-4 text-sm text-ink-soft">
-              <p className="font-medium text-ink">Artwork proofs</p>
-              <p className="mt-1">Proofs for you to review and approve will appear here.</p>
-            </div>
+            <CardTitle>Files</CardTitle>
             <ProjectFiles projectId={id} files={p.files} admin={false} currentUserId={user.id} maxMb={maxMb} canUpload={!closed} />
           </Card>
           {p.board && (

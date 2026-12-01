@@ -37,6 +37,8 @@ describe('proof packages and versions', () => {
     expect((await w.managerA.client.from('artwork_versions').select('id').eq('id', draft.id)).data).toEqual([]);
     expect((await w.managerA.client.from('artwork_version_files').select('file_id').eq('artwork_version_id', draft.id)).data).toEqual([]);
 
+    await service.from('artwork_version_files').delete().eq('artwork_version_id', draft.id).throwOnError();
+    await service.from('artwork_versions').delete().eq('id', draft.id).throwOnError(); // one draft per package
     const v1 = await directVersion({ org: w.orgA.id, project: w.projA1.id, pkg: pkg.id, files: [await releasedProof(w.orgA.id, w.projA1.id)], n: 1, publish: true, by: w.admin.id });
     expect((await w.managerA.client.from('proof_packages').select('status, current_version_id').eq('id', pkg.id).single()).data)
       .toEqual({ status: 'awaiting_client_review', current_version_id: v1.id });
@@ -52,8 +54,8 @@ describe('proof packages and versions', () => {
     expect((await w.managerA.client.from('artwork_versions').insert(row)).error).not.toBeNull();
     expect((await w.managerA.client.from('proof_packages').insert({ organisation_id: w.orgA.id, project_id: w.projA1.id, title: 'Rogue' })).error).not.toBeNull();
     expect((await w.managerA.client.from('artwork_version_files').insert({ artwork_version_id: w.verA1.id, organisation_id: w.orgA.id, file_id: w.fileA1.id })).error).not.toBeNull();
-    // Admin can create a draft package (title/description) — publishing comes in Milestone 2.
-    expect((await w.admin.client.from('proof_packages').insert({ organisation_id: w.orgA.id, project_id: w.projA1.id, title: 'Brochure' })).error).toBeNull();
+    // Even admins create packages only through create_proof_package() (Milestone 2).
+    expect((await w.admin.client.from('proof_packages').insert({ organisation_id: w.orgA.id, project_id: w.projA1.id, title: 'Brochure' })).error).not.toBeNull();
   });
 
   it('published files and version details are frozen for everyone, including the service role', async () => {

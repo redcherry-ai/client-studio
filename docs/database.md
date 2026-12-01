@@ -81,3 +81,5 @@ Workflow functions: `submit_job_request`, `request_more_information`, `add_job_r
 | `website_pages` | Website page list per package | admin write; members read once published; path/URL validated |
 | `launch_checklist_templates`, `website_launch_checks` | Configurable launch checklist | Red Cherry only |
 | Vault secret per website package | Staging username/password | `set_staging_credentials` (admin), `reveal_staging_credentials` (project members, published packages only); both audited, values never logged or emailed |
+
+Stage 3 Milestone 2 functions (migration 018, admin only): `create_proof_package`, `save_draft_version`, `add_version_file`, `remove_version_file`, `discard_draft_version`, `publish_artwork_version(version, idempotency_key)`. Packages can no longer be inserted directly; at most one draft version per package.

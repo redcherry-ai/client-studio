@@ -50,9 +50,9 @@ export function ProjectFiles({ projectId, files, admin, currentUserId, maxMb, ca
                   <p className="text-xs text-ink-faint">{formatBytes(f.size_bytes)} · {f.uploader?.is_admin ? 'Red Cherry' : (f.uploader?.full_name ?? f.uploader?.email ?? '')} · {formatDateTime(f.created_at)}</p>
                 </div>
                 {statusBadge(f)}
-                {admin && (f.client_visible ? <Badge tone="success">Shared</Badge> : <Badge tone="muted">Internal only</Badge>)}
+                {admin && (f.category === 'proof' ? (f.client_visible ? <Badge tone="success">Published</Badge> : <Badge tone="muted">Not published</Badge>) : f.client_visible ? <Badge tone="success">Shared</Badge> : <Badge tone="muted">Internal only</Badge>)}
                 {f.status === 'available' && <a href={`/api/files/${f.id}/download`} className="rounded-full px-3 py-1.5 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>}
-                {admin && f.category !== 'working_file' && f.status !== 'rejected' && (
+                {admin && f.category !== 'working_file' && f.category !== 'proof' && f.status !== 'rejected' && (
                   <button type="button" disabled={pending} className={cn(buttonStyles.ghost, 'px-2 py-1 text-xs')}
                     onClick={() => start(async () => { const r = await setFileVisibilityAction(f.id, !f.client_visible, projectId); setError(r?.ok ? null : r?.message ?? null); router.refresh(); })}>
                     {f.client_visible ? 'Make internal' : 'Share with client'}

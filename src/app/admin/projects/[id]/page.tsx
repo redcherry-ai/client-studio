@@ -5,15 +5,18 @@ import { ActivityList } from '@/components/activity-list';
 import { Discussion } from '@/components/discussion';
 import { MoodboardBuilder } from '@/components/moodboard-builder';
 import { ProjectFiles } from '@/components/project-files';
+import { ProofPackageList } from '@/components/proofs';
 import { Badge, ButtonLink, Card, CardTitle, Notice, PageHeader, StatusBadge, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
 import { PRIORITY_LABELS, ROLE_LABELS, formatDate, formatDateTime } from '@/lib/labels';
 import { loadProject } from '@/lib/projects';
+import { loadPackages } from '@/lib/proofs';
 import type { BoardItem } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { addProjectMemberAction, removeProjectMemberAction, setProjectStatusAction } from '@/app/projects/actions';
 import { InternalNoteForm, ProjectForm } from '../forms';
+import { NewPackageForm } from './proofs/forms';
 
 export const metadata: Metadata = { title: 'Project' };
 
@@ -25,11 +28,12 @@ export default async function AdminProjectPage({ params, searchParams }: { param
   const p = await loadProject(supabase, id, { admin: true });
   if (!p) notFound();
   const pr = p.project;
-  const [{ data: categories }, { data: admins }, { data: orgMembers }] = await Promise.all([
+  const [{ data: categories }, { data: admins }, { data: orgMembers }, packages] = await Promise.all([
     supabase.from('project_categories').select('id, name').order('sort_order'),
     supabase.from('profiles').select('id, full_name, email').eq('is_admin', true).eq('status', 'active'),
     supabase.from('organisation_memberships').select('user_id, role, user:profiles!organisation_memberships_user_id_fkey!inner(full_name, email, status)')
       .eq('organisation_id', pr.organisation.id).eq('status', 'active'),
+    loadPackages(supabase, id),
   ]);
   const memberIds = new Set(p.members.map((m) => m.user_id));
   const contributors = (orgMembers ?? []).filter((m) => m.role === 'client_contributor' && m.user.status === 'active');
@@ -54,7 +58,7 @@ export default async function AdminProjectPage({ params, searchParams }: { param
         </div>} />
 
       <nav className="mb-6 flex flex-wrap gap-1 text-sm" aria-label="Sections">
-        {[['#overview', 'Overview'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#notes', 'Internal notes'], ['#activity', 'Activity']].map(([h, l]) => (
+        {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#notes', 'Internal notes'], ['#activity', 'Activity']].map(([h, l]) => (
           <a key={h} href={h} className={buttonStyles.ghost}>{l}</a>))}
       </nav>
 
@@ -65,6 +69,14 @@ export default async function AdminProjectPage({ params, searchParams }: { param
             <ProjectForm projectId={id} categories={categories ?? []}
               admins={(admins ?? []).map((a) => ({ id: a.id, name: a.full_name ?? a.email }))}
               initial={{ ...pr, priority: pr.priority, status: pr.status }} />
+          </Card>
+          <Card id="proofs">
+            <CardTitle>Proofs &amp; previews</CardTitle>
+            <ProofPackageList packages={packages} projectId={id} admin />
+            <details className="mt-4 rounded-2xl border border-line bg-paper/50 p-4" open={packages.length === 0}>
+              <summary className="cursor-pointer text-sm font-semibold">New artwork proof or website preview</summary>
+              <div className="mt-3"><NewPackageForm projectId={id} /></div>
+            </details>
           </Card>
           <Card id="files">
             <CardTitle>Files</CardTitle>

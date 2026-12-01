@@ -1,0 +1,157 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { randomUUID } from 'node:crypto';
+import { ProofStatusBadge, VersionHistory } from '@/components/proofs';
+import { Badge, Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
+import { requireAdmin } from '@/lib/auth/dal';
+import { ROLE_LABELS, formatDate } from '@/lib/labels';
+import { draftOf, loadPackage, nextNumber } from '@/lib/proofs';
+import { maxUploadMb } from '@/lib/uploads';
+import { createClient } from '@/lib/supabase/server';
+import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
+import {
+  DraftDetailsForm, DraftFiles, GrantApproverForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
+} from '../forms';
+
+export const metadata: Metadata = { title: 'Proof' };
+
+export default async function AdminProofPage({ params, searchParams }: { params: Promise<{ id: string; pkg: string }>; searchParams: Promise<{ published?: string }> }) {
+  await requireAdmin();
+  const { id, pkg: pkgId } = await params;
+  const published = Number((await searchParams).published) || null;
+  const supabase = await createClient();
+  const pkg = await loadPackage(supabase, pkgId);
+  if (!pkg || pkg.project_id !== id) notFound();
+  const website = pkg.proof_type === 'website_preview';
+
+  const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
+    supabase.from('projects').select('id, title, reference, organisation:organisations!inner(id, name)').eq('id', id).single(),
+    supabase.from('organisation_memberships').select('user_id, role, user:profiles!organisation_memberships_user_id_fkey!inner(full_name, email, status)')
+      .eq('organisation_id', pkg.organisation_id).eq('status', 'active'),
+    supabase.from('project_memberships').select('user_id').eq('project_id', id),
+    supabase.from('proof_package_reviewers').select('user_id').eq('proof_package_id', pkgId),
+    supabase.from('artwork_approval_permissions').select('id, user_id, project_id, proof_package_id, user:profiles!artwork_approval_permissions_user_id_fkey(full_name, email)')
+      .eq('organisation_id', pkg.organisation_id).is('revoked_at', null),
+    website ? supabase.from('website_pages').select('id, title, path').eq('proof_package_id', pkgId).is('archived_at', null).order('sort_order') : Promise.resolve({ data: [] as { id: string; title: string; path: string }[] }),
+    website ? supabase.from('website_launch_checks').select('id, label, is_done').eq('proof_package_id', pkgId).order('sort_order') : Promise.resolve({ data: [] as { id: string; label: string; is_done: boolean }[] }),
+  ]);
+  if (!project) notFound();
+
+  const assignedIds = new Set((assigned ?? []).map((a) => a.user_id));
+  // Everyone who can see this project: the organisation's managers + assigned contributors.
+  const people = (members ?? [])
+    .filter((m) => m.user.status === 'active' && (m.role === 'client_manager' || assignedIds.has(m.user_id)))
+    .map((m) => ({ id: m.user_id, name: m.user.full_name ?? m.user.email, role: ROLE_LABELS[m.role as keyof typeof ROLE_LABELS] }));
+  const approvers = (perms ?? []).filter((p) => (p.project_id === null || p.project_id === id) && (p.proof_package_id === null || p.proof_package_id === pkgId));
+  const approverIds = new Set(approvers.map((a) => a.user_id));
+  const scope = (p: { project_id: string | null; proof_package_id: string | null }) => (p.proof_package_id ? 'this proof only' : p.project_id ? 'this project' : 'all projects');
+
+  const draft = draftOf(pkg);
+  const draftFiles = (draft?.files ?? []).map((f) => ({
+    file_id: f.file_id, file_role: f.file_role, name: f.file?.original_filename ?? f.original_filename ?? 'file',
+    size: f.file?.size_bytes ?? f.size_bytes ?? 0, status: f.file?.status ?? 'quarantined',
+  }));
+  const notReady = draftFiles.some((f) => f.status !== 'available');
+  const reason = !draft ? undefined
+    : website && (!draft.preview_url || !draft.deployment_ref) ? 'Save the preview URL and deployment reference first.'
+    : !website && !draftFiles.some((f) => f.file_role === 'artwork') ? 'Add at least one artwork file.'
+    : notReady ? 'Waiting for the security check on every file. Refresh in a moment.'
+    : undefined;
+  const maxMb = maxUploadMb();
+  const n = nextNumber(pkg);
+
+  return (
+    <>
+      <p className="mb-4 text-sm"><Link href={`/admin/projects/${id}#proofs`} className="text-ink-soft hover:text-cherry-800">← {project.title}</Link></p>
+      <PageHeader eyebrow={`${project.organisation.name} · ${project.reference} · ${website ? 'Website preview' : 'Artwork proof'}`} title={pkg.title}
+        description={<span className="inline-flex flex-wrap items-center gap-2"><ProofStatusBadge status={pkg.status} />
+          {website && pkg.website_name && <Badge>{pkg.website_name}</Badge>}
+          {website && pkg.staging_origin && <span className="text-sm text-ink-soft">Staging: {pkg.staging_origin}</span>}</span>} />
+      {published && <div className="mb-6"><Notice tone="success">Version {published} published. The client has been emailed.</Notice></div>}
+      {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-6">
+          <Card id="draft" className="border-cherry-700/20">
+            <CardTitle action={draft && <form action={discardDraftAction.bind(null, id, pkgId, draft.id)}><button className={`${buttonStyles.ghost} px-2 py-1 text-xs`}>Discard draft</button></form>}>
+              {draft ? `Draft of version ${n}` : 'Next version'} <Badge tone="muted">Not visible to the client</Badge>
+            </CardTitle>
+            {!draft ? (
+              <form action={startDraftAction.bind(null, id, pkgId)} className="space-y-2">
+                <p className="text-sm text-ink-soft">{pkg.versions.length ? `Start version ${n} when the revised ${website ? 'preview' : 'artwork'} is ready.` : `Start version 1 to add ${website ? 'the preview link' : 'files'}.`}</p>
+                <button className={buttonStyles.primary}>Start version {n}</button>
+              </form>
+            ) : (
+              <div className="space-y-6">
+                <DraftDetailsForm projectId={id} pkgId={pkgId} website={website} initial={draft} />
+                <div>
+                  <h3 className="mb-2 text-sm font-semibold">{website ? 'Screenshots and supporting files (optional)' : 'Files'}</h3>
+                  <DraftFiles projectId={id} pkgId={pkgId} versionId={draft.id} website={website} files={draftFiles} maxMb={maxMb} />
+                </div>
+                <PublishForm projectId={id} pkgId={pkgId} versionId={draft.id} idempotencyKey={randomUUID()} nextNumber={n} ready={!reason} reason={reason} />
+              </div>
+            )}
+          </Card>
+
+          <Card id="history">
+            <CardTitle>Version history</CardTitle>
+            <VersionHistory versions={pkg.versions} website={website} admin />
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card>
+            <CardTitle>Reviewers</CardTitle>
+            <ReviewersForm projectId={id} pkgId={pkgId} orgId={pkg.organisation_id} people={people} selected={(reviewers ?? []).map((r) => r.user_id)} />
+          </Card>
+          <Card>
+            <CardTitle>Who can approve</CardTitle>
+            {approvers.length === 0 && <p className="text-sm text-ink-soft">No one at {project.organisation.name} can approve this yet.</p>}
+            <ul className="space-y-1 text-sm">
+              {approvers.map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-2" data-testid="approver">
+                  <span>{a.user?.full_name ?? a.user?.email} <span className="text-ink-faint">· {scope(a)}</span></span>
+                  {a.proof_package_id && <form action={revokeApproverAction.bind(null, id, pkgId, a.id)}><button className={`${buttonStyles.ghost} px-2 py-1 text-xs`}>Remove</button></form>}
+                </li>
+              ))}
+            </ul>
+            <GrantApproverForm projectId={id} pkgId={pkgId} orgId={pkg.organisation_id} people={people.filter((p) => !approverIds.has(p.id))} />
+            <p className="mt-3 text-xs text-ink-faint">Organisation-wide and project approvers are managed on the client&apos;s page.</p>
+          </Card>
+          {website && (
+            <>
+              <Card>
+                <CardTitle>Staging login</CardTitle>
+                <StagingCredentialsForm projectId={id} pkgId={pkgId} saved={Boolean(pkg.staging_credential_secret_id)} />
+              </Card>
+              <Card>
+                <CardTitle>Pages to review</CardTitle>
+                <ul className="mb-3 space-y-1 text-sm">
+                  {(pages ?? []).length === 0 && <li className="text-ink-faint">No pages listed. Clients can still give general feedback.</li>}
+                  {(pages ?? []).map((pg) => (
+                    <li key={pg.id} className="flex items-center justify-between gap-2" data-testid="website-page">
+                      <span>{pg.title} <span className="text-ink-faint">{pg.path}</span></span>
+                      <form action={archiveWebsitePageAction.bind(null, id, pkgId, pg.id)}><button className={`${buttonStyles.ghost} px-2 py-1 text-xs`}>Remove</button></form>
+                    </li>
+                  ))}
+                </ul>
+                <WebsitePageForm projectId={id} pkgId={pkgId} orgId={pkg.organisation_id} />
+              </Card>
+              <Card>
+                <CardTitle>Launch checklist <Badge tone="muted">Red Cherry only</Badge></CardTitle>
+                <ul className="space-y-1 text-sm">
+                  {(checks ?? []).map((c) => <li key={c.id} className="flex gap-2"><span aria-hidden>{c.is_done ? '☑' : '☐'}</span>{c.label}</li>)}
+                </ul>
+                <p className="mt-2 text-xs text-ink-faint">Ticking items and launch readiness arrive with approvals (Milestone 5).</p>
+              </Card>
+            </>
+          )}
+          {pkg.versions.some((v) => v.requested_review_date && v.status === 'published') && (
+            <p className="text-xs text-ink-faint">Feedback requested by {formatDate(pkg.versions.find((v) => v.status === 'published')!.requested_review_date)}</p>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

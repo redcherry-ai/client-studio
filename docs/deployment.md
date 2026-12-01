@@ -51,7 +51,7 @@ Keep **separate Supabase projects** for development/staging and production (spec
 * Auth email: configure custom SMTP (Resend SMTP) so password-reset mail comes from Red Cherry's domain. Recommended: change the *Reset password* template link to
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/account/update-password` so it works across devices.
 * Enable leaked-password protection, set session time-box / inactivity timeout (Auth → Sessions, Pro).
-* Run `scripts/create-admin.mjs --email angela@redcherrymarketing.co.nz --name "Angela Barber"` (the only administrator).
+* Run `scripts/create-admin.mjs --email angela@redcherrymarketing.co.nz --name "Angela Barber" --internal-approver` (the only administrator).
 * Dashboard access (Supabase, Vercel, Xero): named people only, two-step login on each (initially Angela Barber).
 
 ### Vercel

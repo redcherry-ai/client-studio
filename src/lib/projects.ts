@@ -70,6 +70,11 @@ export function activityText(eventType: string, metadata: unknown): string | nul
     case 'file.infected': return `Upload rejected by virus scan: ${name}`;
     case 'file.invalid': return `Upload rejected (content did not match type): ${name}`;
     case 'moodboard.revised': return 'Mood board updated by the client';
+    case 'proof.published': {
+      const n = Number(md(metadata, 'version_number') ?? 1);
+      const what = md(metadata, 'proof_type') === 'website_preview' ? 'Website preview' : 'Proof';
+      return `${what} “${String(md(metadata, 'package_title') ?? '')}” ${n > 1 ? `version ${n} ` : ''}published for review`;
+    }
     case 'artwork.approved': return 'Artwork approved';
     case 'artwork.approval_recorded': return 'Approval recorded by Red Cherry';
     case 'projects.update': {

@@ -1202,6 +1202,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"add_version_file":
+{ Args: { "p_file_id": string,"p_role"?: string,"p_version_id": string }; Returns: undefined
+                           },
 "allowed_upload_extensions_check":
 { Args: { "p_filenames": (string)[] }; Returns: {
               "allowed": boolean,"filename": string
@@ -1348,6 +1351,35 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_proof_package":
+{ Args: { "p_description"?: string,"p_project_id": string,"p_proof_type"?: Database["public"]['Enums']["proof_type"],"p_staging_origin"?: string,"p_title": string,"p_website_name"?: string }; Returns: {
+              "created_at": string,
+"created_by": string,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"launch_status": Database["public"]['Enums']["website_launch_status"],
+"launched_at": string | null,
+"launched_by": string | null,
+"live_url": string | null,
+"organisation_id": string,
+"project_id": string,
+"proof_type": Database["public"]['Enums']["proof_type"],
+"ready_for_launch_at": string | null,
+"ready_for_launch_by": string | null,
+"staging_credential_secret_id": string | null,
+"staging_origin": string | null,
+"status": Database["public"]['Enums']["proof_status"],
+"title": string,
+"updated_at": string,
+"website_name": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "proof_packages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_upload_slot":
 { Args: { "p_category": Database["public"]['Enums']["file_category"],"p_client_visible"?: boolean,"p_filename": string,"p_job_request_id"?: string,"p_mime_type"?: string,"p_project_id"?: string,"p_size_bytes": number }; Returns: {
               "bucket": string,"file_id": string,"max_bytes": number,"object_path": string
@@ -1390,6 +1422,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"discard_draft_version":
+{ Args: { "p_version_id": string }; Returns: undefined
+                           },
 "get_invitation_by_token":
 { Args: { "p_token": string }; Returns: {
               "account_exists": boolean,"email": string,"expires_at": string,"invitation_id": string,"organisation_name": string,"role": Database["public"]['Enums']["org_role"],"state": string
@@ -1409,6 +1444,34 @@ isOneToOne: false
 "post_project_message":
 { Args: { "p_attachment_ids"?: (string)[],"p_body": string,"p_idempotency_key": string,"p_project_id": string }; Returns: string
                            },
+"publish_artwork_version":
+{ Args: { "p_idempotency_key": string,"p_version_id": string }; Returns: {
+              "created_at": string,
+"created_by": string,
+"deployment_ref": string | null,
+"file_id": string | null,
+"id": string,
+"notes": string | null,
+"organisation_id": string,
+"preview_url": string | null,
+"project_id": string,
+"proof_package_id": string,
+"publish_key": string | null,
+"published_at": string | null,
+"published_by": string | null,
+"requested_review_date": string | null,
+"review_status": Database["public"]['Enums']["version_review_status"],
+"source_revision": string | null,
+"status": Database["public"]['Enums']["artwork_version_status"],
+"superseded_at": string | null,
+"version_number": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_versions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "record_artwork_approval":
 { Args: { "p_artwork_version_id": string,"p_channel": Database["public"]['Enums']["approval_channel"],"p_client_contact_name": string,"p_client_contact_user_id"?: string,"p_evidence_notes": string,"p_idempotency_key": string,"p_received_at": string }; Returns: {
               "approval_type": Database["public"]['Enums']["approval_type"],
@@ -1488,6 +1551,9 @@ isOneToOne: false
               "bucket": string,"object_path": string
             }[]
                            },
+"remove_version_file":
+{ Args: { "p_file_id": string,"p_version_id": string }; Returns: undefined
+                           },
 "reorder_moodboard_items":
 { Args: { "p_item_ids": (string)[],"p_moodboard_id": string }; Returns: undefined
                            },
@@ -1539,6 +1605,34 @@ isOneToOne: false
               "password": string,"username": string
             }[]
                            },
+"save_draft_version":
+{ Args: { "p_deployment_ref"?: string,"p_notes"?: string,"p_package_id": string,"p_preview_url"?: string,"p_requested_review_date"?: string,"p_source_revision"?: string }; Returns: {
+              "created_at": string,
+"created_by": string,
+"deployment_ref": string | null,
+"file_id": string | null,
+"id": string,
+"notes": string | null,
+"organisation_id": string,
+"preview_url": string | null,
+"project_id": string,
+"proof_package_id": string,
+"publish_key": string | null,
+"published_at": string | null,
+"published_by": string | null,
+"requested_review_date": string | null,
+"review_status": Database["public"]['Enums']["version_review_status"],
+"source_revision": string | null,
+"status": Database["public"]['Enums']["artwork_version_status"],
+"superseded_at": string | null,
+"version_number": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_versions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_file_visibility":
 { Args: { "p_client_visible": boolean,"p_file_id": string }; Returns: {
               "bucket": string,

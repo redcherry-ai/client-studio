@@ -143,6 +143,27 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         str(p.summary) ? `Client's note: ${str(p.summary)}` : '',
         'Changed and new items are highlighted on the board. This does not change any status or approval.',
       ], { label: 'View the mood board', href: p.project_id ? `${adminProject}#moodboard` : `${adminRequest}#moodboard` });
+    case 'client_proof_ready':
+    case 'client_proof_revised': {
+      const website = p.proof_type === 'website_preview';
+      const what = website ? 'website preview' : 'artwork proof';
+      const pkg = str(p.package_title, website ? 'Website' : 'Artwork');
+      const revised = template === 'client_proof_revised';
+      return actionEmail(
+        `${revised ? `Revised ${what}` : what[0].toUpperCase() + what.slice(1)} ready for review: ${pkg} — ${title}`,
+        revised ? `Version ${num(p.version_number)} is ready for review` : `Your ${what} is ready for review`,
+        [
+          revised
+            ? `Red Cherry has published version ${num(p.version_number)} of “${pkg}” for the project “${title}”, with the changes you asked for.`
+            : `Red Cherry has published “${pkg}” (version ${num(p.version_number)}) for the project “${title}”.`,
+          p.requested_review_date ? `We'd appreciate your feedback by ${str(p.requested_review_date)}.` : '',
+          website
+            ? 'Sign in to open the preview, leave page-by-page feedback or approve it.'
+            : 'For your security the artwork is not attached to this email. Sign in to view it, leave feedback or approve it.',
+        ],
+        { label: website ? 'Review the website' : 'Review the artwork', href: `${project}#proofs` },
+      );
+    }
     default:
       return null;
   }
