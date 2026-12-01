@@ -56,6 +56,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const internalDone = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type === 'internal') : false;
   const openChange = current ? feedback.some((f) => f.artwork_version_id === current.id && f.kind === 'change_request' && ['submitted', 'acknowledged', 'in_progress'].includes(f.status)) : false;
   const launchStatus = pkg.launch_status ?? 'not_ready';
+  const approvedVersions = new Set(pkg.versions.filter((v) => v.review_status === 'approved').map((v) => v.id));
   const approvable = current && current.status === 'published' && pkg.status !== 'archived';
 
   const assignedIds = new Set((assigned ?? []).map((a) => a.user_id));
@@ -145,8 +146,8 @@ export default async function AdminProofPage({ params, searchParams }: { params:
           <Card id="feedback">
             <CardTitle>Client feedback {feedback.some((f) => f.status === 'submitted') && <Badge tone="attention">{feedback.filter((f) => f.status === 'submitted').length} new</Badge>}</CardTitle>
             <FeedbackList feedback={feedback} versions={pkg.versions}
-              controls={(f) => <FeedbackStatusButtons projectId={id} pkgId={pkgId} feedbackId={f.id} status={f.status} />}
-              itemControls={(i) => <FeedbackStatusButtons projectId={id} pkgId={pkgId} itemId={i.id} status={i.status} small />} />
+              controls={(f) => approvedVersions.has(f.artwork_version_id) ? null : <FeedbackStatusButtons projectId={id} pkgId={pkgId} feedbackId={f.id} status={f.status} />}
+              itemControls={(i, f) => approvedVersions.has(f.artwork_version_id) ? null : <FeedbackStatusButtons projectId={id} pkgId={pkgId} itemId={i.id} status={i.status} small />} />
           </Card>
 
           <Card id="history">

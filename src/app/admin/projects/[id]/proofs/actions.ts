@@ -191,6 +191,7 @@ export async function archiveWebsitePageAction(projectId: string, pkgId: string,
 const FEEDBACK_STATUSES = ['acknowledged', 'in_progress', 'resolved'] as const;
 const statusError = (code?: string) =>
   code === 'version_superseded' ? 'A newer version has replaced this one, so its feedback cannot be reopened.'
+  : code === 'version_approved' ? 'This version has been approved, so its feedback cannot be reopened.'
   : code === 'invalid_feedback_transition' ? 'That status change is not allowed.' : 'The status could not be changed.';
 
 /** Audited in the database (feedback.status_changed). No email is sent for status changes. */

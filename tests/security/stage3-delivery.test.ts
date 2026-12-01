@@ -119,3 +119,18 @@ describe('email failure never loses the record', () => {
     expect((await service.from('notification_outbox').select('status').eq('id', queued![0].id).single()).data!.status).toBe('pending');
   });
 });
+
+describe('settled feedback', () => {
+  it('feedback on an approved version cannot be reopened', async () => {
+    const a = w.admin.client;
+    const pkg = (await a.rpc('create_proof_package', { p_project_id: w.projA1.id, p_title: 'Sticker' })).data as { id: string };
+    const v = (await a.rpc('save_draft_version', { p_package_id: pkg.id })).data as { id: string };
+    await a.rpc('add_version_file', { p_version_id: v.id, p_file_id: await file('proof') }).throwOnError();
+    await a.rpc('publish_artwork_version', { p_version_id: v.id, p_idempotency_key: randomUUID() }).throwOnError();
+    const fb = (await w.managerA.client.rpc('submit_artwork_feedback', { p_version_id: v.id, p_kind: 'change_request', p_body: 'x', p_items: [], p_files: [], p_idempotency_key: randomUUID() })).data as { id: string };
+    await a.rpc('set_feedback_status', { p_feedback_id: fb.id, p_status: 'resolved' }).throwOnError();
+    await w.approverA.client.rpc('approve_artwork', { p_artwork_version_id: v.id, p_declaration_version: 'client-v2', p_confirmed: true, p_idempotency_key: randomUUID() }).throwOnError();
+    expect((await a.rpc('set_feedback_status', { p_feedback_id: fb.id, p_status: 'in_progress' })).error?.message).toBe('version_approved');
+    expect((await service.from('proof_packages').select('status').eq('id', pkg.id).single()).data!.status).toBe('approved');
+  });
+});

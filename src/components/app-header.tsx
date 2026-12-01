@@ -16,7 +16,7 @@ export function AppHeader({ user, nav }: { user: CurrentUser; nav: Array<{ href:
           ))}
         </nav>
         <div className="order-2 flex items-center gap-3 text-sm lg:order-3">
-          <Link href="/account" className="hidden max-w-[10rem] truncate text-ink-soft hover:text-cherry-800 sm:block" title={user.email}>
+          <Link href="/account" className={`hidden max-w-[10rem] truncate text-ink-soft hover:text-cherry-800 ${user.isAdmin ? '2xl:block' : 'sm:block'}`} title={user.email}>
             {name}
           </Link>
           <form action="/auth/signout" method="post">
