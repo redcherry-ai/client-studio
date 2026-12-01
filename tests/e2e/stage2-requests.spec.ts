@@ -149,7 +149,7 @@ test.describe.serial('job requests', () => {
     await admin.getByLabel('Question for the client').fill('Which store locations will this be used in?');
     await admin.getByRole('button', { name: 'Request more information' }).click();
     await expect(admin.getByText('Question sent')).toBeVisible();
-    expect(await latestEmail(MANAGER, 'Red Cherry has a question')).toContain(`Mood board brief ${run}`);
+    expect(await latestEmail(MANAGER, `question about “Mood board brief ${run}”`)).toContain(`Mood board brief ${run}`);
 
     const client = await browser.newPage();
     await signIn(client, MANAGER);
@@ -174,7 +174,7 @@ test.describe.serial('job requests', () => {
     await client.getByLabel('What has changed? (optional)').fill('Added a calmer example');
     await client.getByRole('button', { name: 'Send changes to Red Cherry' }).click();
     await expect(client.getByText('Red Cherry has been told about your changes')).toBeVisible();
-    expect(await latestEmail(ADMIN_EMAIL, 'Inspiration updated')).toContain('Added a calmer example');
+    expect(await latestEmail(ADMIN_EMAIL, `Inspiration updated: Mood board brief ${run}`)).toContain('Added a calmer example');
 
     const admin = await browser.newPage();
     await signIn(admin, ADMIN);
@@ -189,7 +189,7 @@ test.describe.serial('job requests', () => {
     await admin.goto(`/admin/requests/${writtenId}`);
     await admin.getByRole('button', { name: 'Accept job and create project' }).click();
     await expect(admin).toHaveURL(/\/admin\/projects\/[0-9a-f-]+/);
-    expect(await latestEmail(MANAGER, 'Your request has been accepted')).toContain(`Written brief ${run}`);
+    expect(await latestEmail(MANAGER, `Your request has been accepted: Written brief ${run}`)).toContain(`Written brief ${run}`);
     await admin.goto(`/admin/requests/${writtenId}`);
     await expect(admin.getByRole('button', { name: 'Accept job and create project' })).toHaveCount(0);
     await expect(admin.getByRole('link', { name: 'Open project' })).toBeVisible();
@@ -200,7 +200,7 @@ test.describe.serial('job requests', () => {
     await admin.getByRole('button', { name: 'Decline job' }).click();
     await expect(admin.getByRole('heading', { name: 'Decision' })).toBeVisible();
     await expect(admin.getByText('This is outside the services we offer.').first()).toBeVisible();
-    expect(await latestEmail(MANAGER, 'Update on your request')).toContain('outside the services we offer');
+    expect(await latestEmail(MANAGER, `Update on your request: Both brief ${run}`)).toContain('outside the services we offer');
     const client = await browser.newPage();
     await signIn(client, MANAGER);
     await client.goto(`/requests/${bothId}`);

@@ -8,8 +8,9 @@ Prerequisites: Node 22+, Docker.
 npm install
 ```
 ```bash
-npm run db:start
+bash scripts/dev-up.sh
 ```
+(starts Docker if needed, Supabase, and ClamAV with bundled virus definitions)
 ```bash
 node scripts/write-local-env.mjs
 ```
@@ -21,6 +22,7 @@ npm run dev
 ```
 
 * App: http://localhost:3000 · Mail catcher (all local email): http://127.0.0.1:54324
+* Run the scan worker alongside the app so uploads are released: `npm run scan:worker` (or `npm run scan:once` for a single pass).
 * Demo logins are printed by the seed script (fictional data only).
 * Bootstrap your own admin: `node --env-file=.env.local scripts/create-admin.mjs --email you@example.com --name "Your Name"`.
 * Send queued email manually: use **Email delivery → Send queued emails now**, or
@@ -60,7 +62,7 @@ Keep **separate Supabase projects** for development/staging and production (spec
 | `NEXT_PUBLIC_SUPABASE_URL` | public |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public, RLS-limited |
 | `SUPABASE_SECRET_KEY` | **secret** — server only |
-| `APP_URL` | `https://<domain>` |
+| `APP_URL` | `https://studio.redcherrymarketing.co.nz` |
 | `EMAIL_TRANSPORT` | `resend` |
 | `EMAIL_FROM` | `Red Cherry Client Studio <angela@redcherrymarketing.co.nz>` (verify `redcherrymarketing.co.nz` in Resend) |
 | `NEXT_PUBLIC_MAX_UPLOAD_MB` | `50` on Supabase Free, `100` on Pro |
@@ -68,6 +70,9 @@ Keep **separate Supabase projects** for development/staging and production (spec
 | `OUTBOX_DISPATCH_SECRET` | **secret**, ≥ 32 random chars |
 
 * Scheduled dispatch: Vercel Cron (`vercel.json`, Pro for per-minute) calling `/api/outbox/dispatch` with the bearer secret, **or** Supabase `pg_cron` + `pg_net`. Immediate dispatch already runs after each action; the schedule handles retries.
+
+### Scan host (ClamAV + worker)
+See `docs/storage.md` → *Deploying the scan host*. Needs the Supabase secret key, `APP_URL=https://studio.redcherrymarketing.co.nz` and the outbox dispatch secret. Without it running, uploads stay in quarantine and are never downloadable (safe, but unusable).
 
 ### Resend
 Verify `redcherrymarketing.co.nz` (DKIM records, plus `include:` Resend in the **existing** SPF record — a domain may only have one SPF record, so merge rather than add). Keep or add a DMARC record. Free tier: 3,000 emails/month, 100/day.

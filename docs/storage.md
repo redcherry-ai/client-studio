@@ -36,3 +36,16 @@ Browser → Supabase Storage **TUS resumable upload** endpoint (`/storage/v1/upl
 ## Backup and recovery
 * Database: Supabase Pro daily backups (7 days) + point-in-time recovery add-on recommended. The Free plan used during development has **no backups** — no real client data until upgraded.
 * Storage objects are **not** included in database backups: Stage 4 adds a scheduled copy of `project-files` to a second location in Sydney and a quarterly restore test into a separate non-production project.
+
+## Stage 2 additions
+* **One entry point for uploads:** `create_upload_slot()` (access, category for the role, type, the *live* bucket size limit, safe collision-resistant key `<org>/<uuid>/<safe-name>`). Clients can no longer insert file records directly. Administrators upload into their own quarantine slot like everyone else.
+* **Categories:** Client Source Files · Red Cherry Working Files (always internal, database constraint) · Client-Facing Documents · Final Deliverables · Design Proofs and Feedback Attachments (Stage 3) · request, discussion and mood-board attachments.
+* **Visibility:** *Internal only* or *Shared with project members*, changed only by administrators via `set_file_visibility()`. Sharing a client document or deliverable emails the project team.
+* **Resumable uploads (built):** `src/components/file-uploader.tsx` — TUS 6 MB chunks direct to Supabase Storage, progress bar, automatic retries, manual Retry resumes from the last confirmed chunk (tested by interrupting a 13 MB upload after its first chunk), Cancel, Remove.
+* **Scan worker (built):** `workers/scan-worker.ts` + `src/lib/scanning/*`. ClamAV INSTREAM; size and SHA-256 recorded; JPG/PNG/WEBP must really be images (magic bytes) and are stored with a fixed image content type; everything else as `application/octet-stream`. Infected or disguised files are deleted, rejected and reported to administrators. After a pass that released or rejected files, the worker prompts the portal to send the resulting emails immediately.
+* **Abandoned uploads:** slots never completed within 24 hours are marked deleted and their partial objects removed (worker, every 15 minutes).
+* **Safe image previews:** `GET /api/files/:id/preview` — released raster images only, 5-minute signed link, shown only inside `<img>`; SVG and other active content are never previewed.
+* **Download audit:** every authorised download writes an administrator-only `file.downloaded` event. Revoking someone's access stops new download links immediately; a link already issued keeps working until it expires (at most 60 seconds).
+
+### Deploying the scan host
+`deploy/scan-host.compose.yml` runs ClamAV (with `freshclam` updates) and the worker on a private network on a small server (~NZ$5–10/month). clamd is never exposed to the internet. Secrets go in `deploy/scan-worker.env` on that host only (template: `deploy/scan-worker.env.example`). Verified here: the worker runs on the `node:22-alpine` base image against local ClamAV. The full image build could not complete in this workspace because Docker builds have no route to the npm registry through the workspace proxy — **build it once on the scan host or in CI**.

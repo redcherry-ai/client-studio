@@ -47,3 +47,6 @@ supabase/.temp
 # playwright
 /test-results/
 /playwright-report/
+
+# scan host secrets
+deploy/scan-worker.env

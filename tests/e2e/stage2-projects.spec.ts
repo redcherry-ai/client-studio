@@ -75,7 +75,7 @@ test.describe.serial('projects', () => {
     const working = page.getByTestId('project-file').filter({ hasText: `master-${run}.psd` });
     await expect(working.getByText('Internal only')).toBeVisible();
     await expect(working.getByRole('button', { name: 'Share with client' })).toHaveCount(0);
-    expect(await latestEmail(MANAGER, 'New file available')).toContain(`menu-copy-${run}.pdf`);
+    expect(await latestEmail(MANAGER, `New file available: ${TITLE}`)).toContain(`menu-copy-${run}.pdf`);
 
     const client = await browser.newPage();
     await signIn(client, MANAGER);

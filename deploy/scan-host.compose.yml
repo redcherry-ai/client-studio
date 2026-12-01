@@ -1,0 +1,28 @@
+# Scan host: ClamAV + scan worker on a private network. clamd has no
+# authentication, so it is never published to the internet.
+#   docker compose -f deploy/scan-host.compose.yml --env-file deploy/scan-worker.env up -d --build
+services:
+  clamav:
+    image: clamav/clamav:stable          # freshclam keeps definitions current in production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    volumes: [clamav-db:/var/lib/clamav]
+  scan-worker:
+    build: { context: .., dockerfile: workers/Dockerfile }
+    restart: unless-stopped
+    depends_on: { clamav: { condition: service_healthy } }
+    environment:
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      SCAN_INTERVAL_MS: "10000"
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY}
+      APP_URL: ${APP_URL}
+      OUTBOX_DISPATCH_SECRET: ${OUTBOX_DISPATCH_SECRET}
+volumes:
+  clamav-db:

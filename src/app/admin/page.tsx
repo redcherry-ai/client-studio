@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Card, CardTitle, EmptyState, Notice, PageHeader, SelectField, Stat, StatusBadge, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
 import { ACTIVE_STATUSES, PROJECT_STATUS_LABELS, formatDate, formatDateTime, isoDaysAgo } from '@/lib/labels';
+import { activityText } from '@/lib/projects';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Administrator dashboard' };
@@ -23,8 +24,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   if (status && STATUS_KEYS.includes(status)) projectQuery = projectQuery.eq('status', status as never);
   if (q) projectQuery = projectQuery.or(`title.ilike.%${q.replace(/[%,()*]/g, '')}%,reference.ilike.%${q.replace(/[%,()*]/g, '')}%`);
 
-  const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files] = await Promise.all([
-    supabase.from('job_requests').select('*', count).eq('status', 'submitted'),
+  const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files, recent] = await Promise.all([
+    supabase.from('job_requests').select('*', count).in('status', ['submitted', 'under_review']),
     supabase.from('projects').select('*', count).in('status', ACTIVE_STATUSES),
     supabase.from('projects').select('*', count).in('status', ['awaiting_information', 'awaiting_client_review', 'awaiting_final_approval']),
     supabase.from('projects').select('*', count).eq('status', 'changes_requested'),
@@ -35,7 +36,10 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     projectQuery,
     supabase.from('artwork_feedback').select('id, kind, body, created_at, project:projects!inner(title)').order('created_at', { ascending: false }).limit(5),
     supabase.from('project_files').select('id, original_filename, category, status, created_at, organisation:organisations!inner(name)')
-      .order('created_at', { ascending: false }).limit(5),
+      .neq('status', 'deleted').order('created_at', { ascending: false }).limit(5),
+    supabase.from('activity_events').select('id, event_type, metadata, created_at, project:projects(id, title)')
+      .not('project_id', 'is', null).in('event_type', ['project.created', 'job_request.accepted', 'project.status_changed', 'file.added', 'file.shared', 'moodboard.revised', 'artwork.approved', 'artwork.approval_recorded'])
+      .order('created_at', { ascending: false }).limit(8),
   ]);
 
   return (
@@ -50,8 +54,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       )}
 
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="New job requests" value={newRequests.count ?? 0} />
-        <Stat label="Active projects" value={active.count ?? 0} />
+        <Stat label="New job requests" value={newRequests.count ?? 0} href="/admin/requests" hint="Submitted or under review" />
+        <Stat label="Active projects" value={active.count ?? 0} href="/admin/projects" />
         <Stat label="Awaiting client review" value={awaitingReview.count ?? 0} />
         <Stat label="Changes requested" value={changes.count ?? 0} />
         <Stat label="Approved artwork" value={approved.count ?? 0} hint="Last 30 days" />
@@ -86,7 +90,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
               <tbody className="divide-y divide-line">
                 {projects.data!.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-2 py-3"><p className="font-medium">{p.title}</p><p className="text-xs text-ink-faint">{p.reference}</p></td>
+                    <td className="px-2 py-3"><Link href={`/admin/projects/${p.id}`} className="font-medium hover:text-cherry-800">{p.title}</Link><p className="text-xs text-ink-faint">{p.reference}</p></td>
                     <td className="px-2 py-3"><Link className="hover:text-cherry-800" href={`/admin/organisations/${p.organisation.id}`}>{p.organisation.name}</Link></td>
                     <td className="px-2 py-3"><StatusBadge status={p.status} /></td>
                     <td className="px-2 py-3 text-ink-soft">{formatDate(p.agreed_completion_date)}</td>
@@ -99,6 +103,17 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="lg:col-span-2">
+          <CardTitle action={<Link href="/admin/projects" className="text-sm text-cherry-700 hover:underline">Outstanding work</Link>}>Recent activity</CardTitle>
+          {(recent.data ?? []).length === 0 ? <EmptyState title="No activity yet" /> : (
+            <ul className="divide-y divide-line text-sm">{recent.data!.map((e) => (
+              <li key={e.id} className="flex flex-wrap justify-between gap-2 py-2.5">
+                <span><Link href={`/admin/projects/${e.project?.id}`} className="font-medium hover:text-cherry-800">{e.project?.title}</Link>
+                  <span className="text-ink-soft"> — {activityText(e.event_type, e.metadata)}</span></span>
+                <span className="text-xs text-ink-faint">{formatDateTime(e.created_at)}</span>
+              </li>))}</ul>
+          )}
+        </Card>
         <Card>
           <CardTitle>Recently submitted feedback</CardTitle>
           {(feedback.data ?? []).length === 0 ? <EmptyState title="No feedback yet" /> : (

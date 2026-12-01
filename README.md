@@ -2,7 +2,7 @@
 
 Private client collaboration and artwork approval portal for **Red Cherry Marketing & Design** (New Zealand).
 
-**Status:** Stage 1 (Foundation & Security) complete and verified against the Stage 1 brief — see [`docs/stage-1-report.md`](docs/stage-1-report.md). Not production-ready.
+**Status:** Stage 2 (Projects, Job Requests & File Management, incl. mood boards) complete — see [`docs/stage-2-report.md`](docs/stage-2-report.md). Stage 1: [`docs/stage-1-report.md`](docs/stage-1-report.md). Not production-ready.
 
 Stack: Next.js 16 (App Router, TypeScript, React 19), Tailwind CSS 4, Supabase (Postgres + RLS, Auth, Storage), Resend, Vercel.
 
@@ -17,13 +17,16 @@ Stack: Next.js 16 (App Router, TypeScript, React 19), Tailwind CSS 4, Supabase (
 npm install
 ```
 ```bash
-npm run db:start
+bash scripts/dev-up.sh
 ```
 ```bash
-node scripts/write-local-env.mjs && node --env-file=.env.local scripts/seed-demo.mjs
+node --env-file=.env.local scripts/seed-demo.mjs
 ```
 ```bash
 npm run dev
+```
+```bash
+npm run scan:worker
 ```
 Then open http://localhost:3000. Local email: http://127.0.0.1:54324.
 
@@ -45,6 +48,7 @@ npm run build && npm run test:e2e
 | [Privacy & compliance](docs/privacy-and-compliance.md) | NZ Privacy Act 2020 considerations (draft) |
 | [Setup & deployment](docs/deployment.md) | local setup, environments, production checklist |
 | [Implementation plan](docs/implementation-plan.md) | Stage 1–4 milestones |
+| [Stage 2 plan](docs/stage-2-plan.md) / [Stage 2 report](docs/stage-2-report.md) | Stage 2 design decisions, evidence, outstanding work |
 | [Stage 1 report](docs/stage-1-report.md) | test evidence, outstanding work |
 | [Decision log](docs/decisions.md) | decisions and approved requirement changes |
 
@@ -58,5 +62,7 @@ src/lib/notifications/ outbox dispatcher, email templates, transports
 src/app/               pages and server actions (admin/, dashboard/, invite/, login/, account/)
 tests/security/        API-level security acceptance suite (two demo organisations)
 tests/e2e/             Playwright browser journeys
+workers/               ClamAV scan worker (runs on the scan host)
+deploy/                scan-host compose file and env template
 scripts/               create-admin, seed-demo (local only), write-local-env
 ```

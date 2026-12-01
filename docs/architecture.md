@@ -92,3 +92,11 @@ Public sign-up is disabled in Supabase Auth (`[auth] enable_signup = false`).
 - [x] Security headers (CSP, frame-ancestors none, nosniff, HSTS in prod, Referrer-Policy; invitation pages never leak the token cross-site)
 - [x] Secret key only in `server-only` modules; `.env*` git-ignored
 - [ ] Nonce-based CSP (Stage 4), malware scanning worker (Stage 2), rate limiting on app endpoints beyond Supabase Auth's limits (Stage 4)
+
+## Stage 2 additions
+* **Job requests:** draft → `submit_job_request()` (validates by briefing method, freezes a snapshot, emails admins) → admin `request_more_information()` / client `add_job_request_reply()` (append-only thread) → `accept_job_request()` (one transaction, row lock + unique key ⇒ exactly one project; files and mood board move with it) or `decline_job_request()`. Request status and project status are separate.
+* **Mood boards:** `project_moodboards` / `moodboard_items` / `moodboard_revisions`, linked to the request and then the project. After submission, items are soft-removed and changes are sent as revisions (`submit_moodboard_changes()`), never silently overwriting the submitted brief.
+* **Projects:** categories, priority, requested vs agreed dates, archive/reopen; Stage 3 statuses refused by a database trigger; `last_activity_at` maintained from activity; client-visible activity events for the project history.
+* **"Waiting on" marker** (decision #23): derived in `src/lib/projects.ts` from status, the latest message's author and recent client uploads.
+* **Discussion:** `post_project_message()` (idempotent; links the author's own scanned attachments); client posts email administrators immediately.
+* **Emails:** every Stage 2 event has a branded template (`renderEventEmail`) with the request/project title, a clear action and an authenticated portal link; no attachments. Immediate dispatch after the triggering action (and after scan results); the scheduled worker retries.
