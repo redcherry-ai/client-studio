@@ -644,6 +644,11 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_token": string }; Returns: string
                            },
+"allowed_upload_extensions_check":
+{ Args: { "p_filenames": (string)[] }; Returns: {
+              "allowed": boolean,"filename": string
+            }[]
+                           },
 "approve_artwork":
 { Args: { "p_artwork_version_id": string,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
               "approved_at": string,

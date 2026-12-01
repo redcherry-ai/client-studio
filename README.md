@@ -2,7 +2,7 @@
 
 Private client collaboration and artwork approval portal for **Red Cherry Marketing & Design** (New Zealand).
 
-**Status:** Stage 1 (Foundation & Security) complete — see [`docs/stage-1-report.md`](docs/stage-1-report.md).
+**Status:** Stage 1 (Foundation & Security) complete and verified against the Stage 1 brief — see [`docs/stage-1-report.md`](docs/stage-1-report.md). Not production-ready.
 
 Stack: Next.js 16 (App Router, TypeScript, React 19), Tailwind CSS 4, Supabase (Postgres + RLS, Auth, Storage), Resend, Vercel.
 
@@ -40,6 +40,7 @@ npm run build && npm run test:e2e
 |---|---|
 | [Architecture](docs/architecture.md) | layers, decisions, flows, security controls |
 | [Database](docs/database.md) | data model and constraints |
+| [Storage](docs/storage.md) | buckets, validation, safe downloads, resumable uploads, malware scanning, backups |
 | [Permission matrix](docs/permission-matrix.md) | who can do what, and where it is enforced |
 | [Privacy & compliance](docs/privacy-and-compliance.md) | NZ Privacy Act 2020 considerations (draft) |
 | [Setup & deployment](docs/deployment.md) | local setup, environments, production checklist |

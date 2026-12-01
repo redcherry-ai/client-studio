@@ -82,7 +82,7 @@ describe('private storage', () => {
   });
 
   it('files larger than the bucket limit are rejected by the storage layer', async () => {
-    const slot = await registerUpload(w.managerA.client, w.orgA.id, w.projA1.id, 'huge.bin');
+    const slot = await registerUpload(w.managerA.client, w.orgA.id, w.projA1.id, 'huge.zip');
     const huge = new Blob([new Uint8Array(52_428_800 + 1)]);
     const r = await w.managerA.client.storage.from('quarantine').upload(slot.object_path, huge);
     expect(r.error).not.toBeNull();
@@ -93,7 +93,7 @@ describe('private storage', () => {
     const id = randomUUID();
     const r = await w.managerA.client.from('project_files').insert({
       id, organisation_id: w.orgA.id, project_id: w.projA1.id, category: 'source', bucket: 'quarantine',
-      object_path: `${w.orgA.id}/${id}/big.bin`, original_filename: 'big.bin', size_bytes: 104_857_601,
+      object_path: `${w.orgA.id}/${id}/big.zip`, original_filename: 'big.zip', size_bytes: 104_857_601,
     });
     expect(r.error?.code).toBe('23514');
   });

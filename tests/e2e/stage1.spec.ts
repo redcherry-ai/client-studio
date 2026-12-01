@@ -203,3 +203,39 @@ test('optional two-step verification: enrol, then a code is required at sign-in'
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByText('Clinic window signage').first()).toBeVisible();
 });
+
+test('file downloads go through the server check: own files yes, other clients no, signed out no', async ({ browser, request }) => {
+  const { createClient } = await import('@supabase/supabase-js');
+  const env = Object.fromEntries((await import('node:fs')).readFileSync('.env.local', 'utf8').split('\n')
+    .filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+  const svc = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const fileFor = async (filename: string) => {
+    const { data } = await svc.from('project_files').select('id, object_path').eq('original_filename', filename).limit(1).single();
+    await svc.storage.from('project-files').upload(data!.object_path, new Blob(['%PDF-1.4 demo']), { upsert: true });
+    return data!.id as string;
+  };
+  const tui = await fileFor('Takeaway cup sleeve v1.pdf');
+  const harbour = await fileFor('Clinic window signage v1.pdf');
+
+  const mere = await browser.newPage();
+  await signIn(mere, 'mere@tui-coffee.test');
+  const own = await mere.request.get(`/api/files/${tui}/download`, { maxRedirects: 0 });
+  expect(own.status()).toBe(303);
+  const signed = own.headers()['location'];
+  expect(signed).toContain('/storage/v1/object/sign/project-files/');
+  const file = await mere.request.get(signed);
+  expect(file.status()).toBe(200);
+  expect(file.headers()['content-disposition']).toMatch(/attachment/);
+
+  const other = await mere.request.get(`/api/files/${harbour}/download`, { maxRedirects: 0 });
+  expect(other.status()).toBe(404);
+
+  const anon = await request.get(`/api/files/${tui}/download`, { maxRedirects: 0 });
+  expect([307, 308]).toContain(anon.status()); // proxy sends signed-out visitors to /login
+  expect(anon.headers()['location']).toContain('/login');
+});
+
+test('the email worker endpoint refuses callers without the dispatch secret', async ({ request }) => {
+  expect((await request.post('/api/outbox/dispatch')).status()).toBe(401);
+  expect((await request.post('/api/outbox/dispatch', { headers: { Authorization: 'Bearer wrong-secret-wrong-secret' } })).status()).toBe(401);
+});

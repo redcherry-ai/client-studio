@@ -116,7 +116,9 @@ smtp_port = 54325
 [storage]
 enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
-file_size_limit = "50MiB"
+# Local stack is not plan-limited: allow 100 MB globally so the 100 MB path can be tested.
+# The buckets themselves are set to 50 MB (Free plan decision) by migration 007.
+file_size_limit = "100MiB"
 
 # Uncomment to configure local storage buckets
 # [storage.buckets.images]

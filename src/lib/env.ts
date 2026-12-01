@@ -17,6 +17,7 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().int().optional(),
   RESEND_API_KEY: z.string().optional(),
   OUTBOX_DISPATCH_SECRET: z.string().min(16),
+  NEXT_PUBLIC_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(50),
 });
 
 export type ServerEnv = z.infer<typeof schema>;
