@@ -177,7 +177,7 @@ export async function addWebsitePageAction(projectId: string, pkgId: string, org
   const { error } = await supabase.from('website_pages').insert({ organisation_id: orgId, proof_package_id: pkgId, title, path, sort_order: (count ?? 0) + 1 });
   if (error) return { message: error.code === '23505' ? 'That page is already listed.' : 'The page could not be added.', values: { title, path } };
   refresh(projectId, pkgId);
-  return { ok: true };
+  return { ok: true, message: `Added ${path}` };
 }
 
 export async function archiveWebsitePageAction(projectId: string, pkgId: string, pageId: string): Promise<void> {

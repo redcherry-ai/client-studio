@@ -130,7 +130,9 @@ export default async function AdminProofPage({ params, searchParams }: { params:
               <details className="mt-3 rounded-2xl border border-line bg-paper/50 p-4">
                 <summary className="cursor-pointer text-sm font-semibold">Approve for Red Cherry</summary>
                 <div className="mt-3"><InternalApprovalForm projectId={id} pkgId={pkgId} versionId={current!.id} versionNumber={current!.version_number ?? 1}
-                  declaration={internalDecl} idempotencyKey={randomUUID()} completes={!project.client_signoff_required} /></div>
+                  declaration={internalDecl} idempotencyKey={randomUUID()} completes={!project.client_signoff_required}
+                  summary={{ organisation: project.organisation.name, project: project.title, proof: pkg.title,
+                    files: current!.files.map((f) => f.original_filename ?? f.file?.original_filename ?? '').filter(Boolean), deployment: current!.deployment_ref }} /></div>
               </details>
             )}
           </Card>

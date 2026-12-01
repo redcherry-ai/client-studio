@@ -1,0 +1,9 @@
+
+/home/user/red-cherry-client-studio/src/app/admin/projects/[id]/proofs/actions.ts
+  100:114  warning  '_prev' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/user/red-cherry-client-studio/tests/security/tenant-isolation.test.ts
+  155:13  warning  'service' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 2 problems (0 errors, 2 warnings)
+

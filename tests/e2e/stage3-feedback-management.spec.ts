@@ -31,7 +31,7 @@ test.describe.serial('managing feedback', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Publish version 1 for client review' }).click();
     await expect(page.getByText('Version 1 published.')).toBeVisible();
-    reviewUrl = /https?:\/\/\S+\/projects\/[0-9a-f-]+\/proofs\/[0-9a-f-]+/.exec(await latestEmail(MANAGER, `Artwork proof ready for review: Card — ${TITLE}`))![0];
+    reviewUrl = /https?:\/\/\S+\/projects\/[0-9a-f-]+\/proofs\/[0-9a-f-]+/.exec(await latestEmail(MANAGER, `Your Red Cherry artwork is ready for review — Card (${TITLE})`))![0];
 
     const client = await browser.newPage();
     await signIn(client, MANAGER);

@@ -134,3 +134,40 @@ describe('settled feedback', () => {
     expect((await service.from('proof_packages').select('status').eq('id', pkg.id).single()).data!.status).toBe('approved');
   });
 });
+
+describe('brief §19 — remaining items', () => {
+  it('an internal approval is recorded and notifies Red Cherry administrators (not the client)', async () => {
+    await service.from('profiles').update({ can_approve_internally: true }).eq('id', w.admin.id).throwOnError();
+    const p = await proof(false);
+    const r = await w.admin.client.rpc('approve_internally', { p_artwork_version_id: p.version, p_declaration_version: 'internal-v1', p_confirmed: true, p_idempotency_key: randomUUID() });
+    expect(r.error).toBeNull();
+    const { data: mail } = await service.from('notification_outbox').select('template, recipient_email, payload').like('dedupe_key', `internal-approval:${r.data.id}%`);
+    expect(mail!.map((m) => m.recipient_email)).toContain(w.admin.email);
+    expect(mail!.every((m) => m.template === 'admin_internal_approval')).toBe(true);
+    expect(mail!.map((m) => m.recipient_email)).not.toContain(w.managerA.email);
+    expect(mail![0].payload).toMatchObject({ approval_type: 'internal', completes: false });
+  });
+
+  it('retrying notifications never duplicates an approval', async () => {
+    const p = await proof(true);
+    const { data: rows } = await service.from('notification_outbox').select('id').like('dedupe_key', `approval:${p.approvalId}%`);
+    for (const row of rows!) {
+      await service.from('notification_outbox').update({ status: 'failed' }).eq('id', row.id).throwOnError();
+      await w.admin.client.rpc('retry_notification', { p_id: row.id }).throwOnError();
+    }
+    const { count } = await service.from('artwork_approvals').select('*', { count: 'exact', head: true }).eq('artwork_version_id', p.version);
+    expect(count).toBe(1);
+  });
+
+  it('files of an unpublished draft are invisible to clients', async () => {
+    const a = w.admin.client;
+    const pkg = (await a.rpc('create_proof_package', { p_project_id: w.projA1.id, p_title: 'Draft only' })).data as { id: string };
+    const v = (await a.rpc('save_draft_version', { p_package_id: pkg.id })).data as { id: string };
+    const f = await file('proof');
+    await a.rpc('add_version_file', { p_version_id: v.id, p_file_id: f }).throwOnError();
+    for (const c of [w.managerA.client, w.approverA.client, w.contributorA.client]) {
+      expect((await c.from('project_files').select('id').eq('id', f)).data).toEqual([]);
+      expect((await c.from('artwork_version_files').select('file_id').eq('artwork_version_id', v.id)).data).toEqual([]);
+    }
+  });
+});

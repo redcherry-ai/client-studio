@@ -1,0 +1,5 @@
+Connecting to local database...
+Linting schema: extensions
+Linting schema: private
+Linting schema: public
+{"results":[{"function":"private.lock_for_approval","issues":[{"level":"warning extra","message":"composite OUT variable \"o_ver\" is not single argument","sqlState":"00000"},{"level":"warning extra","message":"composite OUT variable \"o_pkg\" is not single argument","sqlState":"00000"},{"level":"warning extra","message":"composite OUT variable \"o_project\" is not single argument","sqlState":"00000"}]}],"message":"db lint"}

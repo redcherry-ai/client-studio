@@ -190,23 +190,44 @@ export function AmendmentForm({ projectId, pkgId, feedbackId }: { projectId: str
   );
 }
 
-export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, website }: {
+export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, website, summary }: {
   projectId: string; pkgId: string; versionId: string; versionNumber: number; declaration: { version: string; body: string };
   idempotencyKey: string; website: boolean;
+  summary: { organisation: string; project: string; proof: string; files: string[]; deployment?: string | null };
 }) {
   const [state, action] = useActionState<ActionState, FormData>(approveAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
+  const [open, setOpen] = useState(false);
   const [checked, setChecked] = useState(false);
-  if (state?.ok) return <Notice tone="success">{state.message}</Notice>;
+  const what = website ? 'website' : 'artwork';
+  if (!open) {
+    return (
+      <div className="space-y-2">
+        <p className="text-sm">You are a designated approver for this {what}.</p>
+        <button type="button" className={buttonStyles.primary} onClick={() => setOpen(true)}>{website ? 'Approve website' : 'Approve artwork'}</button>
+      </div>
+    );
+  }
   return (
     <form action={action} className="space-y-3" data-testid="approve-form">
-      <p className="text-sm">You are a designated approver. Approving confirms {website ? 'this website preview' : 'this artwork'} — <strong>version {versionNumber}</strong> — for the next stage.</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-line p-3 text-sm">
+        <dt className="text-ink-soft">Client</dt><dd>{summary.organisation}</dd>
+        <dt className="text-ink-soft">Project</dt><dd>{summary.project}</dd>
+        <dt className="text-ink-soft">Proof</dt><dd>{summary.proof}</dd>
+        <dt className="text-ink-soft">Version</dt><dd><strong>Version {versionNumber}</strong> (current)</dd>
+        {website && summary.deployment && <><dt className="text-ink-soft">Deployment</dt><dd className="break-all">{summary.deployment}</dd></>}
+        {summary.files.length > 0 && <><dt className="text-ink-soft">Files</dt><dd><ul>{summary.files.map((f) => <li key={f} className="break-all">{f}</li>)}</ul></dd></>}
+        <dt className="text-ink-soft">Approval type</dt><dd>Client Approval</dd>
+      </dl>
       <blockquote className="rounded-xl bg-paper/70 p-3 text-sm text-ink-soft">{declaration.body}</blockquote>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="confirm" value="yes" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1" />
         <span>I have reviewed version {versionNumber} and agree with the statement above.</span>
       </label>
       <FormMessage state={state} />
-      <SubmitButton pendingLabel="Approving…" className={checked ? '' : 'opacity-60'}>Approve version {versionNumber}</SubmitButton>
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton pendingLabel="Approving…" className={checked ? '' : 'opacity-60'}>{website ? 'Confirm website approval' : 'Confirm artwork approval'}</SubmitButton>
+        <button type="button" className={buttonStyles.ghost} onClick={() => setOpen(false)}>Cancel</button>
+      </div>
     </form>
   );
 }

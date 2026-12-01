@@ -44,9 +44,10 @@ test.describe.serial('dashboards and final files', () => {
     await expect(row).toContainText('Review & approve');
     await row.click();
     await expect(client).toHaveURL(reviewUrl);
+    await client.getByRole('button', { name: 'Approve artwork' }).click();
     const form = client.getByTestId('approve-form');
     await form.getByLabel('I have reviewed version 1 and agree with the statement above.').check();
-    await form.getByRole('button', { name: 'Approve version 1' }).click();
+    await form.getByRole('button', { name: /Confirm (artwork|website) approval/ }).click();
     await expect(client.getByText('Approved. Thank you — Red Cherry has been told.')).toBeVisible();
     await client.goto('/dashboard');
     await expect(client.getByTestId('proof-to-review').filter({ hasText: TITLE })).toHaveCount(0);

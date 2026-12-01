@@ -24,12 +24,12 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   if (status && STATUS_KEYS.includes(status)) projectQuery = projectQuery.eq('status', status as never);
   if (q) projectQuery = projectQuery.or(`title.ilike.%${q.replace(/[%,()*]/g, '')}%,reference.ilike.%${q.replace(/[%,()*]/g, '')}%`);
 
-  const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files, recent, openFeedback, approvedPkgs, sentFinal, readyLaunch, draftPkgs] = await Promise.all([
+  const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files, recent, openFeedback, approvedPkgs, sentFinal, readyLaunch, draftPkgs, internalOnly] = await Promise.all([
     supabase.from('job_requests').select('*', count).in('status', ['submitted', 'under_review']),
     supabase.from('projects').select('*', count).in('status', ACTIVE_STATUSES),
     supabase.from('proof_packages').select('*', count).eq('status', 'awaiting_client_review'),
     supabase.from('proof_packages').select('*', count).eq('status', 'changes_requested'),
-    supabase.from('artwork_approvals').select('*', count).gte('approved_at', since),
+    supabase.from('artwork_approvals').select('*', count).in('approval_type', ['client', 'client_recorded']).gte('approved_at', since),
     supabase.from('invitations').select('*', count).is('accepted_at', null).is('revoked_at', null),
     supabase.from('notification_outbox').select('*', count).in('status', ['failed', 'dead']),
     supabase.from('organisations').select('id, name').order('name'),
@@ -45,6 +45,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     supabase.from('package_final_files').select('proof_package_id'),
     supabase.from('proof_packages').select('*', count).eq('launch_status', 'ready_for_launch'),
     supabase.from('proof_packages').select('*', count).eq('status', 'draft'),
+    // Internally approved by Red Cherry but still awaiting the client's sign-off.
+    supabase.from('artwork_approvals').select('artwork_version_id, version:artwork_versions!artwork_approvals_artwork_version_id_organisation_id_fkey!inner(status, review_status)').eq('approval_type', 'internal').eq('version.status', 'published').neq('version.review_status', 'approved'),
   ]);
   const sentPkgs = new Set((sentFinal.data ?? []).map((f) => f.proof_package_id));
   const awaitingFinal = (approvedPkgs.data ?? []).filter((p) => p.proof_type === 'artwork' && !sentPkgs.has(p.id)).length;
@@ -70,10 +72,10 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         <Stat label="Unresolved feedback" value={openFeedback.count ?? 0} href="/admin/feedback" />
         <Stat label="Approved — final files to send" value={awaitingFinal} href="/admin/proofs?status=approved&type=artwork" />
         <Stat label="Websites to launch" value={websitesToLaunch} href="/admin/proofs?type=website_preview" />
-        <Stat label="Approvals" value={approved.count ?? 0} hint="Last 30 days" />
+        <Stat label="Client-approved" value={approved.count ?? 0} hint="Last 30 days" href="/admin/proofs?status=approved" />
+        <Stat label="Internally approved" value={(internalOnly.data ?? []).length} hint="Awaiting client sign-off" href="/admin/proofs?approval=internal" />
         <Stat label="Open invitations" value={openInvites.count ?? 0} href="/admin/organisations" />
         <Stat label="Email problems" value={failedEmail.count ?? 0} href="/admin/notifications?status=problem" />
-        <Stat label="Client organisations" value={(orgs.data ?? []).length} href="/admin/organisations" />
       </div>
 
       <Card className="mb-6">

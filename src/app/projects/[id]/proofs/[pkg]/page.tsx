@@ -80,9 +80,11 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
               {justApproved && signedOff && <div className="mb-4"><Notice tone="success">Approved. Thank you — Red Cherry has been told.</Notice></div>}
               {signedOff || approvals.length > 0 ? <div className="mb-4"><ApprovalRecords approvals={approvals} website={website} /></div> : null}
               {!signedOff && open && (
-                !canApprove ? <p className="text-sm text-ink-soft">A designated approver from your organisation can approve this version once everyone is happy with it.</p>
+                !canApprove ? <p className="text-sm text-ink-soft">Only your organisation&apos;s designated approver can approve this {website ? 'website' : 'artwork'}.</p>
                 : blocked ? <Notice>There is an open change request on version {current.version_number}. Red Cherry will resolve it or send a new version before it can be approved.</Notice>
-                : declaration ? <ApprovePanel projectId={id} pkgId={pkgId} versionId={current.id} versionNumber={current.version_number ?? 1} declaration={declaration} idempotencyKey={randomUUID()} website={website} />
+                : declaration ? <ApprovePanel projectId={id} pkgId={pkgId} versionId={current.id} versionNumber={current.version_number ?? 1} declaration={declaration} idempotencyKey={randomUUID()} website={website}
+                  summary={{ organisation: project.organisation.name, project: project.title, proof: pkg.title,
+                    files: current.files.map((f) => f.original_filename ?? '').filter(Boolean), deployment: current.deployment_ref }} />
                 : null
               )}
             </Card>

@@ -48,26 +48,28 @@ test.describe.serial('approvals', () => {
     await client.getByRole('button', { name: 'Send change request on version 1' }).click();
     await expect(client.getByText('your change request has been sent')).toBeVisible();
     await expect(client.locator('#approval')).toContainText('open change request');
-    await expect(client.getByTestId('approve-form')).toHaveCount(0);
+    await expect(client.getByRole('button', { name: 'Approve artwork' })).toHaveCount(0);
 
     await page.goto(cardUrl);
     await page.locator('#feedback').getByTestId('feedback').first().getByRole('button', { name: 'Mark resolved' }).click();
     await expect(page.locator('#feedback').getByTestId('feedback').first()).toContainText('Resolved');
 
     await client.reload();
+    await client.getByRole('button', { name: 'Approve artwork' }).click();
     const form = client.getByTestId('approve-form');
     await expect(form).toContainText('I confirm that I have reviewed the artwork files');
-    await form.getByRole('button', { name: 'Approve version 1' }).click();
+    await expect(form).toContainText('Approval type');
+    await form.getByRole('button', { name: /Confirm (artwork|website) approval/ }).click();
     await expect(form.getByText('Please tick the confirmation box first.')).toBeVisible();
     await form.getByLabel('I have reviewed version 1 and agree with the statement above.').check();
-    await form.getByRole('button', { name: 'Approve version 1' }).click();
+    await form.getByRole('button', { name: /Confirm (artwork|website) approval/ }).click();
     await expect(client.getByText('Approved. Thank you — Red Cherry has been told.')).toBeVisible();
     await client.reload();
     await expect(client.getByTestId('approval-record')).toContainText('Approved by Mere Walker in the portal');
     await expect(client.getByText('This has been approved. Thank you!')).toBeVisible();
 
-    expect(await latestEmail(ADMIN, `Approved: Gift card — ${TITLE} v1`)).toContain('Mere Walker');
-    expect(await latestEmail(MANAGER, `Approved: Gift card — ${TITLE}`)).toContain('has been approved');
+    expect(await latestEmail(ADMIN, `Artwork approved — ${TITLE}: Gift card v1`)).toContain('Mere Walker');
+    expect(await latestEmail(MANAGER, `Artwork approval confirmed — Gift card (${TITLE})`)).toContain('Approval type: Client Approval');
   });
 
   test('Red Cherry records a client approval received by phone; it is labelled and attributed separately', async ({ page, browser }) => {
@@ -102,7 +104,7 @@ test.describe.serial('approvals', () => {
     const form = page.getByTestId('internal-approval-form');
     await expect(form).toContainText('does not replace the client’s');
     await form.getByLabel('I approve version 1 on behalf of Red Cherry.').check();
-    await form.getByRole('button', { name: 'Approve for Red Cherry' }).click();
+    await form.getByRole('button', { name: 'Confirm internal approval' }).click();
     await expect(page.getByText('Red Cherry approval recorded.')).toBeVisible();
 
     const client = await browser.newPage();
@@ -110,7 +112,7 @@ test.describe.serial('approvals', () => {
     await client.goto(reviewOf(url));
     await expect(client.getByTestId('approval-record')).toContainText('Red Cherry approval');
     await expect(client.getByText('Awaiting client review').first()).toBeVisible();
-    await expect(client.getByTestId('approve-form')).toBeVisible();
+    await expect(client.getByRole('button', { name: 'Approve artwork' })).toBeVisible();
   });
 
   test('website: the client approves the exact deployment; Red Cherry completes the checklist and launches', async ({ page, browser }) => {
@@ -136,10 +138,12 @@ test.describe.serial('approvals', () => {
     const client = await browser.newPage();
     await signIn(client, MANAGER);
     await client.goto(reviewOf(siteUrl.split('?')[0]));
+    await client.getByRole('button', { name: 'Approve website' }).click();
     const form = client.getByTestId('approve-form');
     await expect(form).toContainText('website preview identified above');
+    await expect(form).toContainText(`dpl_${run}`);
     await form.getByLabel('I have reviewed version 1 and agree with the statement above.').check();
-    await form.getByRole('button', { name: 'Approve version 1' }).click();
+    await form.getByRole('button', { name: /Confirm (artwork|website) approval/ }).click();
     await expect(client.getByText('Approved. Thank you — Red Cherry has been told.')).toBeVisible();
     await client.reload();
     await expect(client.getByTestId('approval-record')).toContainText(`deployment dpl_${run}`);

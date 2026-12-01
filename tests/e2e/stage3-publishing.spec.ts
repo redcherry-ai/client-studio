@@ -53,7 +53,7 @@ test.describe.serial('publishing proofs', () => {
     await expect(page.getByText('Version 1 published. The client has been emailed.')).toBeVisible();
     await expect(page.getByTestId('version')).toHaveCount(1);
 
-    const mail = await latestEmail(MANAGER, `Artwork proof ready for review: Menu board — ${TITLE}`);
+    const mail = await latestEmail(MANAGER, `Your Red Cherry artwork is ready for review — Menu board (${TITLE})`);
     expect(mail).toMatch(/\/projects\/[0-9a-f-]+\/proofs\/[0-9a-f-]+/);
     expect(mail).not.toContain(`menu-board-${run}.pdf`);
 
@@ -86,7 +86,7 @@ test.describe.serial('publishing proofs', () => {
     await expect(page.getByText('Version 2 published.')).toBeVisible();
     await expect(page.getByTestId('version').first()).toContainText('Current');
     await expect(page.getByTestId('version').nth(1)).toContainText('Superseded');
-    expect(await latestEmail(MANAGER, `Revised artwork proof ready for review: Menu board — ${TITLE}`)).toContain('version 2');
+    expect(await latestEmail(MANAGER, `Your revised artwork is ready — Menu board v2 (${TITLE})`)).toContain('version 2');
   });
 
   test('website preview: preview links must be on the staging site; the client gets the preview link', async ({ page, browser }) => {
@@ -120,7 +120,7 @@ test.describe.serial('publishing proofs', () => {
     await page.getByRole('button', { name: 'Publish version 1 for client review' }).click();
     await expect(page.getByText('Version 1 published.')).toBeVisible();
     await expect(page.getByTestId('version')).toContainText(`Deployment dpl_${run}`);
-    const mail = await latestEmail(MANAGER, `Website preview ready for review: New website — ${TITLE}`);
+    const mail = await latestEmail(MANAGER, `Your Red Cherry website preview is ready for review — New website (${TITLE})`);
     expect(mail).not.toContain('preview-only-pass');
     expect(mail).not.toContain('tui-staging');
 

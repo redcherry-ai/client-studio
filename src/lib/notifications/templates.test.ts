@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adminArtworkApprovedEmail, invitationEmail, renderEventEmail } from './templates';
+import { invitationEmail, renderEventEmail } from './templates';
 
 describe('email templates', () => {
   it('invitation contains the link, organisation and role, and escapes HTML', () => {
@@ -14,17 +14,31 @@ describe('email templates', () => {
     expect(e.html).toContain('&lt;script&gt;');
   });
 
-  it('approval notification names the project and version but carries no attachment', () => {
-    const e = adminArtworkApprovedEmail({ projectTitle: 'Poster', projectReference: 'RC-01001', versionNumber: 3, link: 'https://x/admin' });
-    expect(e.subject).toBe('Approved: Poster v3 (RC-01001)');
+  it('approval notification names client, proof, version, approver, type and NZ time, and carries no attachment', () => {
+    const e = renderEventEmail('admin_artwork_approved', { project_title: 'Poster', project_id: 'p1', proof_package_id: 'k1', package_title: 'A-frame', version_number: 3,
+      organisation_name: 'Tūī Coffee', approver_name: 'Mere Walker', approved_at: '2026-12-02T01:30:00Z' }, 'https://x')!;
+    expect(e.subject).toBe('Artwork approved — Poster: A-frame v3');
+    expect(e.text).toContain('Approval type: Client Approval');
+    expect(e.text).toContain('2:30 pm (NZ time)');
+    expect(e.text).toContain('https://x/admin/projects/p1/proofs/k1#approvals');
     expect(Object.keys(e)).toEqual(['subject', 'text', 'html']);
+    const i = renderEventEmail('admin_internal_approval', { project_title: 'Poster', package_title: 'A-frame', version_number: 3, completes: false }, 'https://x')!;
+    expect(i.subject).toBe('Red Cherry internal approval — Poster: A-frame v3');
+    expect(i.text).toContain('Client sign-off is still required');
+  });
+  it('changes-requested email indicates annotated files; proof-ready email carries the short message', () => {
+    expect(renderEventEmail('admin_changes_requested', { project_title: 'Poster', package_title: 'A-frame', version_number: 1, files: 2, annotated_files: 1 }, 'https://x')!.text)
+      .toContain('Annotated files attached: yes (1) · other attachments: 1');
+    const r = renderEventEmail('client_proof_ready', { project_title: 'Poster', project_id: 'p', proof_package_id: 'k', package_title: 'A-frame', version_number: 1, message: 'Prices are placeholders' }, 'https://x')!;
+    expect(r.subject).toBe('Your Red Cherry artwork is ready for review — A-frame (Poster)');
+    expect(r.text).toContain('Message from Red Cherry: Prices are placeholders');
   });
 });
 
 describe('Stage 2 event templates', () => {
   const templates = ['admin_new_job_request', 'admin_request_reply', 'client_request_info', 'client_request_accepted', 'client_request_declined',
     'client_project_created', 'client_documents_available', 'admin_client_upload', 'admin_upload_rejected', 'admin_client_message', 'admin_moodboard_changed',
-    'client_proof_ready', 'client_proof_revised', 'admin_changes_requested', 'admin_feedback_comment', 'client_approval_confirmed', 'client_website_launched', 'client_final_files_ready'];
+    'client_proof_ready', 'client_proof_revised', 'admin_changes_requested', 'admin_feedback_comment', 'admin_artwork_approved', 'admin_internal_approval', 'client_approval_confirmed', 'client_website_launched', 'client_final_files_ready'];
   it.each(templates)('%s names the request/project, links into the portal and escapes HTML', (t) => {
     const e = renderEventEmail(t, { title: '<b>Spring</b> flyer', project_title: '<b>Spring</b> flyer', job_request_id: 'r1', project_id: 'p1', filename: 'x.pdf' }, 'https://studio.example');
     expect(e).not.toBeNull();
@@ -40,11 +54,11 @@ describe('Stage 2 event templates', () => {
   it('unknown templates fall back to the generic email', () => expect(renderEventEmail('nope', {}, 'https://s')).toBeNull());
   it('proof emails say which version, never attach artwork, and link to the proofs section', () => {
     const e = renderEventEmail('client_proof_revised', { project_title: 'Café signage', project_id: 'p1', package_title: 'Menu board', version_number: 3, proof_type: 'artwork' }, 'https://s');
-    expect(e!.subject).toBe('Revised artwork proof ready for review: Menu board — Café signage');
+    expect(e!.subject).toBe('Your revised artwork is ready — Menu board v3 (Café signage)');
     expect(e!.text).toContain('version 3');
     expect(e!.text).toContain('https://s/projects/p1#proofs');
     expect(renderEventEmail('client_proof_ready', { project_id: 'p1', proof_package_id: 'k1', version_number: 1 }, 'https://s')!.text).toContain('https://s/projects/p1/proofs/k1');
     const site = renderEventEmail('client_proof_ready', { project_title: 'Website', project_id: 'p1', package_title: 'New site', version_number: 1, proof_type: 'website_preview' }, 'https://s');
-    expect(site!.subject).toBe('Website preview ready for review: New site — Website');
+    expect(site!.subject).toBe('Your Red Cherry website preview is ready for review — New site (Website)');
   });
 });

@@ -1,0 +1,63 @@
+
+> red-cherry-client-studio@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 29ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1899ms
+  Running TypeScript ...
+  Finished TypeScript in 5.4s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/26) ...
+  Generating static pages using 3 workers (6/26) 
+  Generating static pages using 3 workers (12/26) 
+  Generating static pages using 3 workers (19/26) 
+✓ Generating static pages using 3 workers (26/26) in 315ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /account
+├ ƒ /account/update-password
+├ ƒ /admin
+├ ƒ /admin/activity
+├ ƒ /admin/feedback
+├ ƒ /admin/notifications
+├ ƒ /admin/organisations
+├ ƒ /admin/organisations/[id]
+├ ƒ /admin/projects
+├ ƒ /admin/projects/[id]
+├ ƒ /admin/projects/[id]/proofs/[pkg]
+├ ƒ /admin/projects/new
+├ ƒ /admin/proofs
+├ ƒ /admin/requests
+├ ƒ /admin/requests/[id]
+├ ƒ /api/files/[id]/download
+├ ƒ /api/files/[id]/preview
+├ ƒ /api/outbox/dispatch
+├ ƒ /auth/confirm
+├ ƒ /auth/signout
+├ ƒ /dashboard
+├ ○ /forgot-password
+├ ƒ /invite/[token]
+├ ƒ /login
+├ ƒ /login/mfa
+├ ○ /privacy
+├ ƒ /projects
+├ ƒ /projects/[id]
+├ ƒ /projects/[id]/proofs/[pkg]
+├ ƒ /requests
+├ ƒ /requests/[id]
+├ ƒ /requests/[id]/edit
+└ ƒ /requests/new
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

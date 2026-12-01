@@ -41,21 +41,6 @@ export function invitationEmail(p: { organisationName: string; role: string; lin
   };
 }
 
-export function adminArtworkApprovedEmail(p: {
-  projectTitle: string; projectReference: string; versionNumber: number; link: string; packageTitle?: string; approverName?: string;
-}): RenderedEmail {
-  const what = p.packageTitle ? `“${p.packageTitle}” version ${p.versionNumber}` : `Artwork version ${p.versionNumber}`;
-  const lines = [
-    `${what} for ${p.projectTitle} (${p.projectReference}) has been formally approved by ${p.approverName ? `${p.approverName}, ` : ''}a designated client approver.`,
-    'Sign in to view the approval record, including the approver, timestamp, declaration and the exact files approved.',
-  ];
-  return {
-    subject: `Approved: ${p.packageTitle ? `${p.packageTitle} — ` : ''}${p.projectTitle} v${p.versionNumber} (${p.projectReference})`,
-    text: `${lines.join('\n\n')}\n\n${p.link}\n`,
-    html: layout('Artwork approved', lines, { label: 'View the approval', href: p.link }),
-  };
-}
-
 export function genericEmail(p: { subject: string; message: string; link: string }): RenderedEmail {
   return {
     subject: p.subject,
@@ -76,6 +61,15 @@ function actionEmail(subject: string, title: string, lines: string[], cta: { lab
   const clean = lines.filter(Boolean);
   return { subject, text: `${clean.join('\n\n')}\n\n${cta.label}: ${cta.href}\n`, html: layout(title, clean, cta) };
 }
+
+const nzDateTime = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : `${d.toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })} (NZ time)`;
+};
+const nzDate = (iso: string) => {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric' });
+};
 
 const METHOD: Record<string, string> = { written: 'Written brief', moodboard: 'Visual mood board', both: 'Written brief + mood board' };
 
@@ -147,23 +141,21 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
     case 'client_proof_ready':
     case 'client_proof_revised': {
       const website = p.proof_type === 'website_preview';
-      const what = website ? 'website preview' : 'artwork proof';
       const pkg = str(p.package_title, website ? 'Website' : 'Artwork');
       const revised = template === 'client_proof_revised';
-      return actionEmail(
-        `${revised ? `Revised ${what}` : what[0].toUpperCase() + what.slice(1)} ready for review: ${pkg} — ${title}`,
-        revised ? `Version ${num(p.version_number)} is ready for review` : `Your ${what} is ready for review`,
-        [
-          revised
-            ? `Red Cherry has published version ${num(p.version_number)} of “${pkg}” for the project “${title}”, with the changes you asked for.`
-            : `Red Cherry has published “${pkg}” (version ${num(p.version_number)}) for the project “${title}”.`,
-          p.requested_review_date ? `We'd appreciate your feedback by ${str(p.requested_review_date)}.` : '',
-          website
-            ? 'Sign in to open the preview, leave page-by-page feedback or approve it.'
-            : 'For your security the artwork is not attached to this email. Sign in to view it, leave feedback or approve it.',
-        ],
-        { label: website ? 'Review the website' : 'Review the artwork', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : `${project}#proofs` },
-      );
+      const subject = revised
+        ? `Your revised ${website ? 'website preview' : 'artwork'} is ready — ${pkg} v${num(p.version_number)} (${title})`
+        : `Your Red Cherry ${website ? 'website preview' : 'artwork'} is ready for review — ${pkg} (${title})`;
+      return actionEmail(subject, revised ? `Version ${num(p.version_number)} is ready for review` : `Your ${website ? 'website preview' : 'artwork'} is ready for review`, [
+        revised
+          ? `Red Cherry has published version ${num(p.version_number)} of “${pkg}” for the project “${title}”.`
+          : `Red Cherry has published “${pkg}” (version ${num(p.version_number)}) for the project “${title}”.`,
+        str(p.message) ? `Message from Red Cherry: ${str(p.message)}` : '',
+        p.requested_review_date ? `We'd appreciate your feedback by ${nzDate(str(p.requested_review_date))}.` : '',
+        website
+          ? 'Sign in to open the preview, leave page-by-page feedback or approve it.'
+          : 'For your security the artwork is not attached to this email. Sign in to view it, leave feedback or approve it.',
+      ], { label: website ? 'Review the website' : 'Review artwork', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : `${project}#proofs` });
     }
     case 'admin_changes_requested':
     case 'admin_feedback_comment': {
@@ -171,27 +163,42 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
       const changes = template === 'admin_changes_requested';
       const items = num(p.items);
       const files = num(p.files);
+      const annotated = num(p.annotated_files);
       return actionEmail(
-        p.amendment ? `Feedback updated: ${pkg} — ${title}` : changes ? `Changes requested: ${pkg} — ${title}` : `New comment: ${pkg} — ${title}`,
+        p.amendment ? `Feedback updated — ${title}: ${pkg}` : changes ? `Changes requested — ${title}: ${pkg} v${num(p.version_number)}` : `New comment — ${title}: ${pkg} v${num(p.version_number)}`,
         p.amendment ? 'The client added to their feedback' : changes ? 'The client has requested changes' : 'The client left a comment',
         [
           p.amendment
             ? `A client added a clarification to their feedback on “${pkg}” (project “${title}”).`
             : `${str(p.author_name, 'A client')}${p.organisation_name ? ` (${str(p.organisation_name)})` : ''} ${changes ? 'requested changes to' : 'commented on'} “${pkg}” version ${num(p.version_number)} on the project “${title}”.`,
-          items || files ? [items ? `${items} page item${items === 1 ? '' : 's'}` : '', files ? `${files} attachment${files === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') : '',
+          p.amendment ? '' : `Annotated files attached: ${annotated ? `yes (${annotated})` : 'no'}${files - annotated > 0 ? ` · other attachments: ${files - annotated}` : ''}${items ? ` · page items: ${items}` : ''}`,
         ],
         { label: 'Read the feedback', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#feedback` : `${adminProject}#proofs` },
+      );
+    }
+    case 'admin_artwork_approved':
+    case 'admin_internal_approval': {
+      const pkg = str(p.package_title, 'Artwork');
+      const internal = template === 'admin_internal_approval';
+      const kind = p.proof_type === 'website_preview' ? 'Website' : 'Artwork';
+      return actionEmail(
+        internal ? `Red Cherry internal approval — ${title}: ${pkg} v${num(p.version_number)}` : `${kind} approved — ${title}: ${pkg} v${num(p.version_number)}`,
+        internal ? 'Red Cherry internal approval recorded' : `${kind} approved by the client`,
+        [
+          `Client: ${str(p.organisation_name, '—')} · Proof: “${pkg}” · Approved version: ${num(p.version_number)}`,
+          `Approved by: ${str(p.approver_name, '—')} · Approval type: ${internal ? 'Red Cherry Internal Approval' : 'Client Approval'} · ${p.approved_at ? nzDateTime(str(p.approved_at)) : ''}`,
+          internal && p.completes === false ? 'Client sign-off is still required for this proof.' : '',
+        ],
+        { label: 'View the approval record', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#approvals` : adminProject },
       );
     }
     case 'client_approval_confirmed': {
       const pkg = str(p.package_title, 'Your proof');
       const website = p.proof_type === 'website_preview';
-      return actionEmail(`Approved: ${pkg} — ${title}`, website ? 'Website preview approved' : 'Artwork approved', [
-        p.recorded
-          ? `Red Cherry has recorded your approval of “${pkg}” version ${num(p.version_number)} on the project “${title}”, as given to us outside the portal.`
-          : p.internal
-            ? `Red Cherry has approved “${pkg}” version ${num(p.version_number)} on the project “${title}”.`
-            : `“${pkg}” version ${num(p.version_number)} on the project “${title}” has been approved. Thank you!`,
+      const type = p.recorded ? 'Client approval (received outside the portal, recorded by Red Cherry)' : p.internal ? 'Red Cherry Internal Approval' : 'Client Approval';
+      return actionEmail(`${website ? 'Website' : 'Artwork'} approval confirmed — ${pkg} (${title})`, `${website ? 'Website' : 'Artwork'} approval confirmed`, [
+        `Project: ${title} · Proof: “${pkg}” · Approved version: ${num(p.version_number)}`,
+        `Approval type: ${type}${p.approved_at ? ` · ${nzDateTime(str(p.approved_at))}` : ''}`,
         'The approval record — who approved, when, and the exact files — is kept in the portal.',
       ], { label: 'View the approval', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : project });
     }

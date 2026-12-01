@@ -9,7 +9,9 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:3000', trace: 'off' },
   projects: [
     { name: 'setup', testMatch: /global\.setup\.ts/ },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'], testIgnore: /\.mobile\.spec\.ts/ },
+    // Phone-size checks (Chromium, Pixel 7 phone viewport with touch).
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, dependencies: ['setup'], testMatch: /\.mobile\.spec\.ts/ },
   ],
   webServer: {
     command: 'npm run start',

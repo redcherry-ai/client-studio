@@ -27,7 +27,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
   // Every query runs AS THIS USER: RLS limits results to their organisation(s)
   // and, for contributors, their assigned projects — including all counts.
   const supabase = await createClient();
-  const [projects, files, messages, permissions, requests, proofs] = await Promise.all([
+  const [projects, files, messages, permissions, requests, proofs, approvedPkgs] = await Promise.all([
     supabase.from('projects').select('id, reference, title, status, agreed_completion_date, requested_completion_date, last_activity_at, category:project_categories(name)')
       .order('last_activity_at', { ascending: false }),
     supabase.from('project_files').select('id, original_filename, size_bytes, released_at, category, project:projects!inner(id, title)')
@@ -40,6 +40,8 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
     // RLS: only published proofs on projects this person can see.
     supabase.from('proof_packages').select('id, title, proof_type, project_id, project:projects!inner(title), current:artwork_versions!proof_packages_current_version_fk(version_number, requested_review_date)')
       .eq('status', 'awaiting_client_review').order('updated_at', { ascending: false }),
+    supabase.from('proof_packages').select('id, title, proof_type, project_id, launch_status, project:projects!inner(title), current:artwork_versions!proof_packages_current_version_fk(version_number), finals:package_final_files(file_id)')
+      .eq('status', 'approved').order('updated_at', { ascending: false }).limit(8),
   ]);
   const toReview = proofs.data ?? [];
 
@@ -72,7 +74,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardTitle>Work requiring your attention</CardTitle>
+          <CardTitle>Requiring your attention</CardTitle>
           {attention.length + infoNeeded.length + toReview.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (
             <ul className="divide-y divide-line">
               {toReview.map((k) => (
@@ -147,6 +149,24 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
             </ul>
           )}
         </Card>
+
+        {(approvedPkgs.data ?? []).length > 0 && (
+          <Card className="lg:col-span-3">
+            <CardTitle>Approved work and final files</CardTitle>
+            <ul className="divide-y divide-line">
+              {approvedPkgs.data!.map((k) => (
+                <li key={k.id} data-testid="approved-proof"><Link href={`/projects/${k.project_id}/proofs/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
+                  <span><span className="block font-medium">{k.title} <span className="font-normal text-ink-soft">· {k.project.title}</span></span>
+                    <span className="text-xs text-ink-faint">Version {k.current?.version_number} approved</span></span>
+                  <span className="flex gap-1.5">
+                    <Badge tone="success">Approved</Badge>
+                    {(k.finals ?? []).length > 0 && <Badge>Final files ready</Badge>}
+                    {k.proof_type === 'website_preview' && k.launch_status === 'launched' && <Badge>Live</Badge>}
+                  </span></Link></li>
+              ))}
+            </ul>
+          </Card>
+        )}
 
         <Card className="lg:col-span-2">
           <CardTitle>Completed projects</CardTitle>

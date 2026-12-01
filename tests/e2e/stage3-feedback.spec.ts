@@ -40,7 +40,7 @@ test.describe.serial('client review and feedback', () => {
     await expect(page).toHaveURL(/\/proofs\/[0-9a-f-]+$/);
     proofUrl = page.url();
     await publishArtwork(page, 1, `poster-${run}.pdf`);
-    reviewUrl = linkIn(await latestEmail(MANAGER, `Artwork proof ready for review: Poster — ${TITLE}`));
+    reviewUrl = linkIn(await latestEmail(MANAGER, `Your Red Cherry artwork is ready for review — Poster (${TITLE})`));
   });
 
   test('the client opens the email link, downloads the proof and requests changes with an annotated PDF', async ({ page }) => {
@@ -62,8 +62,8 @@ test.describe.serial('client review and feedback', () => {
     await expect(fb).toContainText(`poster-markup-${run}.pdf`);
     await expect(fb).toContainText('Version 1');
 
-    const mail = await latestEmail(ADMIN, `Changes requested: Poster — ${TITLE}`);
-    expect(mail).toContain('1 attachment');
+    const mail = await latestEmail(ADMIN, `Changes requested — ${TITLE}: Poster v1`);
+    expect(mail).toContain('Annotated files attached: yes (1)');
     expect(mail).not.toContain('swap the photo'); // the feedback text stays in the portal
 
     await fb.getByRole('button', { name: 'Add to this feedback' }).click();
@@ -131,7 +131,7 @@ test.describe.serial('client review and feedback', () => {
     await page.getByRole('button', { name: 'Publish version 1 for client review' }).click();
     await expect(page.getByText('Version 1 published.')).toBeVisible();
     const siteAdminUrl = page.url().split('?')[0];
-    const url = linkIn(await latestEmail(MANAGER, `Website preview ready for review: Website — ${TITLE}`));
+    const url = linkIn(await latestEmail(MANAGER, `Your Red Cherry website preview is ready for review — Website (${TITLE})`));
 
     const client = await browser.newPage();
     await signIn(client, MANAGER);
@@ -158,7 +158,7 @@ test.describe.serial('client review and feedback', () => {
     await expect(fb).toContainText('Menu (/menu)');
     await expect(fb).toContainText('https://tui-preview.example.co.nz/contact');
     await expect(fb).toContainText(`menu-mobile-${run}.png`);
-    expect(await latestEmail(ADMIN, `Changes requested: Website — ${TITLE}`)).toContain('2 page items');
+    expect(await latestEmail(ADMIN, `Changes requested — ${TITLE}: Website v1`)).toContain('page items: 2');
 
     await page.goto(siteAdminUrl);
     await expect(page.locator('#feedback').getByTestId('feedback-item-view')).toHaveCount(2);

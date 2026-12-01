@@ -190,7 +190,7 @@ export function StagingCredentialsForm({ projectId, pkgId, saved }: { projectId:
 export function WebsitePageForm({ projectId, pkgId, orgId }: { projectId: string; pkgId: string; orgId: string }) {
   const [state, action] = useActionState<ActionState, FormData>(addWebsitePageAction.bind(null, projectId, pkgId, orgId), null);
   return (
-    <form action={action} className="space-y-2" key={state?.ok ? `p-${Date.now()}` : 'page'}>
+    <form action={action} className="space-y-2" key={state?.ok ? `p-${state.message}` : 'page'}>
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <Field id="page-title" label="Page name" name="title" defaultValue={state?.values?.title} maxLength={200} placeholder="About us" />
         <Field id="page-path" label="Path" name="path" defaultValue={state?.values?.path} maxLength={500} placeholder="/about-us" />
@@ -263,18 +263,28 @@ export function RecordApprovalForm({ projectId, pkgId, versionId, versionNumber,
   );
 }
 
-export function InternalApprovalForm({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, completes }: {
+export function InternalApprovalForm({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, completes, summary }: {
   projectId: string; pkgId: string; versionId: string; versionNumber: number; declaration: { version: string; body: string }; idempotencyKey: string; completes: boolean;
+  summary: { organisation: string; project: string; proof: string; files: string[]; deployment?: string | null };
 }) {
   const [state, action] = useActionState<ActionState, FormData>(internalApprovalAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
   if (state?.ok) return <Notice tone="success">{state.message}</Notice>;
   return (
     <form action={action} className="space-y-3" data-testid="internal-approval-form">
       <p className="text-sm text-ink-soft">{completes ? 'This project does not need client sign-off, so your approval completes the proof.' : 'This project needs client sign-off. Your approval is recorded separately and does not replace the client’s.'}</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
+        <dt className="text-ink-soft">Client</dt><dd>{summary.organisation}</dd>
+        <dt className="text-ink-soft">Project</dt><dd>{summary.project}</dd>
+        <dt className="text-ink-soft">Proof</dt><dd>{summary.proof}</dd>
+        <dt className="text-ink-soft">Version</dt><dd><strong>Version {versionNumber}</strong> (current)</dd>
+        {summary.deployment && <><dt className="text-ink-soft">Deployment</dt><dd className="break-all">{summary.deployment}</dd></>}
+        {summary.files.length > 0 && <><dt className="text-ink-soft">Files</dt><dd><ul>{summary.files.map((f) => <li key={f} className="break-all">{f}</li>)}</ul></dd></>}
+        <dt className="text-ink-soft">Approval type</dt><dd><strong>Red Cherry Internal Approval</strong></dd>
+      </dl>
       <blockquote className="rounded-xl bg-paper/70 p-3 text-sm text-ink-soft">{declaration.body}</blockquote>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" value="yes" className="mt-1" /><span>I approve version {versionNumber} on behalf of Red Cherry.</span></label>
       <FormMessage state={state} />
-      <SubmitButton variant="secondary" pendingLabel="Approving…">Approve for Red Cherry</SubmitButton>
+      <SubmitButton variant="secondary" pendingLabel="Approving…">Confirm internal approval</SubmitButton>
     </form>
   );
 }

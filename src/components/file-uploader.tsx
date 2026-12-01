@@ -17,7 +17,7 @@ type Item = { key: string; file: File; status: Status; progress: number; message
 const RASTER = /\.(jpe?g|png|webp)$/i;
 const ERRORS: Record<string, string> = {
   upload_type_not_allowed: 'This file type is not accepted.',
-  upload_too_large: 'This file is larger than the upload limit.',
+  upload_too_large: 'This file is larger than the upload limit. Please split it into smaller files or ask Red Cherry for a secure transfer link.',
   upload_category_not_allowed: 'You cannot upload this kind of file here.',
   not_authorised: 'You do not have permission to upload here.',
   project_closed: 'This project is closed to new uploads.',
@@ -93,7 +93,7 @@ export function FileUploader({ projectId, jobRequestId, category, maxMb, label =
       return patch(key, { status: 'rejected', message: imagesOnly ? 'Please use JPG, PNG or WEBP images.' : ERRORS.upload_type_not_allowed });
     }
     if (file.size === 0) return patch(key, { status: 'rejected', message: 'This file is empty.' });
-    if (file.size > maxMb * 1024 * 1024) return patch(key, { status: 'rejected', message: `Files can be up to ${maxMb} MB each.` });
+    if (file.size > maxMb * 1024 * 1024) return patch(key, { status: 'rejected', message: `Files can be up to ${maxMb} MB each. Please split it into smaller files (for example a ZIP in parts), reduce the resolution, or ask Red Cherry for a secure transfer link.` });
     const { data, error } = await getBrowserClient().rpc('create_upload_slot', {
       p_category: category, p_filename: file.name, p_size_bytes: file.size, p_mime_type: file.type || undefined,
       p_project_id: projectId, p_job_request_id: jobRequestId, p_client_visible: clientVisible,

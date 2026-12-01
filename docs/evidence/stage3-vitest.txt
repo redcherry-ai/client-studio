@@ -1,0 +1,352 @@
+
+ RUN  v5.1.2 /home/user/red-cherry-client-studio
+
+ ✓ |unit| src/lib/notifications/templates.test.ts > email templates > invitation contains the link, organisation and role, and escapes HTML 15ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > email templates > approval notification names client, proof, version, approver, type and NZ time, and carries no attachment 2ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > email templates > changes-requested email indicates annotated files; proof-ready email carries the short message 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_new_job_request names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_request_reply names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_request_info names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_request_accepted names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_request_declined names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_project_created names the request/project, links into the portal and escapes HTML 1ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_documents_available names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_client_upload names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_upload_rejected names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_client_message names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_moodboard_changed names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_proof_ready names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_proof_revised names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_changes_requested names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_feedback_comment names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_artwork_approved names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > admin_internal_approval names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_approval_confirmed names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_website_launched names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > client_final_files_ready names the request/project, links into the portal and escapes HTML 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > mood board summary appears in the new-request email 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > unknown templates fall back to the generic email 0ms
+ ✓ |unit| src/lib/notifications/templates.test.ts > Stage 2 event templates > proof emails say which version, never attach artwork, and link to the proofs section 3ms
+ ✓ |unit| src/lib/invitations/token.test.ts > invitation tokens > are 256-bit, URL-safe and unique 16ms
+ ✓ |unit| src/lib/invitations/token.test.ts > invitation tokens > hash matches the database sha256(convert_to(token, UTF8)) 1ms
+ ✓ |unit| src/lib/invitations/token.test.ts > invitation tokens > rejects malformed tokens 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /admin -> /admin 1ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /dashboard?x=1 -> /dashboard?x=1 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > https://evil.example -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > //evil.example -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /\evil.example -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > javascript:alert(1) -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > /ok
+Set-Cookie: x -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > safeNextPath (open-redirect protection) > undefined -> /dashboard 0ms
+ ✓ |unit| src/lib/validation.test.ts > password policy > requires 12+ characters with letters and numbers 1ms
+ ✓ |unit| src/lib/validation.test.ts > password policy > requires matching confirmation 1ms
+ ✓ |unit| src/lib/validation.test.ts > email + slug normalisation > lower-cases and trims email 0ms
+ ✓ |unit| src/lib/validation.test.ts > email + slug normalisation > rejects junk 0ms
+ ✓ |unit| src/lib/validation.test.ts > email + slug normalisation > slugifies organisation names 0ms
+ ✓ |unit| src/lib/projects.test.ts > "Waiting on" marker > client statuses wait on the client 1ms
+ ✓ |unit| src/lib/projects.test.ts > "Waiting on" marker > a client reply moves the ball back to Red Cherry 1ms
+ ✓ |unit| src/lib/projects.test.ts > "Waiting on" marker > new client uploads need review 0ms
+ ✓ |unit| src/lib/projects.test.ts > "Waiting on" marker > active work waits on Red Cherry 0ms
+ ✓ |unit| src/lib/projects.test.ts > "Waiting on" marker > closed and on-hold projects wait on no one 0ms
+ ✓ |unit| src/lib/projects.test.ts > activity text > describes client-relevant events 0ms
+ ✓ |unit| src/lib/projects.test.ts > activity text > ignores unknown or noisy events 0ms
+ ✓ |unit| src/lib/projects.test.ts > activity text > proofs: changes requested waits on Red Cherry, awaiting review waits on the client 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > allows brief.pdf 2ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > allows Logo.AI 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > allows pack.zip 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > allows mock.psd 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > allows font.woff2 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks x.exe 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks x.html 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks x.js 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks proof.pdf.exe 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks noext 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks .pdf  0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > blocks x.svgz 0ms
+ ✓ |unit| src/lib/files/types.test.ts > upload type allow-list > reads the last extension only 0ms
+ ✓ |unit| src/lib/uploads.test.ts > upload limit setting > defaults to 50 MB (Free plan) 2ms
+ ✓ |unit| src/lib/uploads.test.ts > upload limit setting > can be raised to 100 MB (Pro plan) 0ms
+ ✓ |unit| src/lib/uploads.test.ts > upload limit setting > never exceeds the 100 MB confirmed ceiling 0ms
+ ✓ |unit| src/lib/uploads.test.ts > upload limit setting > ignores junk 0ms
+ ✓ |unit| src/lib/scanning/worker.test.ts > release content type (safe image previews) > accepts real images and fixes their content type 2ms
+ ✓ |unit| src/lib/scanning/worker.test.ts > release content type (safe image previews) > rejects disguised files 0ms
+ ✓ |unit| src/lib/scanning/worker.test.ts > release content type (safe image previews) > stores everything else as an opaque download 0ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — submission (brief §4, §13) > validates required fields for a written brief and reports which one is missing 86ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — submission (brief §4, §13) > submits once (retries are idempotent), snapshots the request, logs it and emails admins immediately 35ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — submission (brief §4, §13) > a client cannot create or submit a request for another organisation 36ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — submission (brief §4, §13) > submitted requests cannot be tampered with by changing request IDs or editing; changes become addenda 63ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — submission (brief §4, §13) > contributors cannot create requests or perform any administrator action 112ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — administrator processing (brief §5) > request more information → Awaiting Information, client emailed; client reply → back to Submitted, admin emailed 67ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — administrator processing (brief §5) > accepting twice — even concurrently — creates exactly one project, preserves and links the request 186ms
+ ✓ |security| tests/security/stage2-model.test.ts > job requests — administrator processing (brief §5) > decline records the note, emails the client, and the request cannot then be accepted 48ms
+ ✓ |security| tests/security/stage2-model.test.ts > projects (brief §3, §6) > admin-created projects announce themselves to the right clients only 23ms
+ ✓ |security| tests/security/stage2-model.test.ts > projects (brief §3, §6) > Stage 3: proof-review statuses are selectable again; the retired status stays refused 127ms
+ ✓ |security| tests/security/stage2-model.test.ts > projects (brief §3, §6) > archiving stamps the date; reopening clears it 23ms
+ ✓ |security| tests/security/stage2-model.test.ts > projects (brief §3, §6) > clients cannot edit projects or categories; categories are readable 15ms
+ ✓ |security| tests/security/stage2-model.test.ts > projects (brief §3, §6) > internal project notes cannot be retrieved by any client 25ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > a visual-only brief needs at least one inspiration item but no long written description 58ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > "both" needs a written description and an item; written-only still works without a board 30ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > only safe http(s) links are accepted 105ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > images must be JPG/PNG/WEBP and owned by the person adding them 158ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > reordering works through the accessible reorder function 98ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > another organisation can never see a board, its items, revisions or images 152ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > after submission: no silent overwrite — snapshot kept, removals are soft, changes recorded and notified 197ms
+ ✓ |security| tests/security/stage2-model.test.ts > mood boards (addendum) > the board stays linked to the project after acceptance and project members can view and add to it 115ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > clients cannot upload into unauthorised projects or create Red Cherry-only categories 68ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > unsupported and oversized files are rejected 39ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > administrators upload into their own quarantine slot like everyone else (then the scanner releases it) 85ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > Red Cherry working files are always internal and can never be shared 66ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > visibility changes require an administrator; sharing a client document notifies the project team 113ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > failed or abandoned uploads never become valid downloadable records and are cleaned up 40ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > only the uploader (before release) or an administrator can remove a file 85ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > downloads are audited (visible to administrators only) and refused when not authorised 68ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > account deactivation removes new upload and download access 291ms
+ ✓ |security| tests/security/stage2-model.test.ts > files — categories, visibility, failures (brief §9, §10, §13) > scanner functions are service-role only 21ms
+ ✓ |security| tests/security/stage2-model.test.ts > project discussion (brief §8) > client messages alert administrators immediately; admin messages do not 51ms
+ ✓ |security| tests/security/stage2-model.test.ts > resumable uploads (brief §9: retry / recovery for interrupted uploads) > an upload interrupted after the first chunk resumes from where it stopped 7638ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > the database allow-list matches the application allow-list exactly 7ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects setup.exe for clients and administrators alike 55ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects payload.js for clients and administrators alike 25ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects page.html for clients and administrators alike 25ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects page.htm for clients and administrators alike 28ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects run.sh for clients and administrators alike 28ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects run.bat for clients and administrators alike 22ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects macro.vbs for clients and administrators alike 23ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects app.dmg for clients and administrators alike 23ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects x.php for clients and administrators alike 23ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects noextension for clients and administrators alike 23ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects proof.pdf.exe for clients and administrators alike 22ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts Brief.PDF 10ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts logo.ai 10ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts layout.indd 10ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts photo.HEIC 10ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts icon.svg 9ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts fonts.zip 10ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > accepts notes.docx 10ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — upload type validation > rejects object paths that do not follow <organisation>/<file id>/<name>; clients cannot choose paths at all 19ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — safe, authorised downloads > a project member gets a short-lived link that forces a download of the right file 33ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — safe, authorised downloads > an assigned contributor can download; an unassigned contributor cannot 49ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — safe, authorised downloads > another organisation, an anonymous visitor and a garbage id all get "not found" 29ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — safe, authorised downloads > unscanned files cannot be downloaded — not even by the person who uploaded them 57ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M5 — safe, authorised downloads > files marked internal (client_visible = false) are not downloadable by clients 33ms
+ ✓ |security| tests/security/stage1-audit.test.ts > Upload limit: 50 MB at launch, configurable to 100 MB (Stage 3 brief §1, §18) > accepts a file of exactly 50 MB and rejects 50 MB + 1 byte, at registration and in storage 1305ms
+ ✓ |security| tests/security/stage1-audit.test.ts > Upload limit: 50 MB at launch, configurable to 100 MB (Stage 3 brief §1, §18) > the limit is one validated setting: never above 100 MB, never zero 27ms
+ ✓ |security| tests/security/stage1-audit.test.ts > Upload limit: 50 MB at launch, configurable to 100 MB (Stage 3 brief §1, §18) > raising to 100 MB needs BOTH the setting and the bucket limit; either alone changes nothing 679ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M7 — missing, invalid and expired sessions > a token forged with the wrong signing key is rejected 6ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M7 — missing, invalid and expired sessions > a genuine token with an edited payload (claiming to be the admin) is rejected 17ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M7 — missing, invalid and expired sessions > garbage and empty bearer tokens are rejected 5ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M7 — missing, invalid and expired sessions > after sign-out the old session can no longer read data 174ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M4/M7 — request-parameter and record-identifier tampering > reading another client's records by exact id returns nothing 38ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M4/M7 — request-parameter and record-identifier tampering > changing ids in writes cannot move or alter another client's data 28ms
+ ✓ |security| tests/security/stage1-audit.test.ts > M4/M7 — request-parameter and record-identifier tampering > function calls with another client's ids are refused 22ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > buckets are private with the configured per-file limit (50 MB on the Free plan) 11ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > a client can upload only into a quarantine slot they registered 120ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > a contributor cannot register uploads against an unassigned project or another organisation 24ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > clients cannot upload into the released bucket or register files as already clean 20ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > clients and anonymous users cannot read or list storage objects directly 126ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > files larger than the bucket limit are rejected by the storage layer 650ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > private storage > oversize files are refused at registration and by the database ceiling 14ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > session controls > a deactivated user loses all data access immediately, even with an unexpired session 1141ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > session controls > once MFA is enrolled, an aal1 session sees nothing until the second factor is verified 668ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > notification outbox > duplicate events are de-duplicated by key 28ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > notification outbox > failed deliveries back off, are recorded, become dead after max attempts, and are visible to admins 79ms
+ ✓ |security| tests/security/storage-sessions-outbox.test.ts > notification outbox > concurrent workers never claim the same notification twice 22ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a client manager without the approver permission cannot approve 32ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a contributor without the approver permission cannot approve 26ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a designated approver cannot approve another organisation's artwork 26ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > a project-scoped approver cannot approve other projects in the same organisation 82ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority > requires explicit confirmation and the current declaration wording 29ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > a designated approver approves the current published version 29ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > retrying with the same idempotency key returns the same record (no duplicate) 14ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > records an audit event and queues an immediate notification to every administrator 12ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > approval records are immutable — even for the service role 12ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — the happy path and its record > the approval is visible to the project team and administrators, but not other organisations 55ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — version currency > replacement artwork requires fresh approval; superseded versions cannot be approved 106ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — version currency > draft and withdrawn versions cannot be approved 31ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — version currency > artwork whose file has not been released by the malware scan cannot be approved 61ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > a revoked approver can no longer approve 222ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > deactivating a membership revokes approval authority automatically 212ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > a deactivated account cannot approve even with a still-valid session token 210ms
+ ✓ |security| tests/security/approvals.test.ts > formal artwork approval — authority is re-checked at commit time > approval is refused once the organisation is archived 284ms
+ ✓ |security| tests/security/approvals.test.ts > approvals received outside the portal, recorded by Red Cherry (decision 1 Dec 2026) > an administrator records how, from whom and when the approval came in 43ms
+ ✓ |security| tests/security/approvals.test.ts > approvals received outside the portal, recorded by Red Cherry (decision 1 Dec 2026) > channel, client contact and a past received date are mandatory 57ms
+ ✓ |security| tests/security/approvals.test.ts > approvals received outside the portal, recorded by Red Cherry (decision 1 Dec 2026) > only administrators can record an off-portal approval — not clients, not even designated approvers 15ms
+ ✓ |security| tests/security/approvals.test.ts > approvals received outside the portal, recorded by Red Cherry (decision 1 Dec 2026) > administrators still cannot use the client portal approval path 38ms
+ ✓ |security| tests/security/approvals.test.ts > approvals received outside the portal, recorded by Red Cherry (decision 1 Dec 2026) > a recorded approval cannot be dressed up as a portal approval 4ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > only administrators can issue invitations 21ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > issuing an invitation queues an email without storing any token 32ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > invitee gets exactly the role in the invitation, once 229ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > a token cannot be redeemed by a different signed-in user 233ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > expired invitations are rejected 198ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > revoked invitations are rejected 195ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > resending rotates the token: the old link stops working 227ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > administrators cannot tamper with an invitation beyond revoking it 10ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > only one open invitation per email per organisation 12ms
+ ✓ |security| tests/security/invitations.test.ts > invitation-only registration > garbage or missing tokens are rejected uniformly 187ms
+ ✓ |security| tests/security/stage3-model.test.ts > proof packages and versions > clients cannot see draft packages or versions; they can once published; other organisations never 150ms
+ ✓ |security| tests/security/stage3-model.test.ts > proof packages and versions > only the publishing functions create versions: clients and even admins cannot write them directly 34ms
+ ✓ |security| tests/security/stage3-model.test.ts > proof packages and versions > published files and version details are frozen for everyone, including the service role 23ms
+ ✓ |security| tests/security/stage3-model.test.ts > proof packages and versions > versions only move forward: a superseded version can never become current again 62ms
+ ✓ |security| tests/security/stage3-model.test.ts > proof packages and versions > version numbers are unique per package and only one version is current 106ms
+ ✓ |security| tests/security/stage3-model.test.ts > proof packages and versions > proof files stay internal until published; their visibility and removal are not manual 22ms
+ ✓ |security| tests/security/stage3-model.test.ts > feedback structure > feedback is permanent: only its status changes; amendments and files are append-only; clients cannot insert directly 39ms
+ ✓ |security| tests/security/stage3-model.test.ts > feedback structure > the proof package is always derived from the version (cannot be mismatched) 6ms
+ ✓ |security| tests/security/stage3-model.test.ts > approval model > approver authority can be scoped to a single proof package 284ms
+ ✓ |security| tests/security/stage3-model.test.ts > approval model > one authoritative client approval per version; simultaneous approvals collapse to the same record 240ms
+ ✓ |security| tests/security/stage3-model.test.ts > approval model > approval types have enforced shapes; an internal approval can never carry a client permission or pose as one 46ms
+ ✓ |security| tests/security/stage3-model.test.ts > approval model > internal approval authority cannot be granted through the API, and only to administrators 18ms
+ ✓ |security| tests/security/stage3-model.test.ts > approval model > projects require client sign-off by default 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL http://alpha-staging.example.co.nz 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL javascript:alert(1) 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://user:pass@alpha-staging.example.co.nz 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://localhost/admin 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://127.0.0.1/ 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://10.0.0.5/ 3ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://169.254.169.254/latest/meta-data 6ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://metadata.google.internal/ 6ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://intranet.local/ 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL https://alpha-staging.example.co.nz/a b 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > refuses unsafe preview URL ftp://x.example.com/ 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > accepts a normal https staging URL with path and port 10ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > website fields cannot be put on an artwork package 4ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > website versions keep an immutable deployment reference once published 36ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > page list: admins maintain it; project members read it once published; other organisations never 36ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > feedback items target one page, one URL, or the whole site — never an unsafe URL 20ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > staging credentials are encrypted in Vault, revealed only to authorised project members, and every reveal is audited 62ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > credentials of a draft website package cannot be revealed by clients 21ms
+ ✓ |security| tests/security/stage3-model.test.ts > website previews (addendum v1.4) > the launch checklist and its templates are Red Cherry-only 23ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot self-register (public sign-up disabled) 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read organisations 6ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read organisation_memberships 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read projects 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read project_memberships 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read job_requests 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read project_messages 6ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read project_files 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_versions 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_feedback 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_approval_permissions 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_approvals 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read internal_notes 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read activity_events 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read proof_packages 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read proof_package_reviewers 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_version_files 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_feedback_files 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_feedback_amendments 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_approval_files 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read website_pages 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read artwork_feedback_items 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read website_launch_checks 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read profiles 3ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read invitations 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read notification_outbox 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read notification_deliveries 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot read approval_declarations 4ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > anonymous visitors > cannot call privileged functions 17ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in organisations 44ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in organisation_memberships 53ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in projects 120ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in project_memberships 21ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in job_requests 34ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in project_messages 92ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in project_files 204ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_versions 221ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_feedback 67ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_approval_permissions 33ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_approvals 53ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in internal_notes 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in activity_events 376ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in proof_packages 180ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in proof_package_reviewers 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_version_files 245ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_feedback_files 90ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_feedback_amendments 75ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_approval_files 67ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in website_pages 186ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in artwork_feedback_items 70ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager sees no Alpha rows in website_launch_checks 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager cannot see Alpha people 126ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Alpha users see no Bravo projects, files or approvals 6584ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager cannot write into Alpha 21ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > a Bravo row cannot be re-parented onto an Alpha project (composite FK) 5ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > cross-organisation isolation (Bravo user looking at Alpha) > Bravo manager cannot update or delete Alpha data 8ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client manager sees every project of their organisation 104ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client contributor sees only assigned projects 526ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client contributor cannot create job requests (managers only) 6ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > client manager can create a draft job request but not pre-submit or attach it to a project 20ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > internal notes are invisible to every client role 62ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > draft proofs are hidden from clients 35ms
+ ✓ |security| tests/security/tenant-isolation.test.ts > within-organisation scoping > notification outbox and invitations are invisible to clients 18ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > open change requests block approval > every approval path is refused while a change request is open; a comment does not block; resolving unblocks 174ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > open change requests block approval > approval and a change request racing on the same version: exactly one wins, never both 219ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > open change requests block approval > approval racing a new publication: an approval only ever names the version it was given on 78ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > client approval > does not change the project status (decision B); Red Cherry and the client team are emailed 61ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > client approval > administrators cannot give a client approval, even with internal authority 37ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > client approval > a recorded approval counts as client sign-off (decision A) and is attributed to the administrator 56ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > Red Cherry internal approval > needs the separate "can approve for Red Cherry" right (decision C); clients can never call it 240ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > Red Cherry internal approval > is recorded separately and does not complete the proof while client sign-off is required (decision D) 108ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > Red Cherry internal approval > completes the proof when the project does not require client sign-off 83ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > website approval and launch readiness > a website approval uses the website wording and records the exact preview and deployment 27ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > website approval and launch readiness > launch readiness needs approval and a complete checklist; only administrators change it 127ms
+ ✓ |security| tests/security/stage3-approvals.test.ts > website approval and launch readiness > going live records the live address, emails the client, and is final 30ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > artwork feedback > a change request is linked to the exact version, moves it to "changes requested" and tells Red Cherry at once 116ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > artwork feedback > a comment leaves every status unchanged 62ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > artwork feedback > retries return the same feedback; a key cannot be reused by someone else 68ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > artwork feedback > superseded, approved and draft versions do not take feedback 133ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > artwork feedback > only people with access to the project can give feedback; not other organisations, unassigned contributors, administrators or visitors 104ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > artwork feedback > empty feedback and website items on artwork are refused 42ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > feedback files (annotated PDFs, supporting files) > attachments must be the author’s own feedback uploads on this project, used once; annotated PDFs must be PDFs 148ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > feedback files (annotated PDFs, supporting files) > annotated PDFs are private: the project team and Red Cherry can see them, other organisations and visitors cannot 87ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > feedback files (annotated PDFs, supporting files) > a scanned feedback upload does not trigger a second "client upload" email 67ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > website feedback items > items target a listed page, a URL on the staging site, or the site in general; screenshots attach to an item 173ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > website feedback items > clients can reveal the staging login of a published preview; the reveal is logged 56ms
+ ✓ |security| tests/security/stage3-feedback.test.ts > amendments > only the author can add a clarification, and only while the feedback is open 86ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > only Red Cherry administrators publish > clients and anonymous visitors cannot call any publishing function 221ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > publishes v1: numbered, files snapshotted and shared, package awaiting review, clients told; nothing leaks to other organisations 123ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > a retried publish returns the same version and creates nothing extra; a reused key is refused 76ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > concurrent publishes of the same draft with different keys: exactly one wins 35ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > versions are numbered sequentially per package, even when published in quick succession 142ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > a revision supersedes the previous version and its open feedback, keeps history, and tells clients it was revised 85ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > files that have not passed the security scan cannot be published 52ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > a version needs artwork; files must be proofs from the same project 50ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > there is one draft per package; drafts can be edited and discarded, published versions cannot 80ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > chosen reviewers are the only people emailed 47ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > artwork publishing > closed projects cannot receive new proofs 12ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > website preview publishing > seeds the launch checklist from the templates 4ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > website preview publishing > refuses unsafe staging sites and preview URLs outside the staging site 22ms
+ ✓ |security| tests/security/stage3-publishing.test.ts > website preview publishing > needs a preview URL and a deployment reference; publishes with screenshots; reference is recorded 39ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > final file delivery > only after approval; only administrators; only this project’s scanned deliverables, each sent once 243ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > final file delivery > a batch is shared with the project team in one email; retries send nothing more; other organisations see nothing 163ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > notifications (brief §19) > each Stage 3 event queues the right email for the right people 121ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > email failure never loses the record > when every delivery attempt fails, the approval and feedback stand, the failure is visible, and a retry is possible 361ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > settled feedback > feedback on an approved version cannot be reopened 84ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > brief §19 — remaining items > an internal approval is recorded and notifies Red Cherry administrators (not the client) 60ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > brief §19 — remaining items > retrying notifications never duplicates an approval 297ms
+ ✓ |security| tests/security/stage3-delivery.test.ts > brief §19 — remaining items > files of an unpublished draft are invisible to clients 65ms
+ ✓ |security| tests/security/stage3-feedback-management.test.ts > feedback status management > only Red Cherry administrators change feedback status 150ms
+ ✓ |security| tests/security/stage3-feedback-management.test.ts > feedback status management > moves through acknowledged → in progress → resolved, each change audited with who and when, visible to the client 100ms
+ ✓ |security| tests/security/stage3-feedback-management.test.ts > feedback status management > refuses invalid transitions; superseded is final and set only by a new version 166ms
+ ✓ |security| tests/security/stage3-feedback-management.test.ts > feedback status management > resolving every change request on the current version returns the proof to "awaiting client review"; reopening sends it back 118ms
+ ✓ |security| tests/security/stage3-feedback-management.test.ts > revisions > a new version supersedes the previous one; every earlier version, its files and its feedback stay in the history 115ms
+ ✓ |security| tests/security/stage3-feedback-management.test.ts > website items > items are resolved one by one; the submission follows; only admins can change them 116ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot make themselves a Red Cherry administrator 31ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > can edit their own name, but not their email or account status 38ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot change their organisation role or membership 18ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > a client manager is NOT automatically an approver and cannot grant approval authority 11ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot create, alter or delete formal approval records directly 20ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot create organisations, projects or publish artwork 27ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > invitation token hashes are unreachable through the API, even for administrators 23ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > cannot write to the audit trail or the notification outbox 20ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > clients cannot escalate their own privileges > clients cannot use the "private" helper schema through the API 3ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > administrator can manage roles; changes are audited 13ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > administrator cannot deactivate their own account 6ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > approval permissions can only be revoked, never edited or reinstated 31ms
+ ✓ |security| tests/security/privilege-escalation.test.ts > administrator controls > approval authority cannot be granted to someone outside the organisation 5ms
+
+ Test Files  20 passed (20)
+      Tests  342 passed (342)
+   Start at  22:59:45
+   Duration  54.55s (tests 98%, import 2%)
+

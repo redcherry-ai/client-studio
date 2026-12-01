@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { serverEnv } from '@/lib/env';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { generateInvitationToken, hashInvitationToken } from '@/lib/invitations/token';
-import { adminArtworkApprovedEmail, genericEmail, invitationEmail, renderEventEmail, type RenderedEmail } from './templates';
+import { genericEmail, invitationEmail, renderEventEmail, type RenderedEmail } from './templates';
 import { sendEmail } from './transport';
 
 type OutboxRow = {
@@ -70,17 +70,6 @@ async function render(row: OutboxRow): Promise<RenderedEmail> {
         organisationName: inv.organisation_name, role: inv.role, expiresAt: inv.expires_at, link: `${APP_URL}/invite/${token}`,
       });
     }
-    case 'admin_artwork_approved':
-      return adminArtworkApprovedEmail({
-        projectTitle: String(row.payload.project_title ?? 'Project'),
-        projectReference: String(row.payload.project_reference ?? ''),
-        versionNumber: Number(row.payload.version_number ?? 0),
-        packageTitle: row.payload.package_title ? String(row.payload.package_title) : undefined,
-        approverName: row.payload.approver_name ? String(row.payload.approver_name) : undefined,
-        link: row.payload.proof_package_id && row.payload.project_id
-          ? `${APP_URL}/admin/projects/${String(row.payload.project_id)}/proofs/${String(row.payload.proof_package_id)}#approvals`
-          : `${APP_URL}/admin`,
-      });
     default: {
       const event = renderEventEmail(row.template, row.payload, APP_URL);
       if (event) return event;
