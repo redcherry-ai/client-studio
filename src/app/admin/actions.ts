@@ -2,11 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { after } from 'next/server';
 import { z } from 'zod';
 import type { ActionState } from '@/components/form';
 import { requireAdmin } from '@/lib/auth/dal';
 import { dispatchOutbox } from '@/lib/notifications/dispatcher';
+import { kickOutbox } from '@/lib/notifications/kick';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { inviteInput, orgRole, organisationInput, uuid } from '@/lib/validation';
@@ -21,21 +21,6 @@ import { inviteInput, orgRole, organisationInput, uuid } from '@/lib/validation'
  */
 
 const fail = (message: string): ActionState => ({ ok: false, message });
-
-/** Send queued emails straight away (the scheduled worker is the safety net). */
-function kickOutbox() {
-  after(async () => {
-    try {
-      // Drain in bounded batches so a backlog cannot delay a new email.
-      for (let i = 0; i < 5; i++) {
-        const { claimed } = await dispatchOutbox(25);
-        if (claimed < 25) break;
-      }
-    } catch (e) {
-      console.error('[outbox] immediate dispatch failed; scheduled worker will retry', e);
-    }
-  });
-}
 
 export async function createOrganisationAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();

@@ -6,12 +6,15 @@ export function PortalFrame({ user, children }: { user: CurrentUser; children: R
   const nav = user.isAdmin
     ? [
         { href: '/admin', label: 'Dashboard' },
+        { href: '/admin/requests', label: 'Requests' },
+        { href: '/admin/projects', label: 'Projects' },
         { href: '/admin/organisations', label: 'Clients' },
         { href: '/admin/notifications', label: 'Email delivery' },
         { href: '/admin/activity', label: 'Audit log' },
       ]
     : [
         { href: '/dashboard', label: 'Dashboard' },
+        { href: '/requests', label: 'Requests' },
         { href: '/account', label: 'Account' },
       ];
   return (

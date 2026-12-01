@@ -62,3 +62,88 @@ export function genericEmail(p: { subject: string; message: string; link: string
     html: layout(p.subject, [p.message], { label: 'Open Red Cherry Client Studio', href: p.link }),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Stage 2 event templates. Payloads come from the database functions that
+// enqueue them; only titles and identifiers are used — never file contents.
+// ---------------------------------------------------------------------------
+type Payload = Record<string, unknown>;
+const str = (v: unknown, fallback = '') => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
+const num = (v: unknown) => (typeof v === 'number' ? v : Number(v ?? 0));
+
+function actionEmail(subject: string, title: string, lines: string[], cta: { label: string; href: string }): RenderedEmail {
+  const clean = lines.filter(Boolean);
+  return { subject, text: `${clean.join('\n\n')}\n\n${cta.label}: ${cta.href}\n`, html: layout(title, clean, cta) };
+}
+
+const METHOD: Record<string, string> = { written: 'Written brief', moodboard: 'Visual mood board', both: 'Written brief + mood board' };
+
+export function renderEventEmail(template: string, p: Payload, appUrl: string): RenderedEmail | null {
+  const request = `${appUrl}/requests/${str(p.job_request_id)}`;
+  const adminRequest = `${appUrl}/admin/requests/${str(p.job_request_id)}`;
+  const project = `${appUrl}/projects/${str(p.project_id)}`;
+  const adminProject = `${appUrl}/admin/projects/${str(p.project_id)}`;
+  const title = str(p.title, str(p.project_title, 'your project'));
+  switch (template) {
+    case 'admin_new_job_request': {
+      const items = num(p.moodboard_items);
+      return actionEmail(`New job request: ${title} — ${str(p.organisation_name, 'client')}`, 'New job request', [
+        `${str(p.organisation_name, 'A client')} has submitted a new job request: “${title}”.`,
+        `Category: ${str(p.category, 'not set')} · Brief: ${METHOD[str(p.briefing_method)] ?? 'Written brief'}` +
+          (items ? ` · Mood board: ${items} inspiration item${items === 1 ? '' : 's'}` : '') +
+          ` · Attachments: ${num(p.attachments)}`,
+        p.preferred_deadline ? `Preferred completion date: ${str(p.preferred_deadline)} (not yet agreed).` : '',
+        'Review the request to accept it, ask for more information or decline it.',
+      ], { label: 'Review the request', href: adminRequest });
+    }
+    case 'admin_request_reply':
+      return actionEmail(`Reply received: ${title}`, 'The client has replied', [
+        `There is a new reply on the job request “${title}”.`,
+      ], { label: 'Read the reply', href: adminRequest });
+    case 'client_request_info':
+      return actionEmail(`Red Cherry has a question about “${title}”`, 'We need a little more information', [
+        `Thanks for your job request “${title}”. Before we can go further we need a little more information from you.`,
+        'Please sign in to read our question and reply.',
+      ], { label: 'Read and reply', href: request });
+    case 'client_request_accepted':
+      return actionEmail(`Your request has been accepted: ${title}`, 'Your request has been accepted', [
+        `Good news — Red Cherry has accepted your job request “${title}” and set it up as a project${p.project_reference ? ` (${str(p.project_reference)})` : ''}.`,
+        'You can follow progress, share files and message the team from the project page.',
+      ], { label: 'Open the project', href: project });
+    case 'client_request_declined':
+      return actionEmail(`Update on your request: ${title}`, 'Update on your request', [
+        `Thank you for your job request “${title}”. Unfortunately Red Cherry is not able to take it on.`,
+        str(p.note) ? `Note from Red Cherry: ${str(p.note)}` : 'If you would like to talk about it, please get in touch.',
+      ], { label: 'View the request', href: request });
+    case 'client_project_created':
+      return actionEmail(`New project: ${title}`, 'A new project has been set up', [
+        `Red Cherry has set up a new project for your organisation: “${title}”${p.project_reference ? ` (${str(p.project_reference)})` : ''}.`,
+      ], { label: 'Open the project', href: project });
+    case 'client_documents_available':
+      return actionEmail(`New file available: ${title}`, 'A new file is ready for you', [
+        `Red Cherry has shared “${str(p.filename, 'a file')}” on the project “${title}”.`,
+        'For your security, files are not attached to emails. Sign in to download it.',
+      ], { label: 'View project files', href: `${project}#files` });
+    case 'admin_client_upload':
+      return actionEmail(`Client upload: ${str(p.filename, 'file')} — ${title}`, 'A client uploaded a file', [
+        `“${str(p.filename, 'A file')}” was uploaded to “${title}” and has passed the virus scan.`,
+      ], { label: 'View project files', href: `${adminProject}#files` });
+    case 'admin_upload_rejected':
+      return actionEmail(`Upload rejected: ${str(p.filename, 'file')} — ${title}`, 'An upload was rejected', [
+        `“${str(p.filename, 'A file')}”${p.project_title ? ` on “${str(p.project_title)}”` : ''} was rejected: ${str(p.reason, 'it failed the security check')}.`,
+        'The file has been deleted and cannot be downloaded.',
+      ], { label: 'Open Red Cherry Client Studio', href: `${appUrl}/admin` });
+    case 'admin_client_message':
+      return actionEmail(`New message: ${title}`, 'New project message', [
+        `A client has posted a new message on “${title}”.`,
+      ], { label: 'Read the message', href: `${adminProject}#discussion` });
+    case 'admin_moodboard_changed':
+      return actionEmail(`Inspiration updated: ${title}`, 'The client has updated their mood board', [
+        `The visual inspiration for “${title}” has changed.`,
+        str(p.summary) ? `Client's note: ${str(p.summary)}` : '',
+        'Changed and new items are highlighted on the board. This does not change any status or approval.',
+      ], { label: 'View the mood board', href: p.project_id ? `${adminProject}#moodboard` : `${adminRequest}#moodboard` });
+    default:
+      return null;
+  }
+}

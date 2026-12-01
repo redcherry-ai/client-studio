@@ -2,7 +2,29 @@ import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Scanner } from './clamd';
 
-type ClaimedFile = { id: string; object_path: string; original_filename: string; size_bytes: number };
+type ClaimedFile = { id: string; object_path: string; original_filename: string; size_bytes: number; category: string };
+
+const IMAGE_TYPES: Record<string, { contentType: string; check: (b: Uint8Array) => boolean }> = {
+  jpg: { contentType: 'image/jpeg', check: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  jpeg: { contentType: 'image/jpeg', check: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  png: { contentType: 'image/png', check: (b) => [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => b[i] === v) },
+  webp: {
+    contentType: 'image/webp',
+    check: (b) => String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...b.subarray(8, 12)) === 'WEBP',
+  },
+};
+
+/**
+ * Raster images (used for safe previews) must really be the format their
+ * extension claims. Returns the fixed content type to store, or null if the
+ * bytes do not match. Non-image files are stored as opaque downloads.
+ */
+export function releaseContentType(filename: string, bytes: Uint8Array): string | null {
+  const ext = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase() ?? '';
+  const image = IMAGE_TYPES[ext];
+  if (!image) return 'application/octet-stream';
+  return image.check(bytes) ? image.contentType : null;
+}
 export type ScanSummary = { claimed: number; released: number; infected: number; errors: number };
 
 /** Hard ceiling from the confirmed requirement; buckets may be lower. */
@@ -36,11 +58,18 @@ export async function processScanQueue(admin: SupabaseClient, scanner: Scanner, 
         continue;
       }
       const sha256 = createHash('sha256').update(bytes).digest('hex');
+      const contentType = releaseContentType(file.original_filename, bytes);
+      if (!contentType) {
+        await admin.storage.from('quarantine').remove([file.object_path]);
+        await record('invalid', { p_detail: 'The file content does not match its image type' });
+        summary.infected++;
+        continue;
+      }
       const verdict = await scanner.scan(bytes);
 
       if (verdict.result === 'clean') {
         const { error: upError } = await admin.storage.from('project-files')
-          .upload(file.object_path, bytes, { upsert: true, contentType: 'application/octet-stream' });
+          .upload(file.object_path, bytes, { upsert: true, contentType });
         if (upError) throw new Error(`release copy failed: ${upError.message}`);
         await record('clean', { p_sha256: sha256, p_size_bytes: bytes.length });
         await admin.storage.from('quarantine').remove([file.object_path]);
@@ -63,4 +92,13 @@ export async function processScanQueue(admin: SupabaseClient, scanner: Scanner, 
     }
   }
   return summary;
+}
+
+/** Remove upload slots that were never completed (default: older than 24 hours). */
+export async function cleanupAbandonedUploads(admin: SupabaseClient, olderThan = '24 hours'): Promise<number> {
+  const { data, error } = await admin.rpc('cleanup_abandoned_uploads', { p_older_than: olderThan });
+  if (error) throw error;
+  const rows = (data ?? []) as { bucket: string; object_path: string }[];
+  if (rows.length) await admin.storage.from('quarantine').remove(rows.map((r) => r.object_path));
+  return rows.length;
 }

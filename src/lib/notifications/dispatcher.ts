@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { serverEnv } from '@/lib/env';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { generateInvitationToken, hashInvitationToken } from '@/lib/invitations/token';
-import { adminArtworkApprovedEmail, genericEmail, invitationEmail, type RenderedEmail } from './templates';
+import { adminArtworkApprovedEmail, genericEmail, invitationEmail, renderEventEmail, type RenderedEmail } from './templates';
 import { sendEmail } from './transport';
 
 type OutboxRow = {
@@ -77,11 +77,14 @@ async function render(row: OutboxRow): Promise<RenderedEmail> {
         versionNumber: Number(row.payload.version_number ?? 0),
         link: `${APP_URL}/admin`,
       });
-    default:
+    default: {
+      const event = renderEventEmail(row.template, row.payload, APP_URL);
+      if (event) return event;
       return genericEmail({
         subject: 'Update from Red Cherry Client Studio',
         message: 'There is a new update waiting for you in Red Cherry Client Studio.',
         link: `${APP_URL}/dashboard`,
       });
+    }
   }
 }

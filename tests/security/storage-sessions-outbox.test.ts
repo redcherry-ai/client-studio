@@ -151,7 +151,8 @@ describe('notification outbox', () => {
     const { data: row } = await service.from('notification_outbox').select('id').eq('dedupe_key', key).single();
 
     for (let attempt = 1; attempt <= 2; attempt++) {
-      await service.from('notification_outbox').update({ next_attempt_at: new Date(Date.now() - 1000).toISOString() }).eq('id', row!.id);
+      // Oldest due date => first in the queue, however many other test emails are pending.
+      await service.from('notification_outbox').update({ next_attempt_at: '2000-01-01T00:00:00Z' }).eq('id', row!.id);
       const { data: claimed } = await service.rpc('claim_notifications', { p_worker: 'test', p_limit: 100 });
       expect((claimed as { id: string }[]).map((c) => c.id)).toContain(row!.id);
       await service.rpc('complete_notification', { p_id: row!.id, p_success: false, p_provider: 'test', p_error: `boom ${attempt}` }).throwOnError();

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PortalFrame } from '@/components/portal-frame';
 import { Badge, Card, CardTitle, EmptyState, Notice, PageHeader, Stat, StatusBadge, buttonStyles } from '@/components/ui';
@@ -51,10 +52,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
         title={`Kia ora${user.fullName ? `, ${user.fullName.split(' ')[0]}` : ''}`}
         description="Your projects, proofs and approvals in one place."
         actions={isManager && (
-          <span className="flex flex-col items-end gap-1">
-            <button type="button" disabled className={buttonStyles.primary} title="Job requests open in the next release">New job request</button>
-            <span className="text-xs text-ink-faint">Opens in the next release</span>
-          </span>
+          <Link href="/requests/new" className={buttonStyles.primary}>Submit new job request</Link>
         )}
       />
 

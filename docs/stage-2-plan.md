@@ -78,3 +78,10 @@ Proof versioning, artwork feedback, formal approval UI (Stage 3); full-text sear
   * Mutation check: removing the reserved-status guard made its test fail, as intended.
   * Removing the one-project-per-request unique key did **not** fail the concurrent double-accept test, because the row lock in `accept_job_request` also serialises it. The test proves the guarantee overall, not each layer separately.
 * Next: M2 (job request form and admin request area) together with M4's upload components, which the form needs.
+* **M2 complete (1 Dec 2026)**, together with the upload half of M4:
+  * step-by-step request form (A details → B briefing method + creative direction + mood-board builder → C files → D review & submit), drafts and reopening, a confirmation that makes no promise of acceptance, price or date, and a client reply flow;
+  * admin New Job Requests list (filter: status / client / category; sort: newest / oldest / requested deadline; attachment counts) and a request page with Creative Brief & Inspiration, enlargeable mood board, files, history, Accept / Request information / Decline;
+  * TUS resumable uploader (progress, automatic and manual retry/resume, cancel, remove); ClamAV worker with image magic-byte checks; safe image previews; download audit; branded emails for all Stage 2 events.
+  * Tests: `tests/e2e/stage2-requests.spec.ts` (8 journeys: written, mood-board and both briefing methods, validation, admin processing, post-submission mood-board change, accept + decline, cross-organisation access). Full suite: 217 automated + 17 browser tests pass.
+  * Defects found by these tests and fixed: (1) the chosen briefing method was lost if the page reloaded before saving; (2) the client's reply confirmation disappeared together with the "needs information" panel; (3) a flaky outbox test, caused by test emails accumulating in the queue.
+* Next: M3 (admin and client project dashboards, project page, "Waiting on" marker), then M5 (discussion and activity UI).

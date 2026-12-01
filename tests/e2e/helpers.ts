@@ -1,4 +1,7 @@
 import { expect, type Page } from '@playwright/test';
+import { execSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
 export const MAILPIT = 'http://127.0.0.1:54324';
 export const DEMO_PASSWORD = 'RedCherryDemo2026';
@@ -25,4 +28,24 @@ export async function latestEmail(to: string, subjectIncludes: string, timeoutMs
     await new Promise((r) => setTimeout(r, 1000));
   }
   throw new Error(`No email to ${to} containing "${subjectIncludes}"`);
+}
+
+/** Run one pass of the real ClamAV scan worker (deterministic for tests). */
+export function scanNow() {
+  execSync('node --env-file=.env.local --experimental-strip-types workers/scan-worker.ts --once', { stdio: 'pipe' });
+}
+
+const FIXTURES = path.join('test-results', 'fixtures');
+/** A real 1×1 PNG (valid magic bytes) under a chosen name. */
+export function pngFile(name: string): string {
+  mkdirSync(FIXTURES, { recursive: true });
+  const p = path.join(FIXTURES, name);
+  writeFileSync(p, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+  return p;
+}
+export function textFile(name: string, content: string): string {
+  mkdirSync(FIXTURES, { recursive: true });
+  const p = path.join(FIXTURES, name);
+  writeFileSync(p, content);
+  return p;
 }

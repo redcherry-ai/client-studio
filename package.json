@@ -2,7 +2,7 @@
   "name": "red-cherry-client-studio",
   "version": "0.1.0",
   "private": true,
-  "description": "Red Cherry Marketing & Design \u2014 private client collaboration and artwork approval portal",
+  "description": "Red Cherry Marketing & Design — private client collaboration and artwork approval portal",
   "engines": {
     "node": ">=22"
   },

@@ -9,7 +9,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import { clamdScanner } from '../src/lib/scanning/clamd.ts';
-import { processScanQueue } from '../src/lib/scanning/worker.ts';
+import { cleanupAbandonedUploads, processScanQueue } from '../src/lib/scanning/worker.ts';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
@@ -22,7 +22,13 @@ const scanner = clamdScanner(process.env.CLAMD_HOST ?? '127.0.0.1', Number(proce
 const interval = Number(process.env.SCAN_INTERVAL_MS ?? 10_000);
 const once = process.argv.includes('--once');
 
+let lastCleanup = 0;
 async function tick() {
+  if (Date.now() - lastCleanup > 15 * 60_000) {
+    lastCleanup = Date.now();
+    const n = await cleanupAbandonedUploads(admin);
+    if (n) console.log(`[scan] removed ${n} abandoned upload(s)`);
+  }
   if (!(await scanner.ping())) {
     console.error('[scan] clamd not reachable — nothing will be released until it is');
     return;

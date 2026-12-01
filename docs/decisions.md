@@ -28,3 +28,10 @@ Decisions by Angela Barber (Red Cherry Marketing & Design). Changes to the confi
 | 20 | Admin notification recipient | angela@redcherrymarketing.co.nz | Admin emails go to every active admin; Angela is the only admin. |
 | 21 | Pre-launch security review | Use the `app-security-review` skill. | Stage 4 gate. |
 | — | Xero developer plan | Free Starter plan (NZ$0, ≤ 5 connections; we need 1). Confirmed on developer.xero.com/pricing. | Stage 2b. |
+
+## 1 December 2026 (Stage 2)
+
+| # | Topic | Decision | Effect in the build |
+|---|---|---|---|
+| 22 | Upload limit during Stage 2 | 50 MB is fine (confirms #1 against the Stage 2 brief's "100 MB" wording). | Unchanged: 50 MB on Free, 100 MB capability tested, raised on upgrade. |
+| 23 | "Awaiting Red Cherry Review" status | Retired. Replaced by an automatic **"Waiting on: Red Cherry / Client"** marker in the admin project list, worked out from status and recent client activity. | Existing rows moved to New Request; value refused by the database; marker built in Stage 2 M3. |
