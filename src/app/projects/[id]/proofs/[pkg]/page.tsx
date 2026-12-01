@@ -1,0 +1,94 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { PortalFrame } from '@/components/portal-frame';
+import { FeedbackList, ProofStatusBadge, VersionDetails, VersionHistory } from '@/components/proofs';
+import { Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
+import { requireUser } from '@/lib/auth/dal';
+import { formatDate, formatDateTime } from '@/lib/labels';
+import { currentOf, loadFeedback, loadPackage } from '@/lib/proofs';
+import { maxUploadMb } from '@/lib/uploads';
+import { createClient } from '@/lib/supabase/server';
+import { AmendmentForm, FeedbackForm, StagingLogin } from '../forms';
+
+export const metadata: Metadata = { title: 'Review' };
+
+export default async function ReviewPage({ params }: { params: Promise<{ id: string; pkg: string }> }) {
+  const user = await requireUser();
+  const { id, pkg: pkgId } = await params;
+  if (user.isAdmin) redirect(`/admin/projects/${id}/proofs/${pkgId}`);
+  const supabase = await createClient();
+  const pkg = await loadPackage(supabase, pkgId); // RLS: drafts and other organisations' proofs are invisible
+  if (!pkg || pkg.project_id !== id) notFound();
+  const website = pkg.proof_type === 'website_preview';
+
+  const [{ data: project }, feedback, { data: pages }] = await Promise.all([
+    supabase.from('projects').select('id, title, reference, status, organisation:organisations!inner(name)').eq('id', id).single(),
+    loadFeedback(supabase, pkgId),
+    website ? supabase.from('website_pages').select('id, title, path').eq('proof_package_id', pkgId).is('archived_at', null).order('sort_order')
+      : Promise.resolve({ data: [] as { id: string; title: string; path: string }[] }),
+  ]);
+  if (!project) notFound();
+  const current = currentOf(pkg);
+  const closedProject = ['archived', 'declined'].includes(project.status);
+  const open = current && current.review_status !== 'approved' && !['approved', 'archived'].includes(pkg.status) && !closedProject;
+  const myOpen = (f: { status: string }) => !['resolved', 'superseded'].includes(f.status);
+
+  return (
+    <PortalFrame user={user}>
+      <p className="mb-4 text-sm"><Link href={`/projects/${id}#proofs`} className="text-ink-soft hover:text-cherry-800">← {project.title}</Link></p>
+      <PageHeader eyebrow={`${project.organisation.name} · ${project.reference} · ${website ? 'Website preview' : 'Artwork proof'}`} title={pkg.title}
+        description={<span className="inline-flex flex-wrap items-center gap-2"><ProofStatusBadge status={pkg.status} />
+          {current && <span className="text-sm text-ink-soft">Version {current.version_number} · published {formatDateTime(current.published_at)}</span>}</span>} />
+      {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          {current && (
+            <Card id="current">
+              <CardTitle>Version {current.version_number}{current.requested_review_date && open ? <span className="ml-2 text-sm font-normal text-ink-soft">· feedback requested by {formatDate(current.requested_review_date)}</span> : null}</CardTitle>
+              {website && current.preview_url && (
+                <div className="mb-4 space-y-3">
+                  <a href={current.preview_url} target="_blank" rel="noopener noreferrer nofollow" referrerPolicy="no-referrer" className={buttonStyles.primary}>Open the website preview ↗</a>
+                  <p className="text-xs text-ink-faint">Opens in a new tab. This is a private preview of version {current.version_number}; it is not live.</p>
+                  {pkg.staging_credential_secret_id && <StagingLogin pkgId={pkg.id} />}
+                </div>
+              )}
+              <VersionDetails v={{ ...current, preview_url: null }} website={website} />
+            </Card>
+          )}
+
+          <Card id="feedback">
+            <CardTitle>{open ? 'Your feedback' : 'Feedback'}</CardTitle>
+            {current && open ? (
+              <FeedbackForm projectId={id} pkgId={pkgId} versionId={current.id} versionNumber={current.version_number ?? 1} website={website}
+                pages={pages ?? []} stagingOrigin={pkg.staging_origin} maxMb={maxUploadMb()} />
+            ) : (
+              <Notice>{pkg.status === 'approved' ? 'This has been approved. Thank you!' : closedProject ? 'This project is closed.' : 'Feedback is not open for this proof.'}</Notice>
+            )}
+          </Card>
+
+          <Card id="history-feedback">
+            <CardTitle>Feedback so far</CardTitle>
+            <FeedbackList feedback={feedback} versions={pkg.versions}
+              amend={(f) => (f.author_id === user.id && myOpen(f)
+                ? <AmendmentForm projectId={id} pkgId={pkgId} feedbackId={f.id} /> : null)} />
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          {website && (pages ?? []).length > 0 && (
+            <Card>
+              <CardTitle>Pages to review</CardTitle>
+              <ul className="space-y-1 text-sm">{(pages ?? []).map((p) => <li key={p.id}>{p.title} <span className="text-ink-faint">{p.path}</span></li>)}</ul>
+            </Card>
+          )}
+          <Card id="versions">
+            <CardTitle>All versions</CardTitle>
+            <VersionHistory versions={pkg.versions} website={website} admin={false} />
+          </Card>
+        </div>
+      </div>
+    </PortalFrame>
+  );
+}

@@ -24,7 +24,7 @@ describe('email templates', () => {
 describe('Stage 2 event templates', () => {
   const templates = ['admin_new_job_request', 'admin_request_reply', 'client_request_info', 'client_request_accepted', 'client_request_declined',
     'client_project_created', 'client_documents_available', 'admin_client_upload', 'admin_upload_rejected', 'admin_client_message', 'admin_moodboard_changed',
-    'client_proof_ready', 'client_proof_revised'];
+    'client_proof_ready', 'client_proof_revised', 'admin_changes_requested', 'admin_feedback_comment'];
   it.each(templates)('%s names the request/project, links into the portal and escapes HTML', (t) => {
     const e = renderEventEmail(t, { title: '<b>Spring</b> flyer', project_title: '<b>Spring</b> flyer', job_request_id: 'r1', project_id: 'p1', filename: 'x.pdf' }, 'https://studio.example');
     expect(e).not.toBeNull();
@@ -43,6 +43,7 @@ describe('Stage 2 event templates', () => {
     expect(e!.subject).toBe('Revised artwork proof ready for review: Menu board — Café signage');
     expect(e!.text).toContain('version 3');
     expect(e!.text).toContain('https://s/projects/p1#proofs');
+    expect(renderEventEmail('client_proof_ready', { project_id: 'p1', proof_package_id: 'k1', version_number: 1 }, 'https://s')!.text).toContain('https://s/projects/p1/proofs/k1');
     const site = renderEventEmail('client_proof_ready', { project_title: 'Website', project_id: 'p1', package_title: 'New site', version_number: 1, proof_type: 'website_preview' }, 'https://s');
     expect(site!.subject).toBe('Website preview ready for review: New site — Website');
   });

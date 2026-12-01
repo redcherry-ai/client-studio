@@ -1165,6 +1165,21 @@ isOneToOne: false
 "accept_job_request":
 { Args: { "p_agreed_completion_date"?: string,"p_assigned_admin_id"?: string,"p_category_id"?: string,"p_job_request_id": string,"p_priority"?: Database["public"]['Enums']["project_priority"],"p_title"?: string }; Returns: string
                            },
+"add_feedback_amendment":
+{ Args: { "p_body": string,"p_feedback_id": string }; Returns: {
+              "body": string,
+"created_at": string,
+"created_by": string | null,
+"feedback_id": string,
+"id": string,
+"organisation_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_feedback_amendments"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "add_job_request_reply":
 { Args: { "p_job_request_id": string,"p_message": string }; Returns: {
               "additional_notes": string | null,
@@ -1671,6 +1686,29 @@ isOneToOne: false
 "set_staging_credentials":
 { Args: { "p_package_id": string,"p_password": string,"p_username": string }; Returns: undefined
                            },
+"submit_artwork_feedback":
+{ Args: { "p_body": string,"p_files"?: Json,"p_idempotency_key"?: string,"p_items"?: Json,"p_kind": Database["public"]['Enums']["feedback_kind"],"p_version_id": string }; Returns: {
+              "artwork_version_id": string,
+"attachment_file_id": string | null,
+"author_id": string,
+"body": string | null,
+"created_at": string,
+"id": string,
+"idempotency_key": string,
+"kind": Database["public"]['Enums']["feedback_kind"],
+"organisation_id": string,
+"project_id": string,
+"proof_package_id": string,
+"status": Database["public"]['Enums']["feedback_status"],
+"status_changed_at": string | null,
+"status_changed_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_feedback"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "submit_job_request":
 { Args: { "p_job_request_id": string }; Returns: {
               "additional_notes": string | null,

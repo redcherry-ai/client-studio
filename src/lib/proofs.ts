@@ -81,3 +81,49 @@ export function publishError(code: string | undefined): string {
     default: return 'Something went wrong. Please try again.';
   }
 }
+
+export const FEEDBACK_STATUS_LABELS = {
+  submitted: 'Submitted', acknowledged: 'Acknowledged', in_progress: 'In progress', resolved: 'Resolved', superseded: 'Superseded by a newer version',
+} as const;
+
+export type FeedbackFile = {
+  file_id: string; kind: 'annotated_pdf' | 'supporting'; feedback_item_id: string | null;
+  file: { original_filename: string; size_bytes: number; status: string } | null;
+};
+export type Feedback = {
+  id: string; artwork_version_id: string; author_id: string; kind: 'comment' | 'change_request'; body: string | null; status: keyof typeof FEEDBACK_STATUS_LABELS;
+  created_at: string; author: { full_name: string | null; email: string } | null;
+  items: Array<{ id: string; description: string; page_url: string | null; is_general: boolean; status: keyof typeof FEEDBACK_STATUS_LABELS; sort_order: number; page: { title: string; path: string } | null }>;
+  files: FeedbackFile[];
+  amendments: Array<{ id: string; body: string; created_at: string }>;
+};
+
+/** All feedback on a package, as the current user (RLS: project members and Red Cherry only). */
+export async function loadFeedback(supabase: Supabase, packageId: string): Promise<Feedback[]> {
+  const { data } = await supabase.from('artwork_feedback')
+    .select('id, artwork_version_id, author_id, kind, body, status, created_at, author:profiles!artwork_feedback_author_id_fkey(full_name, email), items:artwork_feedback_items(id, description, page_url, is_general, status, sort_order, page:website_pages(title, path)), files:artwork_feedback_files(file_id, kind, feedback_item_id, file:project_files(original_filename, size_bytes, status)), amendments:artwork_feedback_amendments(id, body, created_at)')
+    .eq('proof_package_id', packageId).order('created_at', { ascending: false });
+  return ((data ?? []) as unknown as Feedback[]).map((f) => ({
+    ...f,
+    items: [...(f.items ?? [])].sort((a, b) => a.sort_order - b.sort_order),
+    amendments: [...(f.amendments ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at)),
+  }));
+}
+
+export function feedbackError(code: string | undefined): string {
+  switch (code) {
+    case 'version_superseded': return 'A newer version has been published. Please review the latest version.';
+    case 'version_approved': return 'This version has already been approved, so it can no longer take feedback.';
+    case 'feedback_empty': return 'Write your feedback, add a page item or attach a file.';
+    case 'feedback_too_long': return 'Please keep feedback under 20,000 characters.';
+    case 'item_description_required': return 'Describe the change for every page item.';
+    case 'invalid_page': return 'That page is no longer on the list. Please choose another.';
+    case 'invalid_page_url': return 'Page links must be on the preview site (https).';
+    case 'annotated_pdf_must_be_pdf': return 'Annotated proofs must be PDF files.';
+    case 'invalid_feedback_file': return 'One of the attached files can no longer be used. Remove it and try again.';
+    case 'project_closed': return 'This project is closed.';
+    case 'feedback_closed': return 'This feedback has been resolved, so it can no longer be added to.';
+    case 'not_authorised': return 'You do not have permission to do this.';
+    default: return 'Your feedback could not be sent. Please try again.';
+  }
+}

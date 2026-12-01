@@ -83,3 +83,5 @@ Workflow functions: `submit_job_request`, `request_more_information`, `add_job_r
 | Vault secret per website package | Staging username/password | `set_staging_credentials` (admin), `reveal_staging_credentials` (project members, published packages only); both audited, values never logged or emailed |
 
 Stage 3 Milestone 2 functions (migration 018, admin only): `create_proof_package`, `save_draft_version`, `add_version_file`, `remove_version_file`, `discard_draft_version`, `publish_artwork_version(version, idempotency_key)`. Packages can no longer be inserted directly; at most one draft version per package.
+
+Stage 3 Milestone 3 functions (migration 019): `submit_artwork_feedback(version, kind, body, items, files, idempotency_key)` — clients with project access only; `add_feedback_amendment(feedback, body)` — author only. Feedback attachments are `feedback`-category uploads, visible to Red Cherry and the project team only (private storage, signed downloads).

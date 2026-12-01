@@ -54,15 +54,17 @@ test.describe.serial('publishing proofs', () => {
     await expect(page.getByTestId('version')).toHaveCount(1);
 
     const mail = await latestEmail(MANAGER, `Artwork proof ready for review: Menu board — ${TITLE}`);
-    expect(mail).toContain('#proofs');
+    expect(mail).toMatch(/\/projects\/[0-9a-f-]+\/proofs\/[0-9a-f-]+/);
     expect(mail).not.toContain(`menu-board-${run}.pdf`);
 
     const client = await browser.newPage();
     await signIn(client, MANAGER);
     await client.goto(projectUrl.replace('/admin', '') + '#proofs');
-    const proof = client.getByTestId('proof-package').filter({ hasText: 'Menu board' });
-    await expect(proof.getByText('Version 1')).toBeVisible();
-    await expect(proof.getByText('Awaiting client review')).toBeVisible();
+    const row = client.getByTestId('proof-package').filter({ hasText: 'Menu board' });
+    await expect(row.getByText('Version 1')).toBeVisible();
+    await expect(row.getByText('Awaiting client review')).toBeVisible();
+    await row.getByRole('link').click();
+    const proof = client.locator('#current');
     await expect(proof.getByText('Prices updated for summer.')).toBeVisible();
     const href = await proof.getByRole('link', { name: 'Download' }).getAttribute('href');
     expect((await client.request.get(href!, { maxRedirects: 0 })).status()).toBe(303);
@@ -125,7 +127,8 @@ test.describe.serial('publishing proofs', () => {
     const client = await browser.newPage();
     await signIn(client, MANAGER);
     await client.goto(projectUrl.replace('/admin', ''));
-    const link = client.getByTestId('proof-package').filter({ hasText: 'New website' }).getByRole('link', { name: 'Open the preview ↗' });
+    await client.getByTestId('proof-package').filter({ hasText: 'New website' }).getByRole('link').click();
+    const link = client.getByRole('link', { name: 'Open the website preview ↗' });
     await expect(link).toHaveAttribute('href', 'https://tui-staging.example.co.nz/');
     await expect(link).toHaveAttribute('rel', /noopener/);
     expect(await client.content()).not.toContain('preview-only-pass');

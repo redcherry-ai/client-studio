@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
-import { ProofStatusBadge, VersionHistory } from '@/components/proofs';
+import { FeedbackList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
 import { Badge, Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
 import { ROLE_LABELS, formatDate } from '@/lib/labels';
-import { draftOf, loadPackage, nextNumber } from '@/lib/proofs';
+import { draftOf, loadFeedback, loadPackage, nextNumber } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
@@ -25,6 +25,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   if (!pkg || pkg.project_id !== id) notFound();
   const website = pkg.proof_type === 'website_preview';
 
+  const feedbackP = loadFeedback(supabase, pkgId);
   const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
     supabase.from('projects').select('id, title, reference, organisation:organisations!inner(id, name)').eq('id', id).single(),
     supabase.from('organisation_memberships').select('user_id, role, user:profiles!organisation_memberships_user_id_fkey!inner(full_name, email, status)')
@@ -37,6 +38,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
     website ? supabase.from('website_launch_checks').select('id, label, is_done').eq('proof_package_id', pkgId).order('sort_order') : Promise.resolve({ data: [] as { id: string; label: string; is_done: boolean }[] }),
   ]);
   if (!project) notFound();
+  const feedback = await feedbackP;
 
   const assignedIds = new Set((assigned ?? []).map((a) => a.user_id));
   // Everyone who can see this project: the organisation's managers + assigned contributors.
@@ -92,6 +94,11 @@ export default async function AdminProofPage({ params, searchParams }: { params:
                 <PublishForm projectId={id} pkgId={pkgId} versionId={draft.id} idempotencyKey={randomUUID()} nextNumber={n} ready={!reason} reason={reason} />
               </div>
             )}
+          </Card>
+
+          <Card id="feedback">
+            <CardTitle>Client feedback {feedback.some((f) => f.status === 'submitted') && <Badge tone="attention">{feedback.filter((f) => f.status === 'submitted').length} new</Badge>}</CardTitle>
+            <FeedbackList feedback={feedback} versions={pkg.versions} />
           </Card>
 
           <Card id="history">

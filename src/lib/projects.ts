@@ -75,6 +75,11 @@ export function activityText(eventType: string, metadata: unknown): string | nul
       const what = md(metadata, 'proof_type') === 'website_preview' ? 'Website preview' : 'Proof';
       return `${what} “${String(md(metadata, 'package_title') ?? '')}” ${n > 1 ? `version ${n} ` : ''}published for review`;
     }
+    case 'feedback.submitted': {
+      const n = md(metadata, 'version_number');
+      return `${md(metadata, 'kind') === 'change_request' ? 'Changes requested on' : 'Comment on'} “${String(md(metadata, 'package_title') ?? '')}”${n ? ` version ${n}` : ''}`;
+    }
+    case 'feedback.amended': return 'The client added to their feedback';
     case 'artwork.approved': return 'Artwork approved';
     case 'artwork.approval_recorded': return 'Approval recorded by Red Cherry';
     case 'projects.update': {

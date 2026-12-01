@@ -27,14 +27,18 @@ export type UploaderProps = {
   /** Exactly one of these. */
   projectId?: string;
   jobRequestId?: string;
-  category: 'source' | 'request_attachment' | 'message_attachment' | 'moodboard_image' | 'working_file' | 'client_document' | 'deliverable' | 'proof';
+  category: 'source' | 'request_attachment' | 'message_attachment' | 'moodboard_image' | 'working_file' | 'client_document' | 'deliverable' | 'proof' | 'feedback';
+  /** Overrides the input's data-testid (default `uploader-<category>`) when a page has several uploaders. */
+  testId?: string;
+  /** Restricts the file picker, e.g. ".pdf". The server rules still apply. */
+  accept?: string;
   maxMb: number;
   label?: string;
   hint?: string;
   imagesOnly?: boolean;
   clientVisible?: boolean;
   /** Called with the new file id once the upload is complete (before scanning finishes). */
-  onUploaded?: (fileId: string) => void | Promise<void>;
+  onUploaded?: (fileId: string, file: File) => void | Promise<void>;
 };
 
 /**
@@ -43,7 +47,7 @@ export type UploaderProps = {
  * (resumes where it stopped), cancel and remove. The server-side rules
  * (create_upload_slot, storage policy, bucket limit, scan) remain the authority.
  */
-export function FileUploader({ projectId, jobRequestId, category, maxMb, label = 'Add files', hint, imagesOnly, clientVisible, onUploaded }: UploaderProps) {
+export function FileUploader({ projectId, jobRequestId, category, maxMb, label = 'Add files', hint, imagesOnly, clientVisible, onUploaded, testId, accept }: UploaderProps) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -55,7 +59,7 @@ export function FileUploader({ projectId, jobRequestId, category, maxMb, label =
     const { error } = await supabase.rpc('complete_upload', { p_file_id: fileId });
     if (error) return patch(item.key, { status: 'failed', message: 'Upload could not be confirmed. Please retry.' });
     patch(item.key, { status: 'complete', progress: 100, message: 'Uploaded — security check in progress' });
-    await onUploaded?.(fileId);
+    await onUploaded?.(fileId, item.file);
     router.refresh();
   }, [onUploaded, patch, router]);
 
@@ -121,8 +125,8 @@ export function FileUploader({ projectId, jobRequestId, category, maxMb, label =
       >
         <p className="text-sm text-ink-soft">Drag files here, or</p>
         <button type="button" onClick={() => inputRef.current?.click()} className={cn(buttonStyles.secondary, 'mt-2')}>{label}</button>
-        <input ref={inputRef} type="file" multiple className="sr-only" accept={imagesOnly ? '.jpg,.jpeg,.png,.webp' : undefined}
-          aria-label={label} data-testid={`uploader-${category}`} onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+        <input ref={inputRef} type="file" multiple className="sr-only" accept={imagesOnly ? '.jpg,.jpeg,.png,.webp' : accept}
+          aria-label={label} data-testid={testId ?? `uploader-${category}`} onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
         <p className="mt-2 text-xs text-ink-faint">{hint ?? `Up to ${maxMb} MB per file. Every file is virus-checked before anyone can download it.`}</p>
       </div>
       {visible.length > 0 && (

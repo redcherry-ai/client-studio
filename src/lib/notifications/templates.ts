@@ -161,7 +161,25 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
             ? 'Sign in to open the preview, leave page-by-page feedback or approve it.'
             : 'For your security the artwork is not attached to this email. Sign in to view it, leave feedback or approve it.',
         ],
-        { label: website ? 'Review the website' : 'Review the artwork', href: `${project}#proofs` },
+        { label: website ? 'Review the website' : 'Review the artwork', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : `${project}#proofs` },
+      );
+    }
+    case 'admin_changes_requested':
+    case 'admin_feedback_comment': {
+      const pkg = str(p.package_title, 'a proof');
+      const changes = template === 'admin_changes_requested';
+      const items = num(p.items);
+      const files = num(p.files);
+      return actionEmail(
+        p.amendment ? `Feedback updated: ${pkg} — ${title}` : changes ? `Changes requested: ${pkg} — ${title}` : `New comment: ${pkg} — ${title}`,
+        p.amendment ? 'The client added to their feedback' : changes ? 'The client has requested changes' : 'The client left a comment',
+        [
+          p.amendment
+            ? `A client added a clarification to their feedback on “${pkg}” (project “${title}”).`
+            : `${str(p.author_name, 'A client')}${p.organisation_name ? ` (${str(p.organisation_name)})` : ''} ${changes ? 'requested changes to' : 'commented on'} “${pkg}” version ${num(p.version_number)} on the project “${title}”.`,
+          items || files ? [items ? `${items} page item${items === 1 ? '' : 's'}` : '', files ? `${files} attachment${files === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') : '',
+        ],
+        { label: 'Read the feedback', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#feedback` : `${adminProject}#proofs` },
       );
     }
     default:

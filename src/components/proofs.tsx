@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { FileIcon } from './file-icon';
 import { Badge, StatusBadge } from './ui';
 import { formatBytes, formatDate, formatDateTime } from '@/lib/labels';
-import { PROOF_STATUS_LABELS, REVIEW_STATUS_LABELS, currentOf, draftOf, type ProofPackage, type Version } from '@/lib/proofs';
+import { FEEDBACK_STATUS_LABELS, PROOF_STATUS_LABELS, REVIEW_STATUS_LABELS, currentOf, draftOf, type Feedback, type FeedbackFile, type ProofPackage, type Version } from '@/lib/proofs';
 
 const proofTone = (s: string) => (s === 'approved' ? 'success' : s === 'draft' || s === 'archived' ? 'muted' : 'attention') as 'success' | 'muted' | 'attention';
 
@@ -34,7 +35,7 @@ export function ProofPackageList({ packages, projectId, admin }: { packages: Pro
           <li key={p.id} data-testid="proof-package">
             {admin
               ? <Link href={`/admin/projects/${projectId}/proofs/${p.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-paper/60">{body}</Link>
-              : <div className="space-y-3 p-3"><div className="flex flex-wrap items-center gap-3">{body}</div>{current && <VersionDetails v={current} website={p.proof_type === 'website_preview'} />}</div>}
+              : <Link href={`/projects/${projectId}/proofs/${p.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-paper/60">{body}<span className="text-sm font-medium text-cherry-700">{p.status === 'awaiting_client_review' ? 'Review →' : 'Open →'}</span></Link>}
           </li>
         );
       })}
@@ -42,7 +43,7 @@ export function ProofPackageList({ packages, projectId, admin }: { packages: Pro
   );
 }
 
-function VersionDetails({ v, website }: { v: Version; website: boolean }) {
+export function VersionDetails({ v, website }: { v: Version; website: boolean }) {
   return (
     <div className="space-y-2">
       {v.notes && <p className="whitespace-pre-wrap rounded-xl bg-paper/60 p-3 text-sm">{v.notes}</p>}
@@ -100,3 +101,64 @@ export function VersionHistory({ versions, website, admin }: { versions: Version
 }
 
 export const reviewLabel = (s: keyof typeof REVIEW_STATUS_LABELS) => REVIEW_STATUS_LABELS[s];
+
+const feedbackTone = (s: string) => (s === 'resolved' ? 'success' : s === 'superseded' ? 'muted' : s === 'submitted' ? 'attention' : 'progress') as 'success' | 'muted' | 'attention' | 'progress';
+
+function AttachmentLinks({ files }: { files: FeedbackFile[] }) {
+  if (files.length === 0) return null;
+  return (
+    <ul className="mt-2 space-y-1">
+      {files.map((f) => (
+        <li key={f.file_id} className="flex items-center gap-2 text-sm">
+          <FileIcon filename={f.file?.original_filename ?? ''} />
+          <span className="min-w-0 flex-1 truncate">{f.file?.original_filename} <span className="text-ink-faint">· {f.kind === 'annotated_pdf' ? 'Annotated proof' : 'Attachment'}</span></span>
+          {f.file?.status === 'available'
+            ? <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>
+            : f.file?.status === 'rejected' ? <Badge tone="cherry">Rejected by security check</Badge> : <Badge tone="progress">Security check in progress</Badge>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Feedback, newest first, labelled with the version it was given on. Never editable; additions are shown beneath. */
+export function FeedbackList({ feedback, versions, amend }: { feedback: Feedback[]; versions: Version[]; amend?: (f: Feedback) => ReactNode }) {
+  if (feedback.length === 0) return <p className="text-sm text-ink-soft">No feedback yet.</p>;
+  const number = (id: string) => versions.find((v) => v.id === id)?.version_number;
+  return (
+    <ol className="space-y-4">
+      {feedback.map((f) => (
+        <li key={f.id} className="rounded-xl border border-line bg-surface p-4" data-testid="feedback">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <Badge tone={f.kind === 'change_request' ? 'attention' : 'neutral'}>{f.kind === 'change_request' ? 'Change request' : 'Comment'}</Badge>
+            <Badge tone="muted">Version {number(f.artwork_version_id)}</Badge>
+            <Badge tone={feedbackTone(f.status)}>{FEEDBACK_STATUS_LABELS[f.status]}</Badge>
+            <span className="text-xs text-ink-faint">{f.author?.full_name ?? f.author?.email} · {formatDateTime(f.created_at)}</span>
+          </div>
+          {f.body && <p className="whitespace-pre-wrap text-sm">{f.body}</p>}
+          {f.items.length > 0 && (
+            <ol className="mt-3 space-y-2">
+              {f.items.map((i, n) => (
+                <li key={i.id} className="rounded-lg bg-paper/60 p-3 text-sm" data-testid="feedback-item-view">
+                  <p className="text-xs font-semibold text-ink-soft">
+                    {n + 1}. {i.page ? `${i.page.title} (${i.page.path})` : i.page_url ? <span className="break-all">{i.page_url}</span> : 'Whole site'}
+                    {i.status !== f.status && <span className="ml-2 font-normal">· {FEEDBACK_STATUS_LABELS[i.status]}</span>}
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap">{i.description}</p>
+                  <AttachmentLinks files={f.files.filter((x) => x.feedback_item_id === i.id)} />
+                </li>
+              ))}
+            </ol>
+          )}
+          <AttachmentLinks files={f.files.filter((x) => !x.feedback_item_id)} />
+          {f.amendments.length > 0 && (
+            <ul className="mt-3 space-y-2 border-l-2 border-line pl-3">
+              {f.amendments.map((a) => <li key={a.id} className="text-sm"><p className="text-xs text-ink-faint">Added {formatDateTime(a.created_at)}</p><p className="whitespace-pre-wrap">{a.body}</p></li>)}
+            </ul>
+          )}
+          {amend && <div className="mt-2">{amend(f)}</div>}
+        </li>
+      ))}
+    </ol>
+  );
+}

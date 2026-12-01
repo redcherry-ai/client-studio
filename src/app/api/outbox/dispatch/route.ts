@@ -14,8 +14,15 @@ export async function POST(request: NextRequest) {
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
     return NextResponse.json({ error: 'unauthorised' }, { status: 401 });
   }
-  const summary = await dispatchOutbox(50);
-  return NextResponse.json(summary);
+  // Drain up to 500 due emails per call, so a backlog (retries, a provider
+  // outage) cannot hold back a newly queued email until the next scheduled run.
+  const total = { claimed: 0, sent: 0, failed: 0 };
+  for (let i = 0; i < 10; i++) {
+    const batch = await dispatchOutbox(50);
+    total.claimed += batch.claimed; total.sent += batch.sent; total.failed += batch.failed;
+    if (batch.claimed < 50) break;
+  }
+  return NextResponse.json(total);
 }
 
 export const GET = POST; // Vercel Cron issues GET requests.
