@@ -26,7 +26,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
   // their organisation(s) and, for contributors, their assigned projects.
   const supabase = await createClient();
   const [projects, artwork, approvals, messages, permissions, approvalCount] = await Promise.all([
-    supabase.from('projects').select('id, reference, title, status, deadline, updated_at, organisation_id').order('updated_at', { ascending: false }),
+    supabase.from('projects').select('id, reference, title, status, agreed_completion_date, updated_at, organisation_id').order('updated_at', { ascending: false }),
     supabase.from('artwork_versions').select('id, version_number, published_at, project:projects!inner(title, reference)')
       .eq('status', 'published').order('published_at', { ascending: false }).limit(5),
     supabase.from('artwork_approvals').select('id, project_title, version_number, artwork_filename, approved_at')
@@ -109,7 +109,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
                     <tr key={p.id}>
                       <td className="px-2 py-3"><p className="font-medium">{p.title}</p><p className="text-xs text-ink-faint">{p.reference}</p></td>
                       <td className="px-2 py-3"><StatusBadge status={p.status} /></td>
-                      <td className="px-2 py-3 text-ink-soft">{formatDate(p.deadline)}</td>
+                      <td className="px-2 py-3 text-ink-soft">{formatDate(p.agreed_completion_date)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -36,4 +36,20 @@
 | Notification outbox & delivery log | Read + retry | ✗ | ✗ | — | RLS, F |
 | Claim / complete notifications, mint tokens | Service role (worker) only | ✗ | ✗ | — | G (service_role) |
 
+### Stage 2 additions
+| Capability | System Administrator | Client Manager | Client Contributor | Enforced by |
+|---|---|---|---|---|
+| Create / edit draft job requests | ✓ | ✓ own, own organisation | ✗ | RLS, G |
+| Submit a request | — | ✓ own draft | ✗ | F `submit_job_request` |
+| Edit a submitted request | ✗ (decisions only) | ✗ — add a reply / addendum instead | ✗ | G (no status grant), RLS, F `add_job_request_reply` |
+| Accept / decline / request information | ✓ | ✗ | ✗ | F (admin check) |
+| Create / edit projects, change status, archive / reopen | ✓ (Stage 3 statuses refused) | ✗ | ✗ | RLS, G, T `guard_project_write` |
+| Register an upload | ✓ any category, any project | ✓ source / request / discussion / mood-board images, accessible projects | ✓ same, assigned projects | F `create_upload_slot` |
+| Working files (internal) | ✓ never shareable | ✗ never visible | ✗ never visible | CHECK + RLS |
+| Change file visibility | ✓ | ✗ | ✗ | F `set_file_visibility` |
+| Remove a file | ✓ | own upload before release / on own draft | same | F `remove_file` |
+| Mood boards | ✓ | create on own draft request; edit while request open or as project member | edit as assigned project member | RLS, T, F |
+| Send mood-board changes (revision + admin email) | ✓ | ✓ | ✓ project members | F `submit_moodboard_changes` |
+| Post project messages | ✓ | ✓ accessible projects | ✓ assigned projects | RLS (+ admin email trigger) |
+
 Automated tests covering each row: `tests/security/*.test.ts` (see `docs/evidence/`).

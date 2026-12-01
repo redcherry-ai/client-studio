@@ -61,7 +61,7 @@ Uncommitted Stage 2 groundwork from before this brief arrived (a draft migration
 ## 4. Milestones (brief §14), each closed only when its tests pass
 | # | Milestone | Includes | Acceptance tests |
 |---|---|---|---|
-| **M1** | **Database & project model** | Enum migration; all tables and columns above; RLS / grants; workflow functions (submit, accept, decline, request info, reply, upload slot, complete, cancel, scan results, visibility, download audit, cleanup, mood-board changes); status guard; notification triggers; seed of categories | Security suite extended: cross-tenant reads/writes on every new table, request-ID tampering, double-accept, reserved statuses, visibility authorisation, working files never client-visible, internal notes, mood-board isolation |
+| **M1 ✅** | **Database & project model** (done 1 Dec — 31 new tests; 201 total pass) | Enum migration; all tables and columns above; RLS / grants; workflow functions (submit, accept, decline, request info, reply, upload slot, complete, cancel, scan results, visibility, download audit, cleanup, mood-board changes); status guard; notification triggers; seed of categories | Security suite extended: cross-tenant reads/writes on every new table, request-ID tampering, double-accept, reserved statuses, visibility authorisation, working files never client-visible, internal notes, mood-board isolation |
 | M2 | Job request system | Step-by-step form: A info → B brief method (written / mood board / both) → C files → D review & submit; drafts; confirmation; admin New Job Requests area (filters, sort, attachment count) with Accept / Request info / Decline; client reply flow | Browser: three briefing methods with fictitious requests; draft save/reopen; submit → admin email |
 | M3 | Project dashboards | Admin projects list (filters: client, status, category, priority, deadline; search; recent activity) + create/edit/archive/reopen/members; client dashboard (active / completed / archived, required action, recent files); project page (overview, Files, Discussion, Activity) | Browser + RLS tests |
 | M4 | Secure file management | TUS uploader component (progress, retry, remove), file list with icons/sizes/groups, visibility controls, ClamAV worker + deployment files, image previews | Upload → scan → download; EICAR rejected; oversize/unsupported rejected; interrupted upload resumes; abandoned cleanup |
@@ -72,3 +72,9 @@ Uncommitted Stage 2 groundwork from before this brief arrived (a draft migration
 
 ## 5. Not in Stage 2
 Proof versioning, artwork feedback, formal approval UI (Stage 3); full-text search of files; Job Tracker / Xero (Stage 2b).
+
+## Progress log
+* **M1 complete (1 Dec 2026).** Migrations 009–011; `tests/security/stage2-model.test.ts` (31 tests). The full suite of 201 tests passes, plus 9 browser journeys. Stage 1 file tests were moved onto the new validated upload function, because clients can no longer insert file records directly.
+  * Mutation check: removing the reserved-status guard made its test fail, as intended.
+  * Removing the one-project-per-request unique key did **not** fail the concurrent double-accept test, because the row lock in `accept_job_request` also serialises it. The test proves the guarantee overall, not each layer separately.
+* Next: M2 (job request form and admin request area) together with M4's upload components, which the form needs.

@@ -17,7 +17,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const since = isoDaysAgo(30);
 
   let projectQuery = supabase.from('projects')
-    .select('id, reference, title, status, deadline, updated_at, organisation:organisations!inner(id, name)')
+    .select('id, reference, title, status, agreed_completion_date, updated_at, organisation:organisations!inner(id, name)')
     .order('updated_at', { ascending: false }).limit(50);
   if (org) projectQuery = projectQuery.eq('organisation_id', org);
   if (status && STATUS_KEYS.includes(status)) projectQuery = projectQuery.eq('status', status as never);
@@ -26,7 +26,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files] = await Promise.all([
     supabase.from('job_requests').select('*', count).eq('status', 'submitted'),
     supabase.from('projects').select('*', count).in('status', ACTIVE_STATUSES),
-    supabase.from('projects').select('*', count).in('status', ['awaiting_client_feedback', 'awaiting_final_approval']),
+    supabase.from('projects').select('*', count).in('status', ['awaiting_information', 'awaiting_client_review', 'awaiting_final_approval']),
     supabase.from('projects').select('*', count).eq('status', 'changes_requested'),
     supabase.from('artwork_approvals').select('*', count).gte('approved_at', since),
     supabase.from('invitations').select('*', count).is('accepted_at', null).is('revoked_at', null),
@@ -89,7 +89,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                     <td className="px-2 py-3"><p className="font-medium">{p.title}</p><p className="text-xs text-ink-faint">{p.reference}</p></td>
                     <td className="px-2 py-3"><Link className="hover:text-cherry-800" href={`/admin/organisations/${p.organisation.id}`}>{p.organisation.name}</Link></td>
                     <td className="px-2 py-3"><StatusBadge status={p.status} /></td>
-                    <td className="px-2 py-3 text-ink-soft">{formatDate(p.deadline)}</td>
+                    <td className="px-2 py-3 text-ink-soft">{formatDate(p.agreed_completion_date)}</td>
                   </tr>
                 ))}
               </tbody>

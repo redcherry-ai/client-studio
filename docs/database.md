@@ -53,3 +53,15 @@ erDiagram
 **Project status vs proof status** are separate enums (`project_status`, `artwork_version_status`), per spec §6.
 
 **Data-retention note:** the immutability triggers mean a future retention/purge job must run as a documented, audited maintenance procedure (temporarily disabling the trigger in a single transaction). This is deliberate.
+
+## Stage 2 additions (migrations 009–011)
+| Table / change | Purpose | Notable rules |
+|---|---|---|
+| `project_categories` | Editable categories (8 seeded) | admins write; everyone signed in reads |
+| `projects` + `category_id`, `priority`, `requested_completion_date`, `agreed_completion_date` (was `deadline`), `archived_at`, `source_job_request_id`, `last_activity_at` | Full project model | `source_job_request_id` unique ⇒ one project per request; Stage 3 statuses refused for the admin UI; archive date maintained automatically |
+| `job_requests` + category, intended use, additional notes, briefing method, creative-direction fields, `submitted_snapshot`, decision fields | Requests per brief §3 + addendum | status / project link change only through workflow functions; snapshot frozen at submission |
+| `job_request_updates` | Append-only request thread: info requests, client replies (addenda), decisions, mood-board revisions | written only by functions |
+| `project_moodboards`, `moodboard_items`, `moodboard_revisions` | Mood boards (addendum §6) | same tenant rules as requests/projects; http(s)-only links; raster-only images; soft removal after submission; revisions append-only |
+| `project_files` + lifecycle columns; categories `working_file`, `client_document`, `moodboard_image` | Upload / scan pipeline, visibility | created only via `create_upload_slot()`; working files always internal (CHECK); visibility only via `set_file_visibility()` |
+
+Workflow functions: `submit_job_request`, `request_more_information`, `add_job_request_reply`, `accept_job_request` (row lock + unique key, idempotent), `decline_job_request`, `mark_job_request_under_review`, `create_upload_slot`, `complete_upload`, `remove_file`, `set_file_visibility`, `record_file_download`, `reorder_moodboard_items`, `submit_moodboard_changes`; worker-only: `claim_files_for_scan`, `record_scan_result`, `cleanup_abandoned_uploads`.

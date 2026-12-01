@@ -7,14 +7,13 @@ beforeAll(async () => {
   w = await buildWorld();
 });
 
-async function registerUpload(client: World['managerA']['client'], orgId: string, projectId: string, name = 'brief.pdf') {
-  const id = randomUUID();
-  const object_path = `${orgId}/${id}/${name}`;
-  const r = await client.from('project_files').insert({
-    id, organisation_id: orgId, project_id: projectId, category: 'source', bucket: 'quarantine',
-    object_path, original_filename: name, mime_type: 'application/pdf', size_bytes: 12,
+async function registerUpload(client: World['managerA']['client'], _orgId: string, projectId: string, name = 'brief.pdf') {
+  // Stage 2: file records are created only through the validated slot function.
+  const { data, error } = await client.rpc('create_upload_slot', {
+    p_category: 'source', p_filename: name, p_size_bytes: 12, p_project_id: projectId,
   });
-  return { id, object_path, error: r.error };
+  const s = (data?.[0] ?? {}) as { file_id?: string; object_path?: string };
+  return { id: s.file_id as string, object_path: s.object_path as string, error };
 }
 
 const pdf = () => new Blob(['%PDF-1.4 demo'], { type: 'application/pdf' });
@@ -89,10 +88,14 @@ describe('private storage', () => {
     expect(String((r.error as { statusCode?: string }).statusCode ?? r.error!.message)).toMatch(/413|exceed|size/i);
   }, 120_000);
 
-  it('the database refuses metadata for files over 100 MB', async () => {
+  it('oversize files are refused at registration and by the database ceiling', async () => {
+    const slot = await w.managerA.client.rpc('create_upload_slot', {
+      p_category: 'source', p_filename: 'big.zip', p_size_bytes: 52_428_801, p_project_id: w.projA1.id,
+    });
+    expect(slot.error?.message).toBe('upload_too_large');
     const id = randomUUID();
-    const r = await w.managerA.client.from('project_files').insert({
-      id, organisation_id: w.orgA.id, project_id: w.projA1.id, category: 'source', bucket: 'quarantine',
+    const r = await service.from('project_files').insert({
+      id, organisation_id: w.orgA.id, project_id: w.projA1.id, uploaded_by: w.admin.id, category: 'source', bucket: 'quarantine',
       object_path: `${w.orgA.id}/${id}/big.zip`, original_filename: 'big.zip', size_bytes: 104_857_601,
     });
     expect(r.error?.code).toBe('23514');

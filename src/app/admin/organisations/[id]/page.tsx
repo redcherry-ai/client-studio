@@ -32,7 +32,7 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
     supabase.from('artwork_approval_permissions')
       .select('id, user_id, project_id, granted_at, project:projects(title, reference), grantee:profiles!artwork_approval_permissions_user_id_fkey(email, full_name)')
       .eq('organisation_id', id).is('revoked_at', null).order('granted_at'),
-    supabase.from('projects').select('id, reference, title, status, deadline').eq('organisation_id', id).order('created_at', { ascending: false }),
+    supabase.from('projects').select('id, reference, title, status, agreed_completion_date').eq('organisation_id', id).order('created_at', { ascending: false }),
   ]);
 
   const openInvites = (invitations.data ?? []).filter((i) => !i.accepted_at && !i.revoked_at);

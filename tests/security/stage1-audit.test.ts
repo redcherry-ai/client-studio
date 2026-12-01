@@ -22,14 +22,13 @@ beforeAll(async () => {
   if (up.error) throw up.error;
 });
 
-async function registerSlot(client: World['managerA']['client'], name: string, size: number, projectId = w.projA1.id, orgId = w.orgA.id) {
-  const id = randomUUID();
-  const object_path = `${orgId}/${id}/${name}`;
-  const { error } = await client.from('project_files').insert({
-    id, organisation_id: orgId, project_id: projectId, category: 'source', bucket: 'quarantine',
-    object_path, original_filename: name, size_bytes: size,
+async function registerSlot(client: World['managerA']['client'], name: string, size: number, projectId = w.projA1.id) {
+  // Stage 2: file records are created only through the validated slot function.
+  const { data, error } = await client.rpc('create_upload_slot', {
+    p_category: 'source', p_filename: name, p_size_bytes: size, p_project_id: projectId,
   });
-  return { id, object_path, error };
+  const s = (data?.[0] ?? {}) as { file_id?: string; object_path?: string };
+  return { id: s.file_id as string, object_path: s.object_path as string, error };
 }
 
 describe('M5 — upload type validation', () => {
@@ -43,7 +42,15 @@ describe('M5 — upload type validation', () => {
   it.each(['setup.exe', 'payload.js', 'page.html', 'page.htm', 'run.sh', 'run.bat', 'macro.vbs', 'app.dmg', 'x.php', 'noextension', 'proof.pdf.exe'])(
     'rejects %s for clients and administrators alike',
     async (name) => {
-      expect((await registerSlot(w.managerA.client, name, 10)).error?.code).toBe('23514');
+      expect((await registerSlot(w.managerA.client, name, 10)).error?.message).toBe('upload_type_not_allowed');
+      expect((await registerSlot(w.admin.client, name, 10)).error?.message).toBe('upload_type_not_allowed');
+      // Defence in depth: the table constraint refuses it even for the service role.
+      const id = randomUUID();
+      const direct = await service.from('project_files').insert({
+        id, organisation_id: w.orgA.id, project_id: w.projA1.id, uploaded_by: w.admin.id, category: 'source', bucket: 'quarantine',
+        object_path: `${w.orgA.id}/${id}/x`, original_filename: name, size_bytes: 10,
+      });
+      expect(direct.error?.code).toBe('23514');
       const { data } = await service.rpc('allowed_upload_extensions_check', { p_filenames: [name] });
       expect((data as { allowed: boolean }[])[0].allowed).toBe(false);
     },
@@ -53,13 +60,16 @@ describe('M5 — upload type validation', () => {
     expect((await registerSlot(w.managerA.client, name, 10)).error).toBeNull();
   });
 
-  it('rejects object paths that do not follow <organisation>/<file id>/<name>', async () => {
+  it('rejects object paths that do not follow <organisation>/<file id>/<name>; clients cannot choose paths at all', async () => {
     const id = randomUUID();
-    const r = await w.managerA.client.from('project_files').insert({
+    const row = {
       id, organisation_id: w.orgA.id, project_id: w.projA1.id, category: 'source', bucket: 'quarantine',
       object_path: `${w.orgA.id}/${randomUUID()}/brief.pdf`, original_filename: 'brief.pdf', size_bytes: 10,
-    });
-    expect(r.error?.code).toBe('23514');
+    };
+    expect((await w.managerA.client.from('project_files').insert(row)).error).not.toBeNull(); // no direct inserts (Stage 2)
+    expect((await service.from('project_files').insert({ ...row, uploaded_by: w.admin.id })).error?.code).toBe('23514');
+    const s = await registerSlot(w.managerA.client, 'brief.pdf', 10);
+    expect(s.object_path).toBe(`${w.orgA.id}/${s.id}/brief.pdf`);
   });
 });
 

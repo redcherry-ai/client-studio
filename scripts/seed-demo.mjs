@@ -62,7 +62,7 @@ async function project(orgId, title, status, deadlineDays) {
   const existing = await must(db.from('projects').select('id').eq('organisation_id', orgId).eq('title', title).maybeSingle());
   if (existing) return existing.id;
   const deadline = new Date(Date.now() + deadlineDays * 86400000).toISOString().slice(0, 10);
-  const p = await must(db.from('projects').insert({ organisation_id: orgId, title, status, deadline, assigned_admin_id: admin, created_by: admin,
+  const p = await must(db.from('projects').insert({ organisation_id: orgId, title, status, agreed_completion_date: deadline, assigned_admin_id: admin, created_by: admin,
     description: 'Demonstration project', creative_brief: 'Demonstration brief.' }).select('id').single());
   const fileId = randomUUID();
   await must(db.from('project_files').insert({ id: fileId, organisation_id: orgId, project_id: p.id, uploaded_by: admin, category: 'proof',
@@ -75,7 +75,7 @@ async function project(orgId, title, status, deadlineDays) {
   return p.id;
 }
 
-const cups = await project(tui, 'Takeaway cup sleeve', 'awaiting_client_feedback', 10);
+const cups = await project(tui, 'Takeaway cup sleeve', 'awaiting_information', 10);
 await project(tui, 'Winter menu boards', 'in_progress', 21);
 await project(harbour, 'Clinic window signage', 'awaiting_final_approval', 7);
 await db.from('project_memberships').upsert({ project_id: cups, organisation_id: tui, user_id: ids['sam@tui-coffee.test'] }, { onConflict: 'project_id,user_id' });
