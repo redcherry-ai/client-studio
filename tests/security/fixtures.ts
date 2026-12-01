@@ -111,6 +111,34 @@ async function availableProof(orgId: string, projectId: string, uploadedBy: stri
   });
 }
 
+/** Proof package (service role; the admin UI arrives in Stage 3 Milestone 2). */
+export async function proofPackage(org: string, project: string, by: string, title = 'Artwork') {
+  return insertOne<{ id: string }>('proof_packages', { organisation_id: org, project_id: project, title, created_by: by });
+}
+
+/**
+ * Creates a version the way the publishing function will: draft → attach files
+ * → (optionally) publish with the next number, superseding the current one.
+ * Service role only — used to set up test data.
+ */
+export async function directVersion(o: { org: string; project: string; pkg: string; files: string[]; n?: number; publish?: boolean; by: string }) {
+  const v = await insertOne<{ id: string }>('artwork_versions', {
+    organisation_id: o.org, project_id: o.project, proof_package_id: o.pkg, status: 'draft', created_by: o.by,
+  });
+  for (const [i, f] of o.files.entries()) {
+    await must(service.from('artwork_version_files').insert({ artwork_version_id: v.id, organisation_id: o.org, file_id: f, sort_order: i, added_by: o.by }));
+  }
+  if (o.publish) {
+    await must(service.from('artwork_versions').update({ status: 'superseded', superseded_at: new Date().toISOString() })
+      .eq('proof_package_id', o.pkg).eq('status', 'published'));
+    await must(service.from('artwork_versions').update({
+      status: 'published', version_number: o.n ?? 1, published_at: new Date().toISOString(), published_by: o.by, review_status: 'awaiting_review',
+    }).eq('id', v.id));
+    await must(service.from('proof_packages').update({ current_version_id: v.id, status: 'awaiting_client_review' }).eq('id', o.pkg));
+  }
+  return v;
+}
+
 export async function buildWorld() {
   const admin = await createUser('rc-admin', { admin: true });
 
@@ -144,14 +172,12 @@ export async function buildWorld() {
   const fileA2 = await availableProof(orgA.id, projA2.id, admin.id, 'alpha-rebrand-v1.pdf');
   const fileB1 = await availableProof(orgB.id, projB1.id, admin.id, 'bravo-signage-v1.pdf');
 
-  const version = (org: string, proj: string, file: string, n: number, status: string) =>
-    insertOne<{ id: string }>('artwork_versions', {
-      organisation_id: org, project_id: proj, version_number: n, file_id: file, status, created_by: admin.id,
-      published_at: status === 'published' ? new Date().toISOString() : null,
-    });
-  const verA1 = await version(orgA.id, projA1.id, fileA1.id, 1, 'published');
-  const verA2 = await version(orgA.id, projA2.id, fileA2.id, 1, 'published');
-  const verB1 = await version(orgB.id, projB1.id, fileB1.id, 1, 'published');
+  const pkgA1 = await proofPackage(orgA.id, projA1.id, admin.id);
+  const pkgA2 = await proofPackage(orgA.id, projA2.id, admin.id);
+  const pkgB1 = await proofPackage(orgB.id, projB1.id, admin.id);
+  const verA1 = await directVersion({ org: orgA.id, project: projA1.id, pkg: pkgA1.id, files: [fileA1.id], n: 1, publish: true, by: admin.id });
+  const verA2 = await directVersion({ org: orgA.id, project: projA2.id, pkg: pkgA2.id, files: [fileA2.id], n: 1, publish: true, by: admin.id });
+  const verB1 = await directVersion({ org: orgB.id, project: projB1.id, pkg: pkgB1.id, files: [fileB1.id], n: 1, publish: true, by: admin.id });
 
   // Approval authority: approverA org-wide in A; approverB only for projB1.
   const permA = await insertOne<{ id: string }>('artwork_approval_permissions', {
@@ -178,6 +204,6 @@ export async function buildWorld() {
 
   return {
     admin, orgA, orgB, managerA, contributorA, approverA, managerB, approverB,
-    projA1, projA2, projB1, fileA1, fileA2, fileB1, verA1, verA2, verB1, permA, msgA1,
+    projA1, projA2, projB1, fileA1, fileA2, fileB1, verA1, verA2, verB1, permA, msgA1, pkgA1, pkgA2, pkgB1,
   };
 }

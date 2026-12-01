@@ -193,14 +193,13 @@ describe('projects (brief §3, §6)', () => {
     expect((await w.managerB.client.from('projects').select('id').eq('id', p.data!.id)).data).toEqual([]);
   });
 
-  it('proof-review and approval statuses are reserved for Stage 3', async () => {
-    for (const s of ['approved', 'awaiting_client_review', 'changes_requested', 'awaiting_final_approval', 'awaiting_review']) {
-      const r = await w.admin.client.from('projects').update({ status: s as never }).eq('id', w.projA2.id);
-      expect(r.error?.message, s).toMatch(/status_reserved_for_stage3|status_retired/);
-    }
-    for (const s of ['awaiting_information', 'accepted', 'in_progress', 'on_hold', 'completed', 'declined']) {
+  it('Stage 3: proof-review statuses are selectable again; the retired status stays refused', async () => {
+    expect((await w.admin.client.from('projects').update({ status: 'awaiting_review' as never }).eq('id', w.projA2.id)).error?.message).toMatch(/status_retired/);
+    for (const s of ['awaiting_client_review', 'changes_requested', 'awaiting_final_approval', 'approved', 'awaiting_information', 'accepted', 'in_progress', 'on_hold', 'completed', 'declined']) {
       expect((await w.admin.client.from('projects').update({ status: s as never }).eq('id', w.projA2.id)).error, s).toBeNull();
     }
+    // Clients still cannot change project status at all.
+    expect((await w.managerA.client.from('projects').update({ status: 'approved' }).eq('id', w.projA2.id).select()).data ?? []).toEqual([]);
   });
 
   it('archiving stamps the date; reopening clears it', async () => {
@@ -347,9 +346,11 @@ describe('files — categories, visibility, failures (brief §9, §10, §13)', (
       c.rpc('create_upload_slot', { p_category: 'source', p_filename: 'a.pdf', p_size_bytes: 5, p_project_id: w.projA1.id, ...args });
     expect((await slot({ p_project_id: w.projB1.id })).error?.message).toBe('not_authorised');
     expect((await slot({ p_project_id: w.projA2.id }, w.contributorA.client)).error?.message).toBe('not_authorised');
-    for (const c of ['working_file', 'client_document', 'deliverable', 'proof', 'feedback']) {
+    for (const c of ['working_file', 'client_document', 'deliverable', 'proof']) {
       expect((await slot({ p_category: c })).error?.message, c).toBe('upload_category_not_allowed');
     }
+    // Stage 3: clients may attach feedback files (annotated PDFs, screenshots).
+    expect((await slot({ p_category: 'feedback' })).error).toBeNull();
   });
 
   it('unsupported and oversized files are rejected', async () => {

@@ -11,6 +11,9 @@ const TENANT_TABLES = [
   'organisations', 'organisation_memberships', 'projects', 'project_memberships', 'job_requests',
   'project_messages', 'project_files', 'artwork_versions', 'artwork_feedback',
   'artwork_approval_permissions', 'artwork_approvals', 'internal_notes', 'activity_events',
+  // Stage 3
+  'proof_packages', 'proof_package_reviewers', 'artwork_version_files', 'artwork_feedback_files',
+  'artwork_feedback_amendments', 'artwork_approval_files', 'website_pages', 'artwork_feedback_items', 'website_launch_checks',
 ] as const;
 
 describe('anonymous visitors', () => {
@@ -35,7 +38,7 @@ describe('anonymous visitors', () => {
     const a = anonClient();
     for (const [fn, args] of [
       ['accept_invitation', { p_token: 'x'.repeat(43) }],
-      ['approve_artwork', { p_artwork_version_id: w.verA1.id, p_declaration_version: 'v1', p_confirmed: true, p_idempotency_key: randomUUID() }],
+      ['approve_artwork', { p_artwork_version_id: w.verA1.id, p_declaration_version: 'client-v2', p_confirmed: true, p_idempotency_key: randomUUID() }],
       ['claim_notifications', { p_worker: 'evil' }],
     ] as const) {
       const { error } = await a.rpc(fn, args);
@@ -150,10 +153,8 @@ describe('within-organisation scoping', () => {
 
   it('draft proofs are hidden from clients', async () => {
     const { service } = await import('./fixtures');
-    const draft = await service.from('artwork_versions').insert({
-      organisation_id: w.orgA.id, project_id: w.projA1.id, version_number: 2, file_id: w.fileA1.id,
-      status: 'draft', created_by: w.admin.id,
-    }).select().single();
+    const { directVersion } = await import('./fixtures');
+    const draft = { data: await directVersion({ org: w.orgA.id, project: w.projA1.id, pkg: w.pkgA1.id, files: [w.fileA1.id], by: w.admin.id }) };
     const { data } = await w.managerA.client.from('artwork_versions').select('id').eq('id', draft.data!.id);
     expect(data).toEqual([]);
     const adminView = await w.admin.client.from('artwork_versions').select('id').eq('id', draft.data!.id);

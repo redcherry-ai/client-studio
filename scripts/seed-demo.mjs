@@ -68,8 +68,11 @@ async function project(orgId, title, status, deadlineDays) {
   await must(db.from('project_files').insert({ id: fileId, organisation_id: orgId, project_id: p.id, uploaded_by: admin, category: 'proof',
     bucket: 'project-files', object_path: `${orgId}/${fileId}/${title.toLowerCase().replace(/\W+/g, '-')}-v1.pdf`,
     original_filename: `${title} v1.pdf`, mime_type: 'application/pdf', size_bytes: 482113, status: 'available', scan_status: 'clean' }));
-  await must(db.from('artwork_versions').insert({ organisation_id: orgId, project_id: p.id, version_number: 1, file_id: fileId,
-    status: 'published', published_at: new Date().toISOString(), published_by: admin, created_by: admin }));
+  const pkg = await must(db.from('proof_packages').insert({ organisation_id: orgId, project_id: p.id, title: `${title} artwork`, created_by: admin }).select('id').single());
+  const ver = await must(db.from('artwork_versions').insert({ organisation_id: orgId, project_id: p.id, proof_package_id: pkg.id, status: 'draft', created_by: admin }).select('id').single());
+  await must(db.from('artwork_version_files').insert({ artwork_version_id: ver.id, organisation_id: orgId, file_id: fileId, added_by: admin }));
+  await must(db.from('artwork_versions').update({ status: 'published', version_number: 1, review_status: 'awaiting_review', published_at: new Date().toISOString(), published_by: admin }).eq('id', ver.id));
+  await must(db.from('proof_packages').update({ current_version_id: ver.id, status: 'awaiting_client_review' }).eq('id', pkg.id));
   await must(db.from('project_messages').insert({ organisation_id: orgId, project_id: p.id, author_id: admin, idempotency_key: randomUUID(),
     body: `Kia ora — the first proof for "${title}" is ready for your review.` }));
   return p.id;

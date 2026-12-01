@@ -65,3 +65,19 @@ erDiagram
 | `project_files` + lifecycle columns; categories `working_file`, `client_document`, `moodboard_image` | Upload / scan pipeline, visibility | created only via `create_upload_slot()`; working files always internal (CHECK); visibility only via `set_file_visibility()` |
 
 Workflow functions: `submit_job_request`, `request_more_information`, `add_job_request_reply`, `accept_job_request` (row lock + unique key, idempotent), `decline_job_request`, `mark_job_request_under_review`, `create_upload_slot`, `complete_upload`, `remove_file`, `set_file_visibility`, `record_file_download`, `reorder_moodboard_items`, `submit_moodboard_changes`; worker-only: `claim_files_for_scan`, `record_scan_result`, `cleanup_abandoned_uploads`.
+
+## Stage 3 Milestone 1 additions (migrations 014–017)
+| Table / change | Purpose | Notable rules |
+|---|---|---|
+| `app_settings` | Singleton runtime settings; `max_upload_bytes` (default 52,428,800 = 50 MB) | validated 1 B–100 MB; service role writes (`scripts/set-upload-limit.mjs`); effective limit = lower of setting and bucket limit |
+| `proof_packages` (+ `proof_package_reviewers`) | One deliverable under review (artwork or **website preview**); status, current version | clients see only once published; admins create drafts; website fields only on website packages; staging origin must pass `is_safe_preview_url` |
+| `artwork_versions` + package, review status, requested review date, preview URL, deployment ref, source revision | Numbered versions | number assigned on publish, unique per package; one current per package; published versions immutable (forward-only status); no direct admin/client writes |
+| `artwork_version_files` | Files in a version (role artwork / screenshot / supporting PDF) with name / size / SHA-256 snapshot | frozen once the version leaves draft — even for the service role |
+| `artwork_feedback` + package (derived), status fields; `artwork_feedback_files`, `artwork_feedback_amendments`, `artwork_feedback_items` | Feedback, attachments, later additions, page-specific website items | text permanent (only status changes); amendments/files append-only; no direct client inserts (submit function in M3) |
+| `artwork_approval_permissions` + `proof_package_id` | Approver authority scoped to org, project or one package | grant → revoke only |
+| `artwork_approvals` + `approval_type` (client / internal / client_recorded), approver role, confirmation, website URL + deployment ref; `artwork_approval_files` | Separate client and Red Cherry approvals with exact approved files and checksums | type shape CHECK (internal never has a client permission or client role); one client-type and one internal approval per version; immutable |
+| `profiles.can_approve_internally` | Who may give a Red Cherry internal approval | admins only (CHECK); not writable through the API |
+| `projects.client_signoff_required` | Whether client sign-off is required (default true) | |
+| `website_pages` | Website page list per package | admin write; members read once published; path/URL validated |
+| `launch_checklist_templates`, `website_launch_checks` | Configurable launch checklist | Red Cherry only |
+| Vault secret per website package | Staging username/password | `set_staging_credentials` (admin), `reveal_staging_credentials` (project members, published packages only); both audited, values never logged or emailed |

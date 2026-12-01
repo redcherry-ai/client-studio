@@ -6,12 +6,15 @@ cd "$(dirname "$0")/.."
 
 if ! docker info >/dev/null 2>&1; then
   echo "Starting Docker daemon…"
+  # A workspace restart can leave a stale pid file behind; remove it if that process is gone.
+  if [ -f /var/run/docker.pid ] && ! kill -0 "$(cat /var/run/docker.pid)" 2>/dev/null; then rm -f /var/run/docker.pid; fi
+  if [ -f /var/run/docker.pid ] && ! pgrep -x dockerd >/dev/null; then rm -f /var/run/docker.pid; fi
   (sudo -n dockerd >/tmp/dockerd.log 2>&1 &) || (dockerd >/tmp/dockerd.log 2>&1 &)
   for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
 fi
 
 echo "Starting Supabase…"
-npx supabase start >/dev/null
+for attempt in 1 2 3; do npx supabase start >/dev/null 2>&1 && break; echo "  Supabase not ready yet (attempt $attempt), retrying…"; sleep 5; done
 until curl -sf -o /dev/null http://127.0.0.1:54321/storage/v1/status; do sleep 2; done
 
 echo "Starting ClamAV (bundled virus definitions)…"

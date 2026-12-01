@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { buildWorld, createUser, service, type World } from './fixtures';
+import { buildWorld, createUser, directVersion, proofPackage, service, type World } from './fixtures';
 
 let w: World;
 beforeAll(async () => {
@@ -10,7 +10,7 @@ beforeAll(async () => {
 const approve = (client: World['managerA']['client'], versionId: string, extra: Partial<Record<string, unknown>> = {}) =>
   client.rpc('approve_artwork', {
     p_artwork_version_id: versionId,
-    p_declaration_version: 'v1',
+    p_declaration_version: 'client-v2',
     p_confirmed: true,
     p_idempotency_key: randomUUID(),
     ...extra,
@@ -23,12 +23,9 @@ async function newPublishedVersion(projectId: string, orgId: string, n: number) 
     bucket: 'project-files', object_path: `${orgId}/${fileId}/proof-v${n}.pdf`, original_filename: `proof-v${n}.pdf`,
     size_bytes: 10, status: 'available', scan_status: 'clean',
   }).throwOnError();
-  await service.from('artwork_versions').update({ status: 'superseded', superseded_at: new Date().toISOString() })
-    .eq('project_id', projectId).eq('status', 'published').throwOnError();
-  const { data } = await service.from('artwork_versions').insert({
-    organisation_id: orgId, project_id: projectId, version_number: n, file_id: fileId, status: 'published', created_by: w.admin.id,
-  }).select().single().throwOnError();
-  return data as { id: string };
+  let { data: pkg } = await service.from('proof_packages').select('id').eq('project_id', projectId).limit(1).maybeSingle();
+  if (!pkg) pkg = await proofPackage(orgId, projectId, w.admin.id);
+  return directVersion({ org: orgId, project: projectId, pkg: pkg.id, files: [fileId], n, publish: true, by: w.admin.id });
 }
 
 describe('formal artwork approval — authority', () => {
@@ -75,9 +72,13 @@ describe('formal artwork approval — the happy path and its record', () => {
       version_number: 1,
       artwork_filename: 'bravo-signage-v1.pdf',
       project_title: 'Bravo signage',
-      declaration_version: 'v1',
+      declaration_version: 'client-v2',
+      approval_type: 'client',
+      approver_role: 'designated_client_approver',
     });
-    expect(r.data.declaration_text).toMatch(/I confirm that I am authorised/);
+    expect(r.data.declaration_text).toMatch(/approve this specific version for the agreed next stage of production or delivery/);
+    const { data: files } = await service.from('artwork_approval_files').select('file_id, original_filename, sha256').eq('approval_id', r.data.id);
+    expect(files).toEqual([{ file_id: w.fileB1.id, original_filename: 'bravo-signage-v1.pdf', sha256: expect.stringMatching(/^[0-9a-f]{64}$/) }]);
   });
 
   it('retrying with the same idempotency key returns the same record (no duplicate)', async () => {
@@ -131,9 +132,7 @@ describe('formal artwork approval — version currency', () => {
       bucket: 'project-files', object_path: `${w.orgA.id}/${fileId}/d.pdf`, original_filename: 'd.pdf', size_bytes: 1,
       status: 'available', scan_status: 'clean',
     }).throwOnError();
-    const { data: draft } = await service.from('artwork_versions').insert({
-      organisation_id: w.orgA.id, project_id: w.projA2.id, version_number: 9, file_id: fileId, status: 'draft', created_by: w.admin.id,
-    }).select().single().throwOnError();
+    const draft = await directVersion({ org: w.orgA.id, project: w.projA2.id, pkg: w.pkgA2.id, files: [fileId], by: w.admin.id });
     // Clients cannot even see the draft, so it reports as not authorised / not current.
     expect((await approve(w.approverA.client, draft!.id)).error).not.toBeNull();
   });
@@ -146,9 +145,8 @@ describe('formal artwork approval — version currency', () => {
       bucket: 'project-files', object_path: `${w.orgA.id}/${fileId}/u.pdf`, original_filename: 'u.pdf', size_bytes: 1,
       status: 'quarantined', scan_status: 'pending',
     }).throwOnError();
-    const { data: v } = await service.from('artwork_versions').insert({
-      organisation_id: w.orgA.id, project_id: proj.data!.id, version_number: 1, file_id: fileId, status: 'published', created_by: w.admin.id,
-    }).select().single().throwOnError();
+    const pkg = await proofPackage(w.orgA.id, proj.data!.id, w.admin.id);
+    const v = await directVersion({ org: w.orgA.id, project: proj.data!.id, pkg: pkg.id, files: [fileId], n: 1, publish: true, by: w.admin.id });
     expect((await approve(w.approverA.client, v!.id)).error?.message).toBe('approval_file_not_released');
   });
 });
@@ -251,8 +249,8 @@ describe('approvals received outside the portal, recorded by Red Cherry (decisio
 
   it('a recorded approval cannot be dressed up as a portal approval', async () => {
     const r = await service.from('artwork_approvals').insert({
-      organisation_id: w.orgA.id, project_id: w.projA1.id, artwork_version_id: w.verA1.id, channel: 'portal',
-      recorded_by: w.admin.id, client_contact_name: 'X', received_at: new Date().toISOString(),
+      organisation_id: w.orgA.id, project_id: w.projA1.id, artwork_version_id: w.verA1.id, channel: 'portal', approval_type: 'client',
+      approver_role: 'designated_client_approver', recorded_by: w.admin.id, client_contact_name: 'X', received_at: new Date().toISOString(),
       declaration_version: 'v1', declaration_text: 'x', project_title: 'x', version_number: 1, artwork_filename: 'x',
       idempotency_key: randomUUID(),
     });

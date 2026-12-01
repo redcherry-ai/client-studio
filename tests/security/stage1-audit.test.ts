@@ -1,7 +1,7 @@
 /**
  * Stage 1 brief audit (2 Dec 2026): tests added for items in the Stage 1
  * brief that the first suite did not cover directly.
- *   M5 — type validation, safe downloads, 100 MB support, unscanned files blocked
+ *   M5 — type validation, safe downloads, 50 MB limit (configurable to 100 MB), unscanned files blocked
  *   M7 — missing / invalid / expired sessions, request-parameter tampering
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -119,29 +119,53 @@ describe('M5 — safe, authorised downloads', () => {
   });
 });
 
-describe('M5 — 100 MB support (Definition of Done #10)', () => {
-  // Buckets run at 50 MB while on the Supabase Free plan (decision #1). This
-  // proves the system accepts exactly 100 MB once the limit is raised for Pro,
-  // and still rejects 100 MB + 1 byte.
-  it('accepts a 100 MB file and rejects 100 MB + 1 byte when the bucket is at the confirmed limit', async () => {
-    const HUNDRED_MB = 104_857_600;
-    const raise = await service.storage.updateBucket('quarantine', { public: false, fileSizeLimit: HUNDRED_MB });
-    expect(raise.error).toBeNull();
-    try {
-      const ok = await registerSlot(w.managerA.client, 'artwork-pack.zip', HUNDRED_MB);
-      expect(ok.error).toBeNull();
-      const up = await w.managerA.client.storage.from('quarantine').upload(ok.object_path, new Blob([new Uint8Array(HUNDRED_MB)]));
-      expect(up.error).toBeNull();
-      const { data: listed } = await service.storage.from('quarantine').list(ok.object_path.split('/').slice(0, 2).join('/'));
-      expect(listed![0].metadata?.size).toBe(HUNDRED_MB);
+describe('Upload limit: 50 MB at launch, configurable to 100 MB (Stage 3 brief §1, §18)', () => {
+  const FIFTY_MB = 52_428_800;
 
-      const over = await registerSlot(w.managerA.client, 'too-big.zip', HUNDRED_MB);
-      const tooBig = await w.managerA.client.storage.from('quarantine').upload(over.object_path, new Blob([new Uint8Array(HUNDRED_MB + 1)]));
-      expect(tooBig.error).not.toBeNull();
+  it('accepts a file of exactly 50 MB and rejects 50 MB + 1 byte, at registration and in storage', async () => {
+    const ok = await registerSlot(w.managerA.client, 'artwork-pack.zip', FIFTY_MB);
+    expect(ok.error).toBeNull();
+    const up = await w.managerA.client.storage.from('quarantine').upload(ok.object_path, new Blob([new Uint8Array(FIFTY_MB)]));
+    expect(up.error).toBeNull();
+    expect((await w.managerA.client.rpc('complete_upload', { p_file_id: ok.id })).data).toMatchObject({ size_bytes: FIFTY_MB });
+
+    expect((await registerSlot(w.managerA.client, 'too-big.zip', FIFTY_MB + 1)).error?.message).toBe('upload_too_large');
+    const lied = await registerSlot(w.managerA.client, 'lied-about-size.zip', 10); // declares 10 bytes, sends 50 MB + 1
+    const tooBig = await w.managerA.client.storage.from('quarantine').upload(lied.object_path, new Blob([new Uint8Array(FIFTY_MB + 1)]));
+    expect(tooBig.error).not.toBeNull();
+  }, 180_000);
+
+  it('the limit is one validated setting: never above 100 MB, never zero', async () => {
+    const { data } = await w.admin.client.from('app_settings').select('max_upload_bytes').single();
+    expect(data!.max_upload_bytes).toBe(FIFTY_MB);
+    expect((await service.from('app_settings').update({ max_upload_bytes: 157_286_400 }).eq('id', true)).error?.code).toBe('23514');
+    expect((await service.from('app_settings').update({ max_upload_bytes: 0 }).eq('id', true)).error?.code).toBe('23514');
+    expect((await w.admin.client.from('app_settings').update({ max_upload_bytes: 104_857_600 }).eq('id', true).select()).data ?? []).toEqual([]);
+    expect((await w.managerA.client.from('app_settings').select('*')).data).toEqual([]);
+  });
+
+  // The effective limit is the LOWER of the validated app setting and the storage bucket limit.
+  // (Hosted Supabase additionally caps bucket limits at the plan's global limit — 50 MB on Free —
+  // which the local emulator does not enforce, so that part is documented rather than tested here.)
+  it('raising to 100 MB needs BOTH the setting and the bucket limit; either alone changes nothing', async () => {
+    const HUNDRED_MB = 104_857_600;
+    const setSetting = (b: number) => service.from('app_settings').update({ max_upload_bytes: b }).eq('id', true).throwOnError();
+    const setBucket = (b: number) => service.storage.updateBucket('quarantine', { public: false, fileSizeLimit: b });
+    try {
+      await setSetting(HUNDRED_MB);
+      expect((await registerSlot(w.managerA.client, 'setting-only.zip', FIFTY_MB + 1)).error?.message).toBe('upload_too_large');
+      await setSetting(FIFTY_MB);
+      await setBucket(HUNDRED_MB);
+      expect((await registerSlot(w.managerA.client, 'bucket-only.zip', FIFTY_MB + 1)).error?.message).toBe('upload_too_large');
+      await setSetting(HUNDRED_MB);
+      const both = await registerSlot(w.managerA.client, 'both-raised.zip', FIFTY_MB + 1);
+      expect(both.error).toBeNull();
+      expect((await w.managerA.client.storage.from('quarantine').upload(both.object_path, new Blob([new Uint8Array(FIFTY_MB + 1)]))).error).toBeNull();
     } finally {
-      await service.storage.updateBucket('quarantine', { public: false, fileSizeLimit: 52_428_800 });
+      await setSetting(FIFTY_MB);
+      await setBucket(FIFTY_MB);
     }
-  }, 240_000);
+  }, 180_000);
 });
 
 describe('M7 — missing, invalid and expired sessions', () => {
@@ -221,7 +245,7 @@ describe('M4/M7 — request-parameter and record-identifier tampering', () => {
     const inv = await w.admin.client.from('invitations').insert({ organisation_id: w.orgA.id, email: `tamper.${randomUUID().slice(0, 6)}@example.com`, role: 'client_manager' }).select().single();
     expect((await c.rpc('resend_invitation', { p_invitation_id: inv.data!.id })).error).not.toBeNull();
     expect((await c.rpc('approve_artwork', {
-      p_artwork_version_id: w.verA1.id, p_declaration_version: 'v1', p_confirmed: true, p_idempotency_key: randomUUID(),
+      p_artwork_version_id: w.verA1.id, p_declaration_version: 'client-v2', p_confirmed: true, p_idempotency_key: randomUUID(),
     })).error?.message).toBe('approval_not_authorised');
   });
 });
