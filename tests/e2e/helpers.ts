@@ -49,3 +49,14 @@ export function textFile(name: string, content: string): string {
   writeFileSync(p, content);
   return p;
 }
+
+/** Clear any email backlog left by the API test suite (what the scheduled worker does in production). */
+export async function drainOutbox(baseURL = 'http://localhost:3000') {
+  const { readFileSync } = await import('node:fs');
+  const secret = /OUTBOX_DISPATCH_SECRET=(.*)/.exec(readFileSync('.env.local', 'utf8'))![1].trim();
+  for (let i = 0; i < 40; i++) {
+    const r = await fetch(`${baseURL}/api/outbox/dispatch`, { method: 'POST', headers: { Authorization: `Bearer ${secret}` } });
+    const { claimed } = (await r.json()) as { claimed: number };
+    if (!claimed) return;
+  }
+}

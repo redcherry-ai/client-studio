@@ -7,9 +7,10 @@ export function kickOutbox() {
   after(async () => {
     console.info('[outbox] immediate dispatch starting');
     try {
-      for (let i = 0; i < 5; i++) {
-        const { claimed } = await dispatchOutbox(25);
-        if (claimed < 25) break;
+      // Drain up to 500 due emails so a backlog (e.g. after a provider outage) cannot hold up new ones for long.
+      for (let i = 0; i < 10; i++) {
+        const { claimed } = await dispatchOutbox(50);
+        if (claimed < 50) break;
       }
     } catch (e) {
       console.error('[outbox] immediate dispatch failed; scheduled worker will retry', e);

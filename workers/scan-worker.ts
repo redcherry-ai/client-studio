@@ -6,6 +6,8 @@
  *   node --experimental-strip-types workers/scan-worker.ts --once     # single pass
  *
  * Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, CLAMD_HOST (127.0.0.1), CLAMD_PORT (3310), SCAN_INTERVAL_MS (10000)
+ *      APP_URL + OUTBOX_DISPATCH_SECRET (optional): after releasing or rejecting files, ask the
+ *      app to send the resulting emails straight away instead of waiting for the schedule.
  */
 import { createClient } from '@supabase/supabase-js';
 import { clamdScanner } from '../src/lib/scanning/clamd.ts';
@@ -22,6 +24,17 @@ const scanner = clamdScanner(process.env.CLAMD_HOST ?? '127.0.0.1', Number(proce
 const interval = Number(process.env.SCAN_INTERVAL_MS ?? 10_000);
 const once = process.argv.includes('--once');
 
+async function kickEmail() {
+  const app = process.env.APP_URL;
+  const secret = process.env.OUTBOX_DISPATCH_SECRET;
+  if (!app || !secret) return;
+  try {
+    await fetch(`${app}/api/outbox/dispatch`, { method: 'POST', headers: { Authorization: `Bearer ${secret}` } });
+  } catch (e) {
+    console.error('[scan] could not prompt email dispatch; the scheduled run will send it', e);
+  }
+}
+
 let lastCleanup = 0;
 async function tick() {
   if (Date.now() - lastCleanup > 15 * 60_000) {
@@ -34,12 +47,15 @@ async function tick() {
     return;
   }
   let total = 0;
+  let notify = false;
   for (;;) {
     const s = await processScanQueue(admin, scanner, 5);
     total += s.claimed;
+    notify ||= s.released + s.infected > 0;
     if (s.claimed) console.log(`[scan] ${JSON.stringify(s)}`);
     if (s.claimed < 5) break;
   }
+  if (notify) await kickEmail();
   return total;
 }
 

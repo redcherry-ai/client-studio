@@ -8,7 +8,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://localhost:3000', trace: 'off' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'setup', testMatch: /global\.setup\.ts/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
   ],
   webServer: {
     command: 'npm run start',

@@ -1045,6 +1045,9 @@ isOneToOne: false
               "email": string,"expires_at": string,"organisation_name": string,"role": Database["public"]['Enums']["org_role"]
             }[]
                            },
+"post_project_message":
+{ Args: { "p_attachment_ids"?: (string)[],"p_body": string,"p_idempotency_key": string,"p_project_id": string }; Returns: string
+                           },
 "record_artwork_approval":
 { Args: { "p_artwork_version_id": string,"p_channel": Database["public"]['Enums']["approval_channel"],"p_client_contact_name": string,"p_client_contact_user_id"?: string,"p_evidence_notes": string,"p_idempotency_key": string,"p_received_at": string }; Returns: {
               "approved_at": string,

@@ -100,7 +100,8 @@ test('tenant isolation in the UI: each client sees only their own projects', asy
   await signIn(sam, 'sam@tui-coffee.test');
   await expect(sam.getByText('Takeaway cup sleeve').first()).toBeVisible();
   await expect(sam.getByText('Winter menu boards')).toHaveCount(0); // contributor: assigned projects only
-  await expect(sam.getByRole('button', { name: 'New job request' })).toHaveCount(0); // managers only
+  await expect(sam.getByRole('link', { name: 'Submit new job request' })).toHaveCount(0); // managers only
+  await expect(mere.getByRole('link', { name: 'Submit new job request' })).toBeVisible();
 
   const jo = await browser.newPage();
   await signIn(jo, 'jo@harbour-physio.test');

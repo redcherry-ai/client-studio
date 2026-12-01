@@ -360,6 +360,18 @@ describe('files — categories, visibility, failures (brief §9, §10, §13)', (
     expect((await r('empty.pdf', 0)).error?.message).toBe('upload_too_large');
   });
 
+  it('administrators upload into their own quarantine slot like everyone else (then the scanner releases it)', async () => {
+    const s = await w.admin.client.rpc('create_upload_slot', { p_category: 'client_document', p_filename: 'proof-pack.pdf', p_size_bytes: 9, p_project_id: w.projA1.id });
+    expect(s.error).toBeNull();
+    const up = await w.admin.client.storage.from('quarantine').upload(s.data[0].object_path, new Blob(['%PDF test']));
+    expect(up.error).toBeNull();
+    expect((await w.admin.client.rpc('complete_upload', { p_file_id: s.data[0].file_id })).data).toMatchObject({ status: 'quarantined' });
+    // …but never straight into the released bucket, and never into someone else's slot.
+    expect((await w.admin.client.storage.from('project-files').upload(`${w.orgA.id}/${randomUUID()}/x.pdf`, new Blob(['x']))).error).not.toBeNull();
+    const clientSlot = (await w.managerA.client.rpc('create_upload_slot', { p_category: 'source', p_filename: 'c.pdf', p_size_bytes: 1, p_project_id: w.projA1.id })).data[0];
+    expect((await w.admin.client.storage.from('quarantine').upload(clientSlot.object_path, new Blob(['x']))).error).not.toBeNull();
+  });
+
   it('Red Cherry working files are always internal and can never be shared', async () => {
     const id = await adminFile('working_file', true, 'master.psd');
     expect((await service.from('project_files').select('client_visible').eq('id', id).single()).data!.client_visible).toBe(false);
@@ -437,4 +449,50 @@ describe('project discussion (brief §8)', () => {
     expect((await w.managerB.client.from('project_messages').select('id').eq('project_id', w.projA1.id)).data).toEqual([]);
     expect((await w.contributorA.client.from('project_messages').insert({ organisation_id: w.orgA.id, project_id: w.projA2.id, body: 'x', idempotency_key: randomUUID() })).error).not.toBeNull();
   });
+});
+
+// ---------------------------------------------------------------------------
+describe('resumable uploads (brief §9: retry / recovery for interrupted uploads)', () => {
+  it('an upload interrupted after the first chunk resumes from where it stopped', async () => {
+    const tus = await import('tus-js-client');
+    const { SUPABASE_URL, PUBLISHABLE_KEY } = await import('./fixtures');
+    const size = 13 * 1024 * 1024; // three 6 MB chunks
+    const bytes = new Uint8Array(size).map((_, i) => i % 251);
+    const slot = (await w.managerA.client.rpc('create_upload_slot', { p_category: 'source', p_filename: 'big-artwork.zip', p_size_bytes: size, p_project_id: w.projA1.id })).data[0];
+    const { data: sess } = await w.managerA.client.auth.getSession();
+    const options = {
+      endpoint: `${SUPABASE_URL}/storage/v1/upload/resumable`,
+      headers: { authorization: `Bearer ${sess.session!.access_token}`, apikey: PUBLISHABLE_KEY, 'x-upsert': 'false' },
+      chunkSize: 6 * 1024 * 1024,
+      metadata: { bucketName: 'quarantine', objectName: slot.object_path, contentType: 'application/zip', cacheControl: '3600' },
+      retryDelays: [0],
+    };
+
+    // 1st attempt: stop ("lose the connection") after the first chunk.
+    const uploadUrl = await new Promise<string>((resolve, reject) => {
+      const u = new tus.Upload(Buffer.from(bytes), {
+        ...options,
+        onChunkComplete: (_c: number, accepted: number) => { if (accepted >= 6 * 1024 * 1024) { void u.abort(); resolve(u.url!); } },
+        onError: reject,
+      });
+      u.start();
+    });
+    expect((await w.managerA.client.rpc('complete_upload', { p_file_id: slot.file_id })).error?.message).toBe('upload_not_received');
+
+    // 2nd attempt: resume the same upload URL; only the remainder is sent.
+    let resumedFrom = -1;
+    await new Promise<void>((resolve, reject) => {
+      const u = new tus.Upload(Buffer.from(bytes), {
+        ...options, uploadUrl,
+        onProgress: (sent: number) => { if (resumedFrom < 0) resumedFrom = sent; },
+        onSuccess: () => resolve(), onError: reject,
+      });
+      u.start();
+    });
+    expect(resumedFrom).toBeGreaterThanOrEqual(6 * 1024 * 1024);
+    const done = await w.managerA.client.rpc('complete_upload', { p_file_id: slot.file_id });
+    expect(done.data).toMatchObject({ status: 'quarantined', size_bytes: size });
+    const { data: blob } = await service.storage.from('quarantine').download(slot.object_path);
+    expect(new Uint8Array(await blob!.arrayBuffer())).toEqual(bytes);
+  }, 120_000);
 });
