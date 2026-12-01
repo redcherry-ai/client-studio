@@ -9,7 +9,7 @@ import { Badge, Field, SelectField, buttonStyles, cn, inputStyles } from '@/comp
 import { formatBytes } from '@/lib/labels';
 import {
   addVersionFileAction, addWebsitePageAction, createPackageAction, grantPackageApproverAction, publishAction,
-  removeVersionFileAction, saveDraftAction, setReviewersAction, setStagingCredentialsAction,
+  removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction,
 } from './actions';
 
 type Person = { id: string; name: string; role: string };
@@ -198,5 +198,39 @@ export function WebsitePageForm({ projectId, pkgId, orgId }: { projectId: string
       </div>
       <FormMessage state={state} />
     </form>
+  );
+}
+
+const NEXT: Record<string, Array<[string, string]>> = {
+  submitted: [['acknowledged', 'Acknowledge'], ['in_progress', 'Mark in progress'], ['resolved', 'Mark resolved']],
+  acknowledged: [['in_progress', 'Mark in progress'], ['resolved', 'Mark resolved']],
+  in_progress: [['resolved', 'Mark resolved']],
+  resolved: [['in_progress', 'Reopen']],
+  superseded: [],
+};
+
+/** Status buttons for one feedback submission (or one website item when itemId is given). */
+export function FeedbackStatusButtons({ projectId, pkgId, feedbackId, itemId, status, small }: {
+  projectId: string; pkgId: string; feedbackId?: string; itemId?: string; status: string; small?: boolean;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const options = NEXT[status] ?? [];
+  if (options.length === 0) return null;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {options.map(([s, label]) => (
+        <button key={s} type="button" disabled={pending} className={cn(s === 'resolved' && !small ? buttonStyles.secondary : buttonStyles.ghost, 'px-2.5 py-1 text-xs')}
+          onClick={() => start(async () => {
+            const r = itemId ? await setFeedbackItemStatusAction(projectId, pkgId, itemId, s) : await setFeedbackStatusAction(projectId, pkgId, feedbackId!, s);
+            setError(r?.ok ? null : r?.message ?? null);
+            router.refresh();
+          })}>
+          {small && s === 'resolved' ? 'Resolve item' : label}
+        </button>
+      ))}
+      {error && <span className="text-xs text-cherry-700">{error}</span>}
+    </span>
   );
 }

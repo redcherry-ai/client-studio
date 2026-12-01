@@ -187,3 +187,33 @@ export async function archiveWebsitePageAction(projectId: string, pkgId: string,
   await supabase.from('website_pages').update({ archived_at: new Date().toISOString() }).eq('id', pageId);
   refresh(projectId, pkgId);
 }
+
+const FEEDBACK_STATUSES = ['acknowledged', 'in_progress', 'resolved'] as const;
+const statusError = (code?: string) =>
+  code === 'version_superseded' ? 'A newer version has replaced this one, so its feedback cannot be reopened.'
+  : code === 'invalid_feedback_transition' ? 'That status change is not allowed.' : 'The status could not be changed.';
+
+/** Audited in the database (feedback.status_changed). No email is sent for status changes. */
+export async function setFeedbackStatusAction(projectId: string, pkgId: string, feedbackId: string, status: string): Promise<ActionState> {
+  await requireAdmin();
+  if (!ids(projectId, pkgId, feedbackId) || !FEEDBACK_STATUSES.includes(status as never)) return { message: 'Invalid request.' };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_feedback_status', { p_feedback_id: feedbackId, p_status: status as 'resolved' });
+  if (error) return { message: statusError(error.message) };
+  refresh(projectId, pkgId);
+  revalidatePath('/admin/feedback');
+  revalidatePath(`/projects/${projectId}/proofs/${pkgId}`);
+  return { ok: true };
+}
+
+export async function setFeedbackItemStatusAction(projectId: string, pkgId: string, itemId: string, status: string): Promise<ActionState> {
+  await requireAdmin();
+  if (!ids(projectId, pkgId, itemId) || !FEEDBACK_STATUSES.includes(status as never)) return { message: 'Invalid request.' };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_feedback_item_status', { p_item_id: itemId, p_status: status as 'resolved' });
+  if (error) return { message: statusError(error.message) };
+  refresh(projectId, pkgId);
+  revalidatePath('/admin/feedback');
+  revalidatePath(`/projects/${projectId}/proofs/${pkgId}`);
+  return { ok: true };
+}

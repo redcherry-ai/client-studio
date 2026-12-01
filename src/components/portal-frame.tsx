@@ -8,6 +8,7 @@ export function PortalFrame({ user, children }: { user: CurrentUser; children: R
         { href: '/admin', label: 'Dashboard' },
         { href: '/admin/requests', label: 'Requests' },
         { href: '/admin/projects', label: 'Projects' },
+        { href: '/admin/feedback', label: 'Feedback' },
         { href: '/admin/organisations', label: 'Clients' },
         { href: '/admin/notifications', label: 'Email delivery' },
         { href: '/admin/activity', label: 'Audit log' },

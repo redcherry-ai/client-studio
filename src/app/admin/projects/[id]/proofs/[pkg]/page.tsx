@@ -11,7 +11,7 @@ import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import {
-  DraftDetailsForm, DraftFiles, GrantApproverForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
+  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, GrantApproverForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
 } from '../forms';
 
 export const metadata: Metadata = { title: 'Proof' };
@@ -27,7 +27,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
 
   const feedbackP = loadFeedback(supabase, pkgId);
   const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
-    supabase.from('projects').select('id, title, reference, organisation:organisations!inner(id, name)').eq('id', id).single(),
+    supabase.from('projects').select('id, title, reference, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
     supabase.from('organisation_memberships').select('user_id, role, user:profiles!organisation_memberships_user_id_fkey!inner(full_name, email, status)')
       .eq('organisation_id', pkg.organisation_id).eq('status', 'active'),
     supabase.from('project_memberships').select('user_id').eq('project_id', id),
@@ -98,7 +98,9 @@ export default async function AdminProofPage({ params, searchParams }: { params:
 
           <Card id="feedback">
             <CardTitle>Client feedback {feedback.some((f) => f.status === 'submitted') && <Badge tone="attention">{feedback.filter((f) => f.status === 'submitted').length} new</Badge>}</CardTitle>
-            <FeedbackList feedback={feedback} versions={pkg.versions} />
+            <FeedbackList feedback={feedback} versions={pkg.versions}
+              controls={(f) => <FeedbackStatusButtons projectId={id} pkgId={pkgId} feedbackId={f.id} status={f.status} />}
+              itemControls={(i) => <FeedbackStatusButtons projectId={id} pkgId={pkgId} itemId={i.id} status={i.status} small />} />
           </Card>
 
           <Card id="history">
@@ -108,6 +110,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
         </div>
 
         <div className="space-y-6">
+          <BriefCard projectId={id} source={project.source as unknown as SourceRequest | null} board={project.board as unknown as Board | null} />
           <Card>
             <CardTitle>Reviewers</CardTitle>
             <ReviewersForm projectId={id} pkgId={pkgId} orgId={pkg.organisation_id} people={people} selected={(reviewers ?? []).map((r) => r.user_id)} />
@@ -160,5 +163,47 @@ export default async function AdminProofPage({ params, searchParams }: { params:
         </div>
       </div>
     </>
+  );
+}
+
+type SourceRequest = { id: string; title: string; submitted_at: string | null; submitted_snapshot: { request?: Record<string, unknown>; category?: string | null; moodboard?: { items?: unknown[] } | null } | null };
+type Board = { id: string; status: string; last_revised_at: string | null; revisions: Array<{ id: string; summary: string | null; created_at: string }> } | Board[];
+
+/** The client's original brief (as submitted) beside the feedback, plus any later mood-board changes. */
+function BriefCard({ projectId, source, board: rawBoard }: { projectId: string; source: SourceRequest | null; board: Board | null }) {
+  const board = Array.isArray(rawBoard) ? rawBoard[0] ?? null : rawBoard;
+  const r = source?.submitted_snapshot?.request ?? {};
+  const field = (k: string, label: string) => (typeof r[k] === 'string' && r[k] ? <div key={k}><dt className="text-xs text-ink-faint">{label}</dt><dd className="whitespace-pre-wrap">{String(r[k])}</dd></div> : null);
+  const revisions = board && !Array.isArray(board) ? [...(board.revisions ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
+  return (
+    <Card id="brief">
+      <CardTitle>Original brief</CardTitle>
+      {!source ? <p className="text-sm text-ink-soft">This project was set up directly, without a job request.</p> : (
+        <details open className="text-sm">
+          <summary className="cursor-pointer font-medium">{source.title} <span className="font-normal text-ink-faint">· submitted {formatDate(source.submitted_at)}</span></summary>
+          <dl className="mt-2 space-y-2">
+            {field('description', 'Description')}
+            {field('deliverables', 'Deliverables')}
+            {field('intended_use', 'Intended use')}
+            {field('preferred_colours', 'Preferred colours')}
+            {field('avoid_colours', 'Colours to avoid')}
+            {field('style_keywords', 'Style')}
+            {field('desired_feeling', 'Desired feeling')}
+            {field('dislikes', 'Dislikes')}
+          </dl>
+          <p className="mt-2"><Link href={`/admin/requests/${source.id}`} className="text-cherry-700 hover:underline">Full request as submitted →</Link></p>
+        </details>
+      )}
+      {board && !Array.isArray(board) && (
+        <div className="mt-3 border-t border-line pt-3 text-sm">
+          <p><Link href={`/admin/projects/${projectId}#moodboard`} className="text-cherry-700 hover:underline">Mood board →</Link></p>
+          {revisions.length > 0 ? (
+            <ul className="mt-1 space-y-1 text-xs text-ink-soft">
+              {revisions.slice(0, 5).map((v) => <li key={v.id}>Changed by the client {formatDate(v.created_at)}{v.summary ? `: “${v.summary}”` : ''}</li>)}
+            </ul>
+          ) : <p className="mt-1 text-xs text-ink-faint">Unchanged since the request was submitted.</p>}
+        </div>
+      )}
+    </Card>
   );
 }

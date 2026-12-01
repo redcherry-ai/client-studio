@@ -122,13 +122,16 @@ function AttachmentLinks({ files }: { files: FeedbackFile[] }) {
 }
 
 /** Feedback, newest first, labelled with the version it was given on. Never editable; additions are shown beneath. */
-export function FeedbackList({ feedback, versions, amend }: { feedback: Feedback[]; versions: Version[]; amend?: (f: Feedback) => ReactNode }) {
+export function FeedbackList({ feedback, versions, amend, controls, itemControls }: {
+  feedback: Feedback[]; versions: Version[]; amend?: (f: Feedback) => ReactNode;
+  controls?: (f: Feedback) => ReactNode; itemControls?: (item: Feedback['items'][number], f: Feedback) => ReactNode;
+}) {
   if (feedback.length === 0) return <p className="text-sm text-ink-soft">No feedback yet.</p>;
   const number = (id: string) => versions.find((v) => v.id === id)?.version_number;
   return (
     <ol className="space-y-4">
       {feedback.map((f) => (
-        <li key={f.id} className="rounded-xl border border-line bg-surface p-4" data-testid="feedback">
+        <li key={f.id} id={`fb-${f.id}`} className="scroll-mt-24 rounded-xl border border-line bg-surface p-4" data-testid="feedback">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Badge tone={f.kind === 'change_request' ? 'attention' : 'neutral'}>{f.kind === 'change_request' ? 'Change request' : 'Comment'}</Badge>
             <Badge tone="muted">Version {number(f.artwork_version_id)}</Badge>
@@ -145,6 +148,7 @@ export function FeedbackList({ feedback, versions, amend }: { feedback: Feedback
                     {i.status !== f.status && <span className="ml-2 font-normal">· {FEEDBACK_STATUS_LABELS[i.status]}</span>}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap">{i.description}</p>
+                  {itemControls && <div className="mt-2">{itemControls(i, f)}</div>}
                   <AttachmentLinks files={f.files.filter((x) => x.feedback_item_id === i.id)} />
                 </li>
               ))}
@@ -157,6 +161,7 @@ export function FeedbackList({ feedback, versions, amend }: { feedback: Feedback
             </ul>
           )}
           {amend && <div className="mt-2">{amend(f)}</div>}
+          {controls && <div className="mt-3 border-t border-line pt-3">{controls(f)}</div>}
         </li>
       ))}
     </ol>

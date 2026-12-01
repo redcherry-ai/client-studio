@@ -1648,6 +1648,50 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_feedback_item_status":
+{ Args: { "p_item_id": string,"p_status": Database["public"]['Enums']["feedback_status"] }; Returns: {
+              "created_at": string,
+"description": string,
+"feedback_id": string,
+"id": string,
+"is_general": boolean,
+"organisation_id": string,
+"page_url": string | null,
+"sort_order": number,
+"status": Database["public"]['Enums']["feedback_status"],
+"status_changed_at": string | null,
+"status_changed_by": string | null,
+"website_page_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_feedback_items"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_feedback_status":
+{ Args: { "p_feedback_id": string,"p_status": Database["public"]['Enums']["feedback_status"] }; Returns: {
+              "artwork_version_id": string,
+"attachment_file_id": string | null,
+"author_id": string,
+"body": string | null,
+"created_at": string,
+"id": string,
+"idempotency_key": string,
+"kind": Database["public"]['Enums']["feedback_kind"],
+"organisation_id": string,
+"project_id": string,
+"proof_package_id": string,
+"status": Database["public"]['Enums']["feedback_status"],
+"status_changed_at": string | null,
+"status_changed_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_feedback"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_file_visibility":
 { Args: { "p_client_visible": boolean,"p_file_id": string }; Returns: {
               "bucket": string,
