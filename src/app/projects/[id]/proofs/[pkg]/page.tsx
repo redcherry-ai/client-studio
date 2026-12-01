@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { PortalFrame } from '@/components/portal-frame';
 import { randomUUID } from 'node:crypto';
-import { ApprovalRecords, FeedbackList, ProofStatusBadge, VersionDetails, VersionHistory } from '@/components/proofs';
+import { ApprovalRecords, FeedbackList, FinalFilesList, ProofStatusBadge, VersionDetails, VersionHistory } from '@/components/proofs';
 import { Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireUser } from '@/lib/auth/dal';
 import { formatDateTime } from '@/lib/labels';
-import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadPackage } from '@/lib/proofs';
+import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { AmendmentForm, ApprovePanel, FeedbackForm, StagingLogin } from '../forms';
@@ -24,7 +24,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   if (!pkg || pkg.project_id !== id) notFound();
   const website = pkg.proof_type === 'website_preview';
 
-  const [{ data: project }, feedback, { data: pages }, approvals, declaration, { data: perms }] = await Promise.all([
+  const [{ data: project }, feedback, { data: pages }, approvals, declaration, { data: perms }, finalFiles] = await Promise.all([
     supabase.from('projects').select('id, title, reference, status, organisation:organisations!inner(name)').eq('id', id).single(),
     loadFeedback(supabase, pkgId),
     website ? supabase.from('website_pages').select('id, title, path').eq('proof_package_id', pkgId).is('archived_at', null).order('sort_order')
@@ -32,6 +32,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
     loadApprovals(supabase, pkgId),
     loadDeclaration(supabase, website ? 'website_client' : 'client'),
     supabase.from('artwork_approval_permissions').select('project_id, proof_package_id').eq('user_id', user.id).is('revoked_at', null),
+    loadFinalFiles(supabase, pkgId),
   ]);
   if (!project) notFound();
   const current = currentOf(pkg);
@@ -63,6 +64,13 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
                 </div>
               )}
               <VersionDetails v={{ ...current, preview_url: null }} website={website} />
+            </Card>
+          )}
+
+          {finalFiles.length > 0 && (
+            <Card id="final-files">
+              <CardTitle>Your final files</CardTitle>
+              <FinalFilesList files={finalFiles} />
             </Card>
           )}
 

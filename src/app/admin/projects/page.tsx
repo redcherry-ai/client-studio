@@ -20,7 +20,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
   const supabase = await createClient();
 
   let query = supabase.from('projects')
-    .select('id, reference, title, status, priority, requested_completion_date, agreed_completion_date, last_activity_at, organisation:organisations!inner(id, name), category:project_categories(id, name), assignee:profiles!projects_assigned_admin_id_fkey(full_name, email)');
+    .select('id, reference, title, status, priority, requested_completion_date, agreed_completion_date, last_activity_at, organisation:organisations!inner(id, name), category:project_categories(id, name), assignee:profiles!projects_assigned_admin_id_fkey(full_name, email), packages:proof_packages(status)');
   if (status === 'active') query = query.in('status', ACTIVE_STATUSES);
   else if (status !== 'all') query = query.eq('status', status as never);
   if (org) query = query.eq('organisation_id', org);
@@ -105,7 +105,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
               </thead>
               <tbody className="divide-y divide-line">
                 {projects!.map((p) => {
-                  const w = waitingOn({ status: p.status, lastMessageFromClient: !!lastMsg.get(p.id)?.fromClient, newClientUpload: newUpload.has(p.id) });
+                  const w = waitingOn({ status: p.status, lastMessageFromClient: !!lastMsg.get(p.id)?.fromClient, newClientUpload: newUpload.has(p.id), proofStatuses: (p.packages ?? []).map((k) => k.status) });
                   const a = p.assignee as { full_name: string | null; email: string } | null;
                   return (
                     <tr key={p.id} className="align-top hover:bg-cherry-50/40" data-testid="project-row">

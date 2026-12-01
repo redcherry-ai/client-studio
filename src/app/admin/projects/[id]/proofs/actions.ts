@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { ActionState } from '@/components/form';
 import { requireAdmin } from '@/lib/auth/dal';
 import { kickOutbox } from '@/lib/notifications/kick';
-import { approvalError, publishError } from '@/lib/proofs';
+import { approvalError, finalFilesError, publishError } from '@/lib/proofs';
 import { createClient } from '@/lib/supabase/server';
 import { uuid } from '@/lib/validation';
 
@@ -277,4 +277,19 @@ export async function setLaunchStatusAction(projectId: string, pkgId: string, st
   if (error) return { message: approvalError(error.message), values: { live_url: liveUrl } };
   after(projectId, pkgId);
   return { ok: true, message: status === 'launched' ? 'Marked as launched. The client has been emailed.' : status === 'ready_for_launch' ? 'Marked ready for launch.' : 'Marked not ready.' };
+}
+
+/** Send approved final files as one batch (one email). The key is fixed per page view, so a retry sends nothing twice. */
+export async function publishFinalFilesAction(projectId: string, pkgId: string, idempotencyKey: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const files = formData.getAll('file').map(String);
+  if (!ids(projectId, pkgId, idempotencyKey, ...files)) return { message: 'Invalid request.' };
+  if (files.length === 0) return { message: finalFilesError('no_files_selected') };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('publish_final_files', {
+    p_package_id: pkgId, p_file_ids: files, p_note: text(formData, 'note').slice(0, 2000), p_idempotency_key: idempotencyKey,
+  });
+  if (error) return { message: finalFilesError(error.message) };
+  after(projectId, pkgId);
+  redirect(`/admin/projects/${projectId}/proofs/${pkgId}?done=final#final-files`);
 }

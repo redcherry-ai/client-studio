@@ -195,6 +195,13 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         'The approval record — who approved, when, and the exact files — is kept in the portal.',
       ], { label: 'View the approval', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : project });
     }
+    case 'client_final_files_ready': {
+      const n = num(p.files);
+      return actionEmail(`Final files ready: ${str(p.package_title, 'your artwork')} — ${title}`, 'Your final files are ready', [
+        `Red Cherry has sent ${n} final file${n === 1 ? '' : 's'} for “${str(p.package_title, 'your artwork')}” on the project “${title}”.`,
+        'For your security, files are not attached to emails. Sign in to download them.',
+      ], { label: 'Download the final files', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}#final-files` : project });
+    }
     case 'client_website_launched':
       return actionEmail(`Your website is live: ${str(p.package_title, 'Website')} — ${title}`, 'Your website is live', [
         `“${str(p.package_title, 'Your website')}” for the project “${title}” has been launched.`,

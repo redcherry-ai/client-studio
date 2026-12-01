@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { FileIcon } from './file-icon';
 import { Badge } from './ui';
 import { formatBytes, formatDate, formatDateTime } from '@/lib/labels';
-import { CHANNEL_LABELS, FEEDBACK_STATUS_LABELS, PROOF_STATUS_LABELS, type Approval, REVIEW_STATUS_LABELS, currentOf, draftOf, type Feedback, type FeedbackFile, type ProofPackage, type Version } from '@/lib/proofs';
+import { CHANNEL_LABELS, FEEDBACK_STATUS_LABELS, PROOF_STATUS_LABELS, type Approval, REVIEW_STATUS_LABELS, currentOf, draftOf, type Feedback, type FeedbackFile, type FinalFile, type ProofPackage, type Version } from '@/lib/proofs';
 
 const proofTone = (s: string) => (s === 'approved' ? 'success' : s === 'draft' || s === 'archived' ? 'muted' : 'attention') as 'success' | 'muted' | 'attention';
 
@@ -197,5 +197,30 @@ export function ApprovalRecords({ approvals, website }: { approvals: Approval[];
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Final files sent for an approved proof, grouped by delivery. */
+export function FinalFilesList({ files }: { files: FinalFile[] }) {
+  if (files.length === 0) return null;
+  const batches = [...new Map(files.map((f) => [f.batch_id, files.filter((x) => x.batch_id === f.batch_id)])).values()];
+  return (
+    <div className="space-y-4">
+      {batches.map((b) => (
+        <div key={b[0].batch_id} className="space-y-2" data-testid="final-batch">
+          <p className="text-xs text-ink-faint">Sent {formatDateTime(b[0].published_at)}{b[0].note ? ` · ${b[0].note}` : ''}</p>
+          <ul className="space-y-1">
+            {b.map((f) => (
+              <li key={f.file_id} className="flex items-center gap-2 text-sm">
+                <FileIcon filename={f.file?.original_filename ?? ''} />
+                <span className="min-w-0 flex-1 truncate">{f.file?.original_filename}</span>
+                <span className="text-xs text-ink-faint">{formatBytes(f.file?.size_bytes)}</span>
+                <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }

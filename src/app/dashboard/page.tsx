@@ -27,7 +27,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
   // Every query runs AS THIS USER: RLS limits results to their organisation(s)
   // and, for contributors, their assigned projects — including all counts.
   const supabase = await createClient();
-  const [projects, files, messages, permissions, requests] = await Promise.all([
+  const [projects, files, messages, permissions, requests, proofs] = await Promise.all([
     supabase.from('projects').select('id, reference, title, status, agreed_completion_date, requested_completion_date, last_activity_at, category:project_categories(name)')
       .order('last_activity_at', { ascending: false }),
     supabase.from('project_files').select('id, original_filename, size_bytes, released_at, category, project:projects!inner(id, title)')
@@ -35,9 +35,13 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
       .order('released_at', { ascending: false }).limit(6),
     supabase.from('project_messages').select('id, body, created_at, project:projects!inner(id, title), author:profiles!project_messages_author_id_fkey(is_admin)')
       .order('created_at', { ascending: false }).limit(5),
-    supabase.from('artwork_approval_permissions').select('id').eq('user_id', user.id).is('revoked_at', null),
+    supabase.from('artwork_approval_permissions').select('id, project_id, proof_package_id').eq('user_id', user.id).is('revoked_at', null),
     supabase.from('job_requests').select('id, title, status').in('status', ['submitted', 'under_review', 'awaiting_information']).order('submitted_at', { ascending: false }),
+    // RLS: only published proofs on projects this person can see.
+    supabase.from('proof_packages').select('id, title, proof_type, project_id, project:projects!inner(title), current:artwork_versions!proof_packages_current_version_fk(version_number, requested_review_date)')
+      .eq('status', 'awaiting_client_review').order('updated_at', { ascending: false }),
   ]);
+  const toReview = proofs.data ?? [];
 
   const all = projects.data ?? [];
   const active = all.filter((p) => ACTIVE_STATUSES.includes(p.status as ProjectStatus));
@@ -62,15 +66,21 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         <Stat label="Active projects" value={active.length} href="/projects" />
-        <Stat label="Needs your attention" value={attention.length + infoNeeded.length} hint="Information or a review requested" />
+        <Stat label="Needs your attention" value={attention.length + infoNeeded.length + toReview.length} hint="Proofs to review, or information requested" />
         <Stat label="Requests with Red Cherry" value={(requests.data ?? []).length} href="/requests" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardTitle>Work requiring your attention</CardTitle>
-          {attention.length + infoNeeded.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (
+          {attention.length + infoNeeded.length + toReview.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (
             <ul className="divide-y divide-line">
+              {toReview.map((k) => (
+                <li key={k.id} data-testid="proof-to-review"><Link href={`/projects/${k.project_id}/proofs/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
+                  <span><span className="block font-medium">{k.title} <span className="font-normal text-ink-soft">· {k.project.title}</span></span>
+                    <span className="text-xs text-warn-700">{k.proof_type === 'website_preview' ? 'Website preview' : 'Proof'} version {k.current?.version_number} is ready for your review{k.current?.requested_review_date ? ` — feedback requested by ${formatDate(k.current.requested_review_date)}` : ''}</span></span>
+                  <Badge tone="attention">{(permissions.data ?? []).some((x) => (x.project_id === null || x.project_id === k.project_id) && (x.proof_package_id === null || x.proof_package_id === k.id)) ? 'Review & approve' : 'Review'}</Badge></Link></li>
+              ))}
               {infoNeeded.map((r) => (
                 <li key={r.id}><Link href={`/requests/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
                   <span><span className="block font-medium">{r.title}</span><span className="text-xs text-warn-700">Red Cherry needs more information about this request</span></span>

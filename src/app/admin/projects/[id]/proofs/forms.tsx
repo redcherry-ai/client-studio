@@ -9,7 +9,7 @@ import { Badge, Field, Notice, SelectField, buttonStyles, cn, inputStyles } from
 import { formatBytes } from '@/lib/labels';
 import {
   addVersionFileAction, addWebsitePageAction, createPackageAction, grantPackageApproverAction, publishAction,
-  internalApprovalAction, recordApprovalAction, removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setLaunchCheckAction, setLaunchStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction,
+  internalApprovalAction, publishFinalFilesAction, recordApprovalAction, removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setLaunchCheckAction, setLaunchStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction,
 } from './actions';
 
 type Person = { id: string; name: string; role: string };
@@ -328,6 +328,40 @@ export function LaunchStatusForm({ projectId, pkgId, status, approved, checklist
         )}
       </form>
       {status === 'ready_for_launch' && <form action={undo}><FormMessage state={undoState} /><button className={cn(buttonStyles.ghost, 'px-2 py-1 text-xs')}>Not ready after all</button></form>}
+    </div>
+  );
+}
+
+export function FinalFilesForm({ projectId, pkgId, idempotencyKey, unsent, maxMb }: {
+  projectId: string; pkgId: string; idempotencyKey: string; maxMb: number;
+  unsent: Array<{ id: string; name: string; size: number; status: string }>;
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(publishFinalFilesAction.bind(null, projectId, pkgId, idempotencyKey), null);
+  const ready = unsent.filter((f) => f.status === 'available');
+  return (
+    <div className="space-y-4">
+      <FileUploader projectId={projectId} category="deliverable" clientVisible={false} maxMb={maxMb} testId="uploader-final" label="Upload final files"
+        hint={`Print-ready PDFs, web images, source files — up to ${maxMb} MB each. They stay internal until you send them.`} />
+      {unsent.length > 0 && (
+        <form action={action} className="space-y-3" data-testid="final-files-form">
+          <p className="text-sm font-medium">Ready to send</p>
+          <ul className="space-y-1">
+            {unsent.map((f) => (
+              <li key={f.id} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="file" value={f.id} defaultChecked={f.status === 'available'} disabled={f.status !== 'available'} id={`final-${f.id}`} />
+                <label htmlFor={`final-${f.id}`} className="flex min-w-0 flex-1 items-center gap-2">
+                  <FileIcon filename={f.name} /><span className="truncate">{f.name}</span><span className="text-xs text-ink-faint">{formatBytes(f.size)}</span>
+                </label>
+                {f.status === 'available' ? <Badge tone="success">Security check passed</Badge> : f.status === 'rejected' ? <Badge tone="cherry">Rejected</Badge> : <Badge tone="progress">Security check in progress</Badge>}
+              </li>
+            ))}
+          </ul>
+          <Field id="final-note" label="Note for the client (optional)" name="note" maxLength={2000} placeholder="e.g. Print-ready PDF for the printer, PNGs for social media" />
+          <FormMessage state={state} />
+          {ready.length > 0 && <SubmitButton pendingLabel="Sending…">Send final files to the client</SubmitButton>}
+          <p className="text-xs text-ink-faint">The client team gets one email for the whole set. Files are not attached to emails.</p>
+        </form>
+      )}
     </div>
   );
 }

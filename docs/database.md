@@ -89,3 +89,5 @@ Stage 3 Milestone 3 functions (migration 019): `submit_artwork_feedback(version,
 Stage 3 Milestone 4 functions (migration 020, admin only): `set_feedback_status(feedback, status)`, `set_feedback_item_status(item, status)`. Both audited (`feedback.status_changed`).
 
 Stage 3 Milestone 5 (migration 021): `approval_declarations.kind` (one current wording per kind); `approve_artwork`, `record_artwork_approval`, `approve_internally`; `set_launch_check`, `set_launch_status`. Direct updates of `website_launch_checks` are revoked (the function records who ticked each item and when). Approving no longer changes the project status (decision B).
+
+Stage 3 Milestone 6 (migration 022): `package_final_files` + `publish_final_files(package, files, note, idempotency_key)`. Dashboards now count proof packages (not project statuses) and the "Waiting on" marker follows proof states.

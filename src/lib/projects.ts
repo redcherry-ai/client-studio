@@ -89,6 +89,7 @@ export function activityText(eventType: string, metadata: unknown): string | nul
       const t = md(metadata, 'package_title');
       return t ? `“${String(t)}” version ${String(md(metadata, 'version_number') ?? '')} approved` : 'Artwork approved';
     }
+    case 'proof.final_files': return `Final files sent for “${String(md(metadata, 'package_title') ?? '')}” (${String(md(metadata, 'files') ?? '')})`;
     case 'artwork.internal_approval': return `Approved by Red Cherry: “${String(md(metadata, 'package_title') ?? '')}” version ${String(md(metadata, 'version_number') ?? '')}`;
     case 'website.launch_status': {
       const to = String(md(metadata, 'to') ?? '');
@@ -113,11 +114,18 @@ export type WaitingOn = 'red_cherry' | 'client' | null;
  * "Waiting on" marker (decision #23): worked out automatically from status and
  * recent client activity — no manual status upkeep.
  */
-export function waitingOn(p: { status: string; lastMessageFromClient: boolean; newClientUpload: boolean }): { who: WaitingOn; action: string | null } {
+export function waitingOn(p: {
+  status: string; lastMessageFromClient: boolean; newClientUpload: boolean;
+  /** Proof package statuses on the project (Stage 3). */
+  proofStatuses?: string[];
+}): { who: WaitingOn; action: string | null } {
   const status = p.status as ProjectStatus;
+  const proofs = p.proofStatuses ?? [];
   if (CLOSED_STATUSES.includes(status) || status === 'on_hold') return { who: null, action: null };
   if (p.lastMessageFromClient) return { who: 'red_cherry', action: 'Reply to client message' };
   if (p.newClientUpload) return { who: 'red_cherry', action: 'Review new client upload' };
+  if (proofs.includes('changes_requested')) return { who: 'red_cherry', action: 'Revise the proof (changes requested)' };
+  if (proofs.includes('awaiting_client_review')) return { who: 'client', action: 'Review and approve the proof' };
   if (CLIENT_ACTION_STATUSES.includes(status)) return { who: 'client', action: CLIENT_ACTION_TEXT[status] ?? null };
   return { who: 'red_cherry', action: ADMIN_ACTION_TEXT[status] ?? (status === 'in_progress' ? 'Design work under way' : null) };
 }

@@ -789,6 +789,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"package_final_files": {
+                  Row: {
+                    "batch_id": string,"file_id": string,"note": string | null,"organisation_id": string,"proof_package_id": string,"published_at": string,"published_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id": string,"file_id": string,"note"?: string | null,"organisation_id": string,"proof_package_id": string,"published_at"?: string,"published_by"?: string
+                  }
+                  Update: {
+                    "batch_id"?: string,"file_id"?: string,"note"?: string | null,"organisation_id"?: string,"proof_package_id"?: string,"published_at"?: string,"published_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "package_final_files_file_id_organisation_id_fkey"
+      columns: ["file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "package_final_files_proof_package_id_organisation_id_fkey"
+      columns: ["proof_package_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "proof_packages"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "package_final_files_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "can_approve_internally": boolean,"created_at": string,"deactivated_at": string | null,"deactivated_by": string | null,"email": string,"full_name": string | null,"id": string,"is_admin": boolean,"phone": string | null,"status": Database["public"]['Enums']["account_status"],"updated_at": string
@@ -1523,6 +1555,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"publish_final_files":
+{ Args: { "p_file_ids": (string)[],"p_idempotency_key": string,"p_note": string,"p_package_id": string }; Returns: number
+                           },
 "record_artwork_approval":
 { Args: { "p_artwork_version_id": string,"p_channel": Database["public"]['Enums']["approval_channel"],"p_client_contact_name": string,"p_client_contact_user_id"?: string,"p_evidence_notes": string,"p_idempotency_key": string,"p_received_at": string }; Returns: {
               "approval_type": Database["public"]['Enums']["approval_type"],

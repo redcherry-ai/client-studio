@@ -24,11 +24,11 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   if (status && STATUS_KEYS.includes(status)) projectQuery = projectQuery.eq('status', status as never);
   if (q) projectQuery = projectQuery.or(`title.ilike.%${q.replace(/[%,()*]/g, '')}%,reference.ilike.%${q.replace(/[%,()*]/g, '')}%`);
 
-  const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files, recent] = await Promise.all([
+  const [newRequests, active, awaitingReview, changes, approved, openInvites, failedEmail, orgs, projects, feedback, files, recent, openFeedback, approvedPkgs, sentFinal, readyLaunch, draftPkgs] = await Promise.all([
     supabase.from('job_requests').select('*', count).in('status', ['submitted', 'under_review']),
     supabase.from('projects').select('*', count).in('status', ACTIVE_STATUSES),
-    supabase.from('projects').select('*', count).in('status', ['awaiting_information', 'awaiting_client_review', 'awaiting_final_approval']),
-    supabase.from('projects').select('*', count).eq('status', 'changes_requested'),
+    supabase.from('proof_packages').select('*', count).eq('status', 'awaiting_client_review'),
+    supabase.from('proof_packages').select('*', count).eq('status', 'changes_requested'),
     supabase.from('artwork_approvals').select('*', count).gte('approved_at', since),
     supabase.from('invitations').select('*', count).is('accepted_at', null).is('revoked_at', null),
     supabase.from('notification_outbox').select('*', count).in('status', ['failed', 'dead']),
@@ -38,9 +38,17 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     supabase.from('project_files').select('id, original_filename, category, status, created_at, organisation:organisations!inner(name)')
       .neq('status', 'deleted').order('created_at', { ascending: false }).limit(5),
     supabase.from('activity_events').select('id, event_type, metadata, created_at, project:projects(id, title)')
-      .not('project_id', 'is', null).in('event_type', ['project.created', 'job_request.accepted', 'project.status_changed', 'file.added', 'file.shared', 'moodboard.revised', 'artwork.approved', 'artwork.approval_recorded'])
+      .not('project_id', 'is', null).in('event_type', ['project.created', 'job_request.accepted', 'project.status_changed', 'file.added', 'file.shared', 'moodboard.revised', 'artwork.approved', 'artwork.approval_recorded', 'proof.published', 'feedback.submitted', 'proof.final_files', 'website.launch_status'])
       .order('created_at', { ascending: false }).limit(8),
+    supabase.from('artwork_feedback').select('*', count).in('status', ['submitted', 'acknowledged', 'in_progress']),
+    supabase.from('proof_packages').select('id, proof_type, launch_status').eq('status', 'approved'),
+    supabase.from('package_final_files').select('proof_package_id'),
+    supabase.from('proof_packages').select('*', count).eq('launch_status', 'ready_for_launch'),
+    supabase.from('proof_packages').select('*', count).eq('status', 'draft'),
   ]);
+  const sentPkgs = new Set((sentFinal.data ?? []).map((f) => f.proof_package_id));
+  const awaitingFinal = (approvedPkgs.data ?? []).filter((p) => p.proof_type === 'artwork' && !sentPkgs.has(p.id)).length;
+  const websitesToLaunch = (approvedPkgs.data ?? []).filter((p) => p.proof_type === 'website_preview' && p.launch_status === 'not_ready').length + (readyLaunch.count ?? 0);
 
   return (
     <>
@@ -56,9 +64,13 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="New job requests" value={newRequests.count ?? 0} href="/admin/requests" hint="Submitted or under review" />
         <Stat label="Active projects" value={active.count ?? 0} href="/admin/projects" />
-        <Stat label="Awaiting client review" value={awaitingReview.count ?? 0} />
-        <Stat label="Changes requested" value={changes.count ?? 0} />
-        <Stat label="Approved artwork" value={approved.count ?? 0} hint="Last 30 days" />
+        <Stat label="Proofs not yet published" value={draftPkgs.count ?? 0} href="/admin/proofs?status=draft" />
+        <Stat label="Proofs awaiting client review" value={awaitingReview.count ?? 0} href="/admin/proofs?status=awaiting_client_review" />
+        <Stat label="Proofs with changes requested" value={changes.count ?? 0} href="/admin/proofs?status=changes_requested" hint="Waiting on Red Cherry" />
+        <Stat label="Unresolved feedback" value={openFeedback.count ?? 0} href="/admin/feedback" />
+        <Stat label="Approved — final files to send" value={awaitingFinal} href="/admin/proofs?status=approved&type=artwork" />
+        <Stat label="Websites to launch" value={websitesToLaunch} href="/admin/proofs?type=website_preview" />
+        <Stat label="Approvals" value={approved.count ?? 0} hint="Last 30 days" />
         <Stat label="Open invitations" value={openInvites.count ?? 0} href="/admin/organisations" />
         <Stat label="Email problems" value={failedEmail.count ?? 0} href="/admin/notifications?status=problem" />
         <Stat label="Client organisations" value={(orgs.data ?? []).length} href="/admin/organisations" />

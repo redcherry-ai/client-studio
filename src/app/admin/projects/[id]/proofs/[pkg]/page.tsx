@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
-import { ApprovalRecords, FeedbackList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
+import { ApprovalRecords, FeedbackList, FinalFilesList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
 import { Badge, Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
 import { ROLE_LABELS, formatDate } from '@/lib/labels';
-import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadPackage, nextNumber } from '@/lib/proofs';
+import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, nextNumber } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import {
-  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, GrantApproverForm, InternalApprovalForm, LaunchChecklist, LaunchStatusForm, RecordApprovalForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
+  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, FinalFilesForm, GrantApproverForm, InternalApprovalForm, LaunchChecklist, LaunchStatusForm, RecordApprovalForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
 } from '../forms';
 
 export const metadata: Metadata = { title: 'Proof' };
@@ -21,7 +21,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const { id, pkg: pkgId } = await params;
   const sp = await searchParams;
   const published = Number(sp.published) || null;
-  const done = sp.done === 'recorded' ? 'Client approval recorded. The client has been sent a confirmation.' : sp.done === 'internal' ? 'Red Cherry approval recorded.' : null;
+  const done = sp.done === 'recorded' ? 'Client approval recorded. The client has been sent a confirmation.' : sp.done === 'internal' ? 'Red Cherry approval recorded.' : sp.done === 'final' ? 'Final files sent. The client team has been emailed.' : null;
   const supabase = await createClient();
   const pkg = await loadPackage(supabase, pkgId);
   if (!pkg || pkg.project_id !== id) notFound();
@@ -30,6 +30,9 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const feedbackP = loadFeedback(supabase, pkgId);
   const approvalsP = loadApprovals(supabase, pkgId);
   const declP = loadDeclaration(supabase, website ? 'website_internal' : 'internal');
+  const finalP = loadFinalFiles(supabase, pkgId);
+  const deliverablesP = supabase.from('project_files').select('id, original_filename, size_bytes, status').eq('project_id', id).eq('category', 'deliverable').neq('status', 'deleted').order('created_at');
+  const sentP = supabase.from('package_final_files').select('file_id, package:proof_packages!inner(project_id)').eq('package.project_id', id);
   const meP = supabase.from('profiles').select('can_approve_internally').eq('id', me.id).single();
   const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
     supabase.from('projects').select('id, title, reference, client_signoff_required, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
@@ -44,7 +47,10 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   ]);
   if (!project) notFound();
   const feedback = await feedbackP;
-  const [approvals, internalDecl, { data: myProfile }] = await Promise.all([approvalsP, declP, meP]);
+  const [approvals, internalDecl, { data: myProfile }, finalFiles, { data: deliverables }, { data: sent }] = await Promise.all([approvalsP, declP, meP, finalP, deliverablesP, sentP]);
+  const sentIds = new Set((sent ?? []).map((x) => x.file_id));
+  const unsent = (deliverables ?? []).filter((f) => !sentIds.has(f.id) && f.status !== 'rejected')
+    .map((f) => ({ id: f.id, name: f.original_filename, size: f.size_bytes, status: f.status }));
   const current = currentOf(pkg);
   const clientSignedOff = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type !== 'internal') : false;
   const internalDone = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type === 'internal') : false;
@@ -127,6 +133,14 @@ export default async function AdminProofPage({ params, searchParams }: { params:
               </details>
             )}
           </Card>
+
+          {(pkg.status === 'approved' || finalFiles.length > 0) && (
+            <Card id="final-files">
+              <CardTitle>Final files</CardTitle>
+              {finalFiles.length > 0 && <div className="mb-4"><FinalFilesList files={finalFiles} /></div>}
+              {pkg.status === 'approved' && <FinalFilesForm projectId={id} pkgId={pkgId} idempotencyKey={randomUUID()} unsent={unsent} maxMb={maxUploadMb()} />}
+            </Card>
+          )}
 
           <Card id="feedback">
             <CardTitle>Client feedback {feedback.some((f) => f.status === 'submitted') && <Badge tone="attention">{feedback.filter((f) => f.status === 'submitted').length} new</Badge>}</CardTitle>

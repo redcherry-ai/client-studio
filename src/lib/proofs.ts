@@ -173,3 +173,22 @@ export function approvalError(code: string | undefined): string {
     default: return 'That could not be done. Please try again.';
   }
 }
+
+export type FinalFile = { file_id: string; batch_id: string; note: string | null; published_at: string; file: { original_filename: string; size_bytes: number } | null };
+
+export async function loadFinalFiles(supabase: Supabase, packageId: string): Promise<FinalFile[]> {
+  const { data } = await supabase.from('package_final_files')
+    .select('file_id, batch_id, note, published_at, file:project_files(original_filename, size_bytes)')
+    .eq('proof_package_id', packageId).order('published_at', { ascending: false });
+  return (data ?? []) as unknown as FinalFile[];
+}
+
+export function finalFilesError(code: string | undefined): string {
+  switch (code) {
+    case 'proof_not_approved': return 'Final files can be sent once the proof is approved.';
+    case 'no_files_selected': return 'Choose at least one file to send.';
+    case 'invalid_final_file': return 'One of those files can’t be sent (not a final deliverable for this project, not yet security-checked, or already sent).';
+    case 'project_closed': return 'This project is closed.';
+    default: return 'The files could not be sent. Please try again.';
+  }
+}
