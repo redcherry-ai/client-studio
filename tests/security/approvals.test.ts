@@ -194,3 +194,68 @@ describe('formal artwork approval — authority is re-checked at commit time', (
     expect((await approve(u.client, v.id)).error?.message).toBe('approval_not_authorised');
   });
 });
+
+describe('approvals received outside the portal, recorded by Red Cherry (decision 1 Dec 2026)', () => {
+  const record = (client: World['admin']['client'], versionId: string, extra: Partial<Record<string, unknown>> = {}) =>
+    client.rpc('record_artwork_approval', {
+      p_artwork_version_id: versionId,
+      p_channel: 'phone',
+      p_client_contact_name: 'Jo Bloggs (Marketing Manager)',
+      p_received_at: new Date(Date.now() - 3600_000).toISOString(),
+      p_evidence_notes: 'Phoned at 2pm, approved v1 as is.',
+      p_idempotency_key: randomUUID(),
+      ...extra,
+    });
+
+  it('an administrator records how, from whom and when the approval came in', async () => {
+    const r = await record(w.admin.client, w.verA2.id);
+    expect(r.error).toBeNull();
+    expect(r.data).toMatchObject({
+      channel: 'phone', recorded_by: w.admin.id, approver_id: null, permission_id: null,
+      client_contact_name: 'Jo Bloggs (Marketing Manager)', declaration_version: 'recorded-v1', version_number: 1,
+    });
+    const { data: proj } = await service.from('projects').select('status').eq('id', w.projA2.id).single();
+    expect(proj!.status).toBe('approved');
+    const { data: ev } = await service.from('activity_events').select('event_type, client_visible').eq('entity_id', r.data.id);
+    expect(ev).toEqual([{ event_type: 'artwork.approval_recorded', client_visible: true }]);
+    // Clients on the project can see it was recorded and by which channel.
+    const seen = await w.managerA.client.from('artwork_approvals').select('channel, client_contact_name').eq('id', r.data.id).single();
+    expect(seen.data).toEqual({ channel: 'phone', client_contact_name: 'Jo Bloggs (Marketing Manager)' });
+    // Immutable like every approval.
+    expect((await service.from('artwork_approvals').update({ channel: 'email' }).eq('id', r.data.id)).error).not.toBeNull();
+    // Recording again for the same version returns the original record.
+    const again = await record(w.admin.client, w.verA2.id);
+    expect(again.data.id).toBe(r.data.id);
+  });
+
+  it('channel, client contact and a past received date are mandatory', async () => {
+    const v = await newPublishedVersion(w.projB1.id, w.orgB.id, 7);
+    expect((await record(w.admin.client, v.id, { p_channel: 'portal' })).error?.message).toBe('approval_channel_required');
+    expect((await record(w.admin.client, v.id, { p_client_contact_name: ' ' })).error?.message).toBe('approval_contact_required');
+    expect((await record(w.admin.client, v.id, { p_received_at: new Date(Date.now() + 86400_000).toISOString() })).error?.message)
+      .toBe('approval_received_at_invalid');
+    expect((await record(w.admin.client, v.id, { p_client_contact_user_id: w.managerA.id })).error?.message)
+      .toBe('approval_contact_not_in_organisation');
+  });
+
+  it('only administrators can record an off-portal approval — not clients, not even designated approvers', async () => {
+    for (const u of [w.managerA, w.approverA, w.contributorA]) {
+      expect((await record(u.client, w.verA1.id)).error?.message, u.email).toBe('approval_not_authorised');
+    }
+  });
+
+  it('administrators still cannot use the client portal approval path', async () => {
+    const v = await newPublishedVersion(w.projB1.id, w.orgB.id, 8);
+    expect((await approve(w.admin.client, v.id)).error?.message).toBe('approval_not_authorised');
+  });
+
+  it('a recorded approval cannot be dressed up as a portal approval', async () => {
+    const r = await service.from('artwork_approvals').insert({
+      organisation_id: w.orgA.id, project_id: w.projA1.id, artwork_version_id: w.verA1.id, channel: 'portal',
+      recorded_by: w.admin.id, client_contact_name: 'X', received_at: new Date().toISOString(),
+      declaration_version: 'v1', declaration_text: 'x', project_title: 'x', version_number: 1, artwork_filename: 'x',
+      idempotency_key: randomUUID(),
+    });
+    expect(r.error?.code).toBe('23514');
+  });
+});

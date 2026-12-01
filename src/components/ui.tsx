@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { PROJECT_STATUS_LABELS, statusTone, type ProjectStatus } from '@/lib/labels';
@@ -6,20 +7,13 @@ export function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ');
 }
 
-export function Logo({ className }: { className?: string }) {
-  // Placeholder mark until final logo files are supplied.
+export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <svg aria-hidden viewBox="0 0 32 32" className="h-7 w-7">
-        <path d="M16 4c-1 3-1 6 1 9" stroke="#2c6b45" strokeWidth="2" fill="none" strokeLinecap="round" />
-        <path d="M17 6c3-2 6-2 8 0-3 2-5 2-8 0z" fill="#2c6b45" />
-        <circle cx="11" cy="20" r="7" fill="#8c1c3a" />
-        <circle cx="21" cy="21" r="6" fill="#6e1530" />
-        <circle cx="9" cy="18" r="1.6" fill="#fff" opacity=".55" />
-      </svg>
-      <span className="leading-tight">
-        <span className="block font-display text-[17px] tracking-tight text-ink">Red Cherry</span>
-        <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-ink-faint">Client Studio</span>
+    <span className={cn('inline-flex items-center gap-3', className)}>
+      <Image src="/red-cherry-logo.png" alt="Red Cherry Marketing & Design" width={640} height={294} priority
+        className={compact ? 'h-11 w-auto sm:h-12' : 'h-20 w-auto'} />
+      <span className="hidden border-l border-line pl-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft sm:block">
+        Client Studio
       </span>
     </span>
   );
@@ -32,7 +26,7 @@ export function PageHeader({ eyebrow, title, description, actions }: {
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-cherry-700">{eyebrow}</p>}
-        <h1 className="font-display text-3xl tracking-tight sm:text-[2.1rem]">{title}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-[2.1rem]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-ink-soft">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-3">{actions}</div>}
@@ -101,7 +95,7 @@ export function Stat({ label, value, hint, href }: { label: string; value: numbe
   const inner = (
     <>
       <p className="text-sm text-ink-soft">{label}</p>
-      <p className="mt-2 font-display text-3xl tracking-tight">{value}</p>
+      <p className="mt-2 font-display text-3xl font-semibold tracking-tight">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-faint">{hint}</p>}
     </>
   );

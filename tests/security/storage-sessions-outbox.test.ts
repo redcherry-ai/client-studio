@@ -20,12 +20,14 @@ async function registerUpload(client: World['managerA']['client'], orgId: string
 const pdf = () => new Blob(['%PDF-1.4 demo'], { type: 'application/pdf' });
 
 describe('private storage', () => {
-  it('buckets are private with a 100 MB per-file limit', async () => {
+  // Free plan: 50 MB per file (decision 1 Dec 2026). Raised to 100 MB on Pro via
+  // scripts/set-upload-limit.mjs; the database ceiling is always 100 MB.
+  it('buckets are private with the configured per-file limit (50 MB on the Free plan)', async () => {
     const { data } = await service.storage.listBuckets();
     for (const id of ['quarantine', 'project-files']) {
       const b = data!.find((x) => x.id === id)!;
       expect(b.public).toBe(false);
-      expect(b.file_size_limit).toBe(104_857_600);
+      expect(b.file_size_limit).toBe(52_428_800);
     }
   });
 
@@ -79,9 +81,9 @@ describe('private storage', () => {
     }
   });
 
-  it('files larger than 100 MB are rejected by the storage layer', async () => {
+  it('files larger than the bucket limit are rejected by the storage layer', async () => {
     const slot = await registerUpload(w.managerA.client, w.orgA.id, w.projA1.id, 'huge.bin');
-    const huge = new Blob([new Uint8Array(104_857_600 + 1)]);
+    const huge = new Blob([new Uint8Array(52_428_800 + 1)]);
     const r = await w.managerA.client.storage.from('quarantine').upload(slot.object_path, huge);
     expect(r.error).not.toBeNull();
     expect(String((r.error as { statusCode?: string }).statusCode ?? r.error!.message)).toMatch(/413|exceed|size/i);

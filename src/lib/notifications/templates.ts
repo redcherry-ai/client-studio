@@ -11,12 +11,12 @@ const escapeHtml = (s: string) =>
 function layout(title: string, paragraphs: string[], cta?: { label: string; href: string }) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px;line-height:1.6">${escapeHtml(p)}</p>`).join('');
   const button = cta
-    ? `<p style="margin:24px 0"><a href="${escapeHtml(cta.href)}" style="background:#8c1c3a;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${escapeHtml(cta.label)}</a></p>
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(cta.href)}" style="background:#c6012b;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${escapeHtml(cta.label)}</a></p>
        <p style="margin:0 0 16px;font-size:13px;color:#6b6460">If the button does not work, copy this link into your browser:<br>${escapeHtml(cta.href)}</p>`
     : '';
   return `<!doctype html><html><body style="margin:0;background:#f7f3f1;font-family:Helvetica,Arial,sans-serif;color:#2b2523">
 <div style="max-width:560px;margin:0 auto;padding:32px 24px">
-<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8c1c3a;margin:0 0 24px">Red Cherry Client Studio</p>
+<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c6012b;margin:0 0 24px">Red Cherry Client Studio</p>
 <div style="background:#fff;border-radius:16px;padding:32px">
 <h1 style="font-size:22px;font-weight:600;margin:0 0 20px">${escapeHtml(title)}</h1>${body}${button}
 </div>

@@ -7,8 +7,8 @@ Private client collaboration and artwork approval portal for **Red Cherry Market
 Stack: Next.js 16 (App Router, TypeScript, React 19), Tailwind CSS 4, Supabase (Postgres + RLS, Auth, Storage), Resend, Vercel.
 
 ## Confirmed requirements (do not change without approval)
-1. Maximum individual upload: **100 MB** (bucket limit + DB constraint + tests).
-2. Formal artwork approval by **designated client approvers only** (`artwork_approval_permissions` + `approve_artwork()`).
+1. Maximum individual upload: **100 MB** (DB ceiling). Currently **50 MB** while on the Supabase Free plan — see `docs/decisions.md` #1.
+2. Formal artwork approval by **designated client approvers** in the portal (`approve_artwork()`), or recorded by a Red Cherry admin when received by email/phone/in person with who and when (`record_artwork_approval()`) — decision #7.
 3. **Immediate** administrator email for new requests, feedback and approvals (durable outbox, dispatched straight after the action).
 4. **Invitation-only** registration controlled by Red Cherry administrators.
 
@@ -44,7 +44,8 @@ npm run build && npm run test:e2e
 | [Privacy & compliance](docs/privacy-and-compliance.md) | NZ Privacy Act 2020 considerations (draft) |
 | [Setup & deployment](docs/deployment.md) | local setup, environments, production checklist |
 | [Implementation plan](docs/implementation-plan.md) | Stage 1–4 milestones |
-| [Stage 1 report](docs/stage-1-report.md) | test evidence, decisions needed, outstanding work |
+| [Stage 1 report](docs/stage-1-report.md) | test evidence, outstanding work |
+| [Decision log](docs/decisions.md) | decisions and approved requirement changes |
 
 ## Layout
 ```

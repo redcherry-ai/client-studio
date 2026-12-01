@@ -14,7 +14,8 @@ M0 repo + config → M1 schema/RLS/storage → M2 security tests → M3 auth & i
 6. Tests: storage abuse cases, scan-state gating, signed URL authorisation, large-file e2e.
 
 ## Stage 2b — Job Tracker & Xero invoicing (Red Cherry admins only)
-Port of the existing "Red Cherry Job Tracker" artifact into the studio. Decided 1 Dec 2026.
+Port of the existing "Red Cherry Job Tracker" artifact into the studio. Decided 1 Dec 2026 (see `decisions.md` #14–19).
+Single user (Angela): one running timer at a time. Each organisation gets an editable Xero contact link (names sometimes differ). Defaults: account 100, OUTPUT2, due 7 days. Drafts only. Tests against Xero's Demo Company. No billing data visible to clients.
 Xero cost: free **Starter** plan (NZ$0, up to 5 connections; we need 1 — Red Cherry's own organisation), confirmed on developer.xero.com/pricing.
 
 1. **Data (admin-only RLS, never client-visible):** `billing_settings` (standard rate, GST, Xero account code / tax type, payment terms, session breakdown), billing fields on `organisations` (Xero contact id, agreed rate), `time_sessions` (project, start, end, note, non-billable, created_by), `job_extras` (description, qty, unit price), billing fields on `projects` (rate override, estimate hours, waive minimum, parent project for follow-ons), `xero_invoices` (project, Xero id/number/url, totals snapshot, idempotency key). Security tests: every client role sees none of it.
@@ -28,11 +29,12 @@ Xero cost: free **Starter** plan (NZ$0, up to 5 connections; we need 1 — Red C
 1. `publish_artwork_version()`: one published version per project, supersedes previous, requires clean file, sets project status, notifies clients.
 2. Files & Approvals UI: versions, downloads, feedback (comment / change request / annotated PDF), history.
 3. Approval UI: deliberate "Approve artwork" → confirmation dialog showing project, filename, version and declaration → calls existing `approve_artwork()`.
+   Admin "Record approval received outside the portal" form (channel, client contact, date received, notes, optional evidence file such as the client's email saved as PDF) → existing `record_artwork_approval()`.
 4. Project Discussion UI + admin internal notes.
 5. Tests: e2e approval journey, stale-version race, revoked mid-flow.
 
 ## Stage 4 — Notifications, Polish & Production
 1. All remaining templates (feedback, messages, uploads, more-information requests, deliverables) with immediate admin notifications.
-2. Nonce-based CSP, rate limiting, mandatory admin MFA (if approved), session revocation on deactivation.
+2. Nonce-based CSP, rate limiting, session revocation on deactivation (admin MFA stays optional — decision #9).
 3. Retention jobs, storage backup + restore drill, privacy notice sign-off.
-4. Independent security review, staging soak test, production deployment (with approval).
+4. Pre-launch security review with the `app-security-review` skill (decision #21), staging soak test, upgrade Supabase to Pro and raise the upload limit to 100 MB, production deployment (with approval).

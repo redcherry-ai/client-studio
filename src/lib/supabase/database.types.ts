@@ -115,14 +115,14 @@ isOneToOne: false
                   ]
                 },"artwork_approvals": {
                   Row: {
-                    "approved_at": string,"approver_id": string,"artwork_filename": string,"artwork_sha256": string | null,"artwork_version_id": string,"declaration_text": string,"declaration_version": string,"id": string,"idempotency_key": string,"organisation_id": string,"permission_id": string,"project_id": string,"project_title": string,"version_number": number
+                    "approved_at": string,"approver_id": string | null,"artwork_filename": string,"artwork_sha256": string | null,"artwork_version_id": string,"channel": Database["public"]['Enums']["approval_channel"],"client_contact_name": string | null,"client_contact_user_id": string | null,"declaration_text": string,"declaration_version": string,"evidence_file_id": string | null,"evidence_notes": string | null,"id": string,"idempotency_key": string,"organisation_id": string,"permission_id": string | null,"project_id": string,"project_title": string,"received_at": string | null,"recorded_by": string | null,"version_number": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string,"approver_id": string,"artwork_filename": string,"artwork_sha256"?: string | null,"artwork_version_id": string,"declaration_text": string,"declaration_version": string,"id"?: string,"idempotency_key": string,"organisation_id": string,"permission_id": string,"project_id": string,"project_title": string,"version_number": number
+                    "approved_at"?: string,"approver_id"?: string | null,"artwork_filename": string,"artwork_sha256"?: string | null,"artwork_version_id": string,"channel"?: Database["public"]['Enums']["approval_channel"],"client_contact_name"?: string | null,"client_contact_user_id"?: string | null,"declaration_text": string,"declaration_version": string,"evidence_file_id"?: string | null,"evidence_notes"?: string | null,"id"?: string,"idempotency_key": string,"organisation_id": string,"permission_id"?: string | null,"project_id": string,"project_title": string,"received_at"?: string | null,"recorded_by"?: string | null,"version_number": number
                   }
                   Update: {
-                    "approved_at"?: string,"approver_id"?: string,"artwork_filename"?: string,"artwork_sha256"?: string | null,"artwork_version_id"?: string,"declaration_text"?: string,"declaration_version"?: string,"id"?: string,"idempotency_key"?: string,"organisation_id"?: string,"permission_id"?: string,"project_id"?: string,"project_title"?: string,"version_number"?: number
+                    "approved_at"?: string,"approver_id"?: string | null,"artwork_filename"?: string,"artwork_sha256"?: string | null,"artwork_version_id"?: string,"channel"?: Database["public"]['Enums']["approval_channel"],"client_contact_name"?: string | null,"client_contact_user_id"?: string | null,"declaration_text"?: string,"declaration_version"?: string,"evidence_file_id"?: string | null,"evidence_notes"?: string | null,"id"?: string,"idempotency_key"?: string,"organisation_id"?: string,"permission_id"?: string | null,"project_id"?: string,"project_title"?: string,"received_at"?: string | null,"recorded_by"?: string | null,"version_number"?: number
                   }
                   Relationships: [
                     {
@@ -144,11 +144,23 @@ isOneToOne: false
       referencedRelation: "artwork_versions"
       referencedColumns: ["id","project_id"]
     },{
+      foreignKeyName: "artwork_approvals_client_contact_user_id_fkey"
+      columns: ["client_contact_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "artwork_approvals_declaration_version_fkey"
       columns: ["declaration_version"]
 isOneToOne: false
       referencedRelation: "approval_declarations"
       referencedColumns: ["version"]
+    },{
+      foreignKeyName: "artwork_approvals_evidence_file_fk"
+      columns: ["evidence_file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
     },{
       foreignKeyName: "artwork_approvals_permission_id_fkey"
       columns: ["permission_id"]
@@ -161,6 +173,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "projects"
       referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "artwork_approvals_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"artwork_feedback": {
@@ -629,18 +647,25 @@ isOneToOne: false
 "approve_artwork":
 { Args: { "p_artwork_version_id": string,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
               "approved_at": string,
-"approver_id": string,
+"approver_id": string | null,
 "artwork_filename": string,
 "artwork_sha256": string | null,
 "artwork_version_id": string,
+"channel": Database["public"]['Enums']["approval_channel"],
+"client_contact_name": string | null,
+"client_contact_user_id": string | null,
 "declaration_text": string,
 "declaration_version": string,
+"evidence_file_id": string | null,
+"evidence_notes": string | null,
 "id": string,
 "idempotency_key": string,
 "organisation_id": string,
-"permission_id": string,
+"permission_id": string | null,
 "project_id": string,
 "project_title": string,
+"received_at": string | null,
+"recorded_by": string | null,
 "version_number": number
             }
                           SetofOptions: {
@@ -689,6 +714,36 @@ isOneToOne: false
               "email": string,"expires_at": string,"organisation_name": string,"role": Database["public"]['Enums']["org_role"]
             }[]
                            },
+"record_artwork_approval":
+{ Args: { "p_artwork_version_id": string,"p_channel": Database["public"]['Enums']["approval_channel"],"p_client_contact_name": string,"p_client_contact_user_id"?: string,"p_evidence_notes": string,"p_idempotency_key": string,"p_received_at": string }; Returns: {
+              "approved_at": string,
+"approver_id": string | null,
+"artwork_filename": string,
+"artwork_sha256": string | null,
+"artwork_version_id": string,
+"channel": Database["public"]['Enums']["approval_channel"],
+"client_contact_name": string | null,
+"client_contact_user_id": string | null,
+"declaration_text": string,
+"declaration_version": string,
+"evidence_file_id": string | null,
+"evidence_notes": string | null,
+"id": string,
+"idempotency_key": string,
+"organisation_id": string,
+"permission_id": string | null,
+"project_id": string,
+"project_title": string,
+"received_at": string | null,
+"recorded_by": string | null,
+"version_number": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_approvals"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "resend_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
@@ -697,7 +752,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_status": "active"|"deactivated","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","delivery_status": "sent"|"failed","feedback_kind": "comment"|"change_request","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"converted"|"declined"|"withdrawn","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_status": "new_request"|"awaiting_review"|"in_progress"|"awaiting_client_feedback"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"archived","scan_status": "pending"|"clean"|"infected"|"error"
+            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","delivery_status": "sent"|"failed","feedback_kind": "comment"|"change_request","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"converted"|"declined"|"withdrawn","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_status": "new_request"|"awaiting_review"|"in_progress"|"awaiting_client_feedback"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"archived","scan_status": "pending"|"clean"|"infected"|"error"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -817,7 +872,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "account_status": ["active", "deactivated"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"delivery_status": ["sent", "failed"],"feedback_kind": ["comment", "change_request"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "converted", "declined", "withdrawn"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_status": ["new_request", "awaiting_review", "in_progress", "awaiting_client_feedback", "changes_requested", "awaiting_final_approval", "approved", "completed", "archived"],"scan_status": ["pending", "clean", "infected", "error"]
+            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"delivery_status": ["sent", "failed"],"feedback_kind": ["comment", "change_request"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "converted", "declined", "withdrawn"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_status": ["new_request", "awaiting_review", "in_progress", "awaiting_client_feedback", "changes_requested", "awaiting_final_approval", "approved", "completed", "archived"],"scan_status": ["pending", "clean", "infected", "error"]
           }
         }
 } as const

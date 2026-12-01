@@ -26,7 +26,8 @@
 | See artwork versions | All incl. drafts | Published / superseded | Published / superseded (assigned) | — | RLS |
 | Publish / supersede artwork | ✓ | ✗ | ✗ | — | RLS, G |
 | Submit feedback on current proof | ✓ | ✓ | ✓ | — | RLS (current published version only) |
-| **Formally approve artwork** | ✗ (admins are not client approvers) | ✗ unless designated | ✗ unless designated | ✓ current published version of a project within scope | **F `approve_artwork`** |
+| **Formally approve artwork in the portal** | ✗ (admins are not client approvers) | ✗ unless designated | ✗ unless designated | ✓ current published version of a project within scope | **F `approve_artwork`** |
+| **Record an approval received outside the portal** (email / phone / in person — must name the client contact, channel and date) | ✓ | ✗ | ✗ | ✗ | **F `record_artwork_approval`** |
 | Insert / edit / delete approval records | ✗ | ✗ | ✗ | ✗ (only via F) | G (none), immutability T (all roles) |
 | See approval records | All | Accessible projects | Assigned projects | same | RLS |
 | Project discussion (read/post) | ✓ | ✓ accessible projects | ✓ assigned projects | — | RLS |

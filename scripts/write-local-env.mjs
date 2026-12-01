@@ -21,6 +21,7 @@ SMTP_PORT=54325
 EMAIL_FROM="Red Cherry Client Studio <studio@localhost>"
 OUTBOX_DISPATCH_SECRET=local-dev-dispatch-secret-change-me
 MAILPIT_URL=${env.MAILPIT_URL}
+NEXT_PUBLIC_MAX_UPLOAD_MB=50
 `;
 if (existsSync('.env.local') && !process.argv.includes('--force')) {
   console.log('.env.local exists; pass --force to overwrite');

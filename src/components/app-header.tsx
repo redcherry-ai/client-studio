@@ -7,7 +7,7 @@ export function AppHeader({ user, nav }: { user: CurrentUser; nav: Array<{ href:
   return (
     <header className="border-b border-line bg-surface/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
-        <Link href={user.isAdmin ? '/admin' : '/dashboard'} aria-label="Red Cherry Client Studio home"><Logo /></Link>
+        <Link href={user.isAdmin ? '/admin' : '/dashboard'} aria-label="Red Cherry Client Studio home"><Logo compact /></Link>
         <nav aria-label="Main" className="order-3 flex w-full gap-1 overflow-x-auto text-sm sm:order-2 sm:w-auto">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">
@@ -34,7 +34,7 @@ export function AuthShell({ children, title, subtitle }: { children: React.React
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="rounded-3xl border border-line bg-surface p-7 shadow-[0_20px_50px_-30px_rgba(110,21,48,0.35)] sm:p-9">
-          <h1 className="font-display text-2xl tracking-tight">{title}</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">{title}</h1>
           {subtitle && <div className="mt-2 text-sm text-ink-soft">{subtitle}</div>}
           <div className="mt-7">{children}</div>
         </div>

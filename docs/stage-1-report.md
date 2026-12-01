@@ -19,7 +19,7 @@ Date: 30 November 2026 · Environment: local Supabase (Postgres 17, Auth, Storag
 
 | Check | Result |
 |---|---|
-| Security + unit tests (Vitest) | **115 passed / 0 failed** — `vitest-security-and-unit.txt` |
+| Security + unit tests (Vitest) | **124 passed / 0 failed** — `vitest-security-and-unit.txt` |
 | End-to-end browser journeys (Playwright, Chromium) | **7 passed / 0 failed** — `playwright-e2e.txt` |
 | Database lint (`supabase db lint`) | No schema errors — `db-lint.txt` |
 | TypeScript / ESLint / `npm audit --omit=dev` | 0 errors / 0 problems / 0 vulnerabilities — `static-checks.txt` |
@@ -33,29 +33,22 @@ Date: 30 November 2026 · Environment: local Supabase (Postgres 17, Auth, Storag
 * **Escalation:** clients cannot set `is_admin`, change email/status/role/membership, grant approval authority, insert approvals, publish artwork, release files, write audit/outbox, or reach the `private` schema. Invitation token hashes are unreachable even for admins/service role via the API.
 * **Invitations:** admin-only; no token stored in the outbox; role fixed by invitation; single use; wrong-user, expired, revoked, rotated-on-resend and malformed tokens all rejected uniformly.
 * **Approvals:** manager-without-permission, contributor, other-org approver and out-of-scope project approver all refused; confirmation, current declaration and idempotency key required; idempotent retries; audit event + admin email queued; record immutable even for the service role; superseded/draft/unscanned versions refused; revoked, deactivated-membership, deactivated-account and archived-organisation approvers refused.
-* **Storage:** buckets private at 100 MB; uploads only into the user's own registered quarantine slot; no overwrite, no read/list/sign by clients; > 100 MB rejected by the storage layer and by the database.
+* **Storage:** buckets private at the configured limit (50 MB on Free); uploads only into the user's own registered quarantine slot; no overwrite, no read/list/sign by clients; > 100 MB rejected by the storage layer and by the database.
 * **Sessions:** deactivation removes access immediately for a still-valid token; once MFA is enrolled an `aal1` session sees nothing until the second factor is verified.
 * **Outbox:** de-duplication, exponential back-off, dead-lettering, delivery records visible to admins, admin-only retry, and no double claims under concurrent workers.
 
 ### Browser journeys (Playwright)
 1. Signed-out access redirects to sign-in; no sign-up link. 2. Generic error for wrong password. 3. Admin creates a client → invites → **real email in the local mail catcher** → invitee sets password → lands on dashboard; link single-use; client gets 404 on `/admin`; admin grants approver; audit log shows it. 4. Tenant isolation and contributor scoping in the UI. 5. Deactivation cuts off an active session and blocks sign-in. 6. Password reset by email. 7. MFA enrolment, then code required at sign-in (wrong code rejected; bypass attempt redirected).
 
-## Deviations / interpretations (please confirm)
-1. **Client Manager visibility:** interpreted "permitted projects within their organisation" as *all* projects of their organisation; contributors see only assigned projects. Easy to narrow later.
-2. **Approval sets project status to "Approved"** automatically. Admins can still move it to Completed.
-3. **Red Cherry administrators are not client approvers** — approvals must come from client-side designated approvers.
-4. **Account email is verified by invitation:** accounts are created only for the invited address after the emailed single-use token is presented, so no second confirmation email is sent.
-5. Invitation links last **7 days**; resending issues a new link and invalidates the old one.
-6. "New job request" button is visible to managers but disabled until Stage 2.
+## Decisions (resolved 1 Dec 2026)
+All open questions were answered by Angela Barber — see [`decisions.md`](decisions.md). Two approved changes to the confirmed requirements were implemented and tested the same day:
+* **Upload limit 50 MB while on the Supabase Free plan** (100 MB after upgrading to Pro before go-live).
+* **Admins can record approvals received outside the portal**, with channel, client contact and date (`record_artwork_approval()`, 5 new security tests). Branding (logo, `#C6012B`, DM Sans) applied.
 
 ## Outstanding work
 
-### Decisions needed from Red Cherry
-* Supabase **Pro** plan (needed for 100 MB uploads), Vercel plan (Pro for per-minute cron), Resend account + domain — none provisioned without approval.
-* Malware scanning approach (recommend self-hosted ClamAV worker; alternative: third-party API — privacy trade-off).
-* Make MFA **mandatory for administrators** (recommended).
-* Retention periods (proposal in `privacy-and-compliance.md`), privacy officer name, privacy notice wording.
-* Final logo files and brand colours (placeholder tokens in `src/app/globals.css`).
+### Still to confirm
+* Exact portal domain (proposed `studio.redcherrymarketing.co.nz`).
 
 ### Stage 2b — Job Tracker & Xero invoicing (agreed 1 Dec 2026)
 Port of the Job Tracker artifact into an admin-only section; Xero via a free Starter app. See `implementation-plan.md`.

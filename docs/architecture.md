@@ -43,6 +43,7 @@
 | Column-level grants | Clients can update `profiles.full_name/phone` but never `is_admin`, `email` or `status`; nobody can write `invited_by`, `granted_by`, etc. |
 | Composite foreign keys `(x_id, organisation_id)` | The database itself refuses to attach a row to a parent in another tenant — even for the service role. |
 | Approval authority is its own table (`artwork_approval_permissions`), org-wide or per project | Spec §4: a Client Manager is not automatically an approver. Grant/revoke only; never edited; revoked automatically when membership is deactivated. |
+| Off-portal approvals are recorded by admins through a separate function | Decision 1 Dec 2026: keeps evidence (channel, contact, date) and keeps portal approvals restricted to designated approvers. |
 | `artwork_approvals` is immutable | `BEFORE UPDATE/DELETE/TRUNCATE` triggers reject changes for every role, including the service role. Snapshot columns record exactly what was approved (title, filename, version, SHA-256, declaration text). |
 | Invitation tokens: 256-bit, hashed, minted at send time, kept in `private` schema | Raw tokens are never stored or placed in the outbox. Resending rotates the token, invalidating the previous link. |
 | MFA-aware RLS (`private.session_ok()`) | Once a user enrols TOTP, all data access requires an `aal2` session — enforced in the database, not only in the UI. |
@@ -64,6 +65,9 @@ Public sign-up is disabled in Supabase Auth (`[auth] enable_signup = false`).
 ### 3.2 Formal approval (database function ready in Stage 1; UI in Stage 3)
 `approve_artwork(version_id, declaration_version, confirmed, idempotency_key)` — locks the version row, then re-validates: authenticated + active + MFA-compliant session; project access; version is the current `published` version; project not closed; currently valid designated approver permission (org-wide or project-scoped, active membership, active organisation); file scanned clean; declaration is the current wording; explicit confirmation. Writes an immutable record, logs a client-visible activity event, sets project status to *Approved*, and enqueues an immediate email to every active admin. Retries with the same idempotency key return the original record.
 
+### 3.2b Approvals received outside the portal (decision 1 Dec 2026)
+`record_artwork_approval(version_id, channel, client_contact_name, received_at, notes, idempotency_key, client_contact_user_id?)` — administrators only. Records an approval the client gave by email, phone or in person against the **current published version**, stating the channel, who approved and when (not in the future). Stored in the same immutable `artwork_approvals` table with `channel`, `recorded_by` and the `recorded-v1` declaration; a check constraint makes it impossible to label a recorded approval as a portal approval. Clients see the channel and contact name on the record.
+
 ### 3.3 Notifications
 `private.enqueue_notification()` (dedupe on `dedupe_key`) → `claim_notifications()` (`FOR UPDATE SKIP LOCKED`, reclaims stale locks) → send → `complete_notification()` records a `notification_deliveries` row; failures back off exponentially (1, 2, 4 … minutes, capped at 6 h) and become `dead` after `max_attempts`. Admins see failures on the dashboard and at **Email delivery**, and can retry. The dispatcher runs immediately after actions that enqueue mail (`after()`), and on a schedule via `/api/outbox/dispatch`.
 
@@ -71,7 +75,7 @@ Public sign-up is disabled in Supabase Auth (`[auth] enable_signup = false`).
 * Clients register an upload (`project_files` row, `bucket = 'quarantine'`, `status = 'pending_upload'`) and may then write **only that exact object path** (`<org_id>/<file_id>/<name>`) in the `quarantine` bucket. No client can read, list, overwrite or sign any storage object.
 * A scan worker (Stage 2) verifies size/type/hash, scans, and moves clean files to `project-files`, setting `status = 'available'`. A check constraint makes `available` impossible without `scan_status = 'clean'`.
 * Downloads: the server checks access with an RLS query as the user, then issues a short-lived signed URL with `download` (Content-Disposition: attachment), so SVG/PDF/Office content never executes in the app's origin.
-* 100 MB is enforced at three layers: bucket `file_size_limit`, project storage limit, and `size_bytes` check constraint. Large uploads go browser → Supabase Storage directly (TUS resumable), never through Vercel functions (which cap request bodies at ~4.5 MB).
+* Upload size is enforced at three layers: bucket `file_size_limit` (currently **50 MB** on the Supabase Free plan; 100 MB after upgrading), the project's global storage limit, and the `size_bytes` check constraint (100 MB ceiling). Large uploads go browser → Supabase Storage directly (TUS resumable), never through Vercel functions (which cap request bodies at ~4.5 MB).
 
 ## 4. Security controls checklist (Stage 1)
 

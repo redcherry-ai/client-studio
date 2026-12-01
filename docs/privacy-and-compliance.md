@@ -1,4 +1,4 @@
-# Privacy, reliability and compliance (draft for Red Cherry review)
+# Privacy, reliability and compliance
 
 > A successful build and passing tests do **not** establish legal compliance or production security. This document records the design position and the decisions Red Cherry still needs to make. Consider independent legal advice on the Privacy Act 2020 items.
 
@@ -21,20 +21,20 @@ No payment data, no special-category data is intended. Clients should be told no
 | Xero (Stage 2b) | client business contact details, invoice lines (job title, hours, extras) | Xero's hosting (outside NZ) | Red Cherry already uses Xero; draft invoices only; OAuth tokens stored encrypted, admin-only |
 
 ## Who can access it
-See `docs/permission-matrix.md`. Red Cherry administrators can see all client data; this must be limited to staff who need it, with MFA (recommended mandatory for admins — **decision needed**). Supabase dashboard access must be restricted to named owners with MFA.
+See `docs/permission-matrix.md`. Red Cherry administrators can see all client data. The only administrator is Angela Barber. Two-step login is optional for portal admins (decision #9 — use a long unique password). Supabase, Vercel and Xero dashboards: named people only, each with two-step login (initially Angela Barber).
 
-## Retention and deletion (proposal — decision needed)
+## Retention and deletion (decided 1 Dec 2026)
 * Active projects: retained while the client relationship is active.
-* Closed projects: files retained **24 months** after completion, then deleted; approval records and audit trail retained **7 years** (aligns with NZ business record-keeping) unless Red Cherry decides otherwise.
+* Closed projects: files retained **24 months** after completion, then deleted; approval records and audit trail retained **7 years**.
 * Deactivated accounts: profile retained for audit linkage; personal fields can be anonymised on request where no legal hold applies.
 * Notification outbox: purge sent rows after 90 days.
 * Implementation: Stage 4 scheduled job + documented manual procedure for approvals (immutable by design).
 
 ## Access and correction requests (IPP 6 & 7)
-Clients can update their own name/phone in **Account**. Other requests go to Red Cherry's privacy officer (to be named), answered within 20 working days.
+Clients can update their own name/phone in **Account**. Other requests go to Angela Barber (angela@redcherrymarketing.co.nz), answered within 20 working days.
 
 ## Backup and restoration
-* Supabase Pro: daily backups (7-day retention). **Point-in-time recovery** add-on recommended for approval evidence.
+* Development runs on the Supabase Free plan, which has **no backups** — acceptable only while there is no real client data. Supabase Pro (required before go-live): daily backups (7-day retention). **Point-in-time recovery** add-on recommended for approval evidence.
 * Storage objects are *not* covered by database backups — Stage 4: scheduled copy of the `project-files` bucket to a second location (e.g. S3 in Sydney) and a tested restore runbook.
 * Restore test to a separate (non-production) project at least quarterly.
 
@@ -48,4 +48,4 @@ Clients can update their own name/phone in **Account**. Other requests go to Red
 Supabase, Vercel, Resend, Xero (Stage 2b); Stage 2 malware-scanning provider (to be chosen — prefer self-hosted ClamAV so files do not leave the environment).
 
 ## Client privacy information
-A draft notice is published at `/privacy` (`src/app/privacy/page.tsx`) for Red Cherry to review.
+The notice is published at `/privacy` (`src/app/privacy/page.tsx`) (contact and retention periods confirmed 1 Dec 2026).
