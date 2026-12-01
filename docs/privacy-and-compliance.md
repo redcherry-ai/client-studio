@@ -18,6 +18,7 @@ No payment data, no special-category data is intended. Clients should be told no
 | Supabase (Postgres, Auth, Storage) | all of the above | **ap-southeast-2 (Sydney)** — nearest region to NZ | data leaves NZ → IPP 12 cross-border disclosure; Australia has comparable privacy law. Sign Supabase DPA. |
 | Vercel | transient request processing, logs | Function region `syd1` | avoid logging personal data; logs contain no file contents |
 | Resend | recipient email, subject, short body | US (default) | emails contain no design files or confidential content; sign DPA |
+| Xero (Stage 2b) | client business contact details, invoice lines (job title, hours, extras) | Xero's hosting (outside NZ) | Red Cherry already uses Xero; draft invoices only; OAuth tokens stored encrypted, admin-only |
 
 ## Who can access it
 See `docs/permission-matrix.md`. Red Cherry administrators can see all client data; this must be limited to staff who need it, with MFA (recommended mandatory for admins — **decision needed**). Supabase dashboard access must be restricted to named owners with MFA.
@@ -44,7 +45,7 @@ Clients can update their own name/phone in **Account**. Other requests go to Red
 4. Record and review: incident log, root cause, control improvements.
 
 ## Third-party providers
-Supabase, Vercel, Resend; Stage 2 malware-scanning provider (to be chosen — prefer self-hosted ClamAV so files do not leave the environment).
+Supabase, Vercel, Resend, Xero (Stage 2b); Stage 2 malware-scanning provider (to be chosen — prefer self-hosted ClamAV so files do not leave the environment).
 
 ## Client privacy information
 A draft notice is published at `/privacy` (`src/app/privacy/page.tsx`) for Red Cherry to review.

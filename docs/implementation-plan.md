@@ -13,7 +13,18 @@ M0 repo + config → M1 schema/RLS/storage → M2 security tests → M3 auth & i
 5. Downloads: server action checks access via RLS, then 60-second signed URL with `download=<original filename>`.
 6. Tests: storage abuse cases, scan-state gating, signed URL authorisation, large-file e2e.
 
-## Stage 3 — Artwork Feedback & Approval
+## Stage 2b — Job Tracker & Xero invoicing (Red Cherry admins only)
+Port of the existing "Red Cherry Job Tracker" artifact into the studio. Decided 1 Dec 2026.
+Xero cost: free **Starter** plan (NZ$0, up to 5 connections; we need 1 — Red Cherry's own organisation), confirmed on developer.xero.com/pricing.
+
+1. **Data (admin-only RLS, never client-visible):** `billing_settings` (standard rate, GST, Xero account code / tax type, payment terms, session breakdown), billing fields on `organisations` (Xero contact id, agreed rate), `time_sessions` (project, start, end, note, non-billable, created_by), `job_extras` (description, qty, unit price), billing fields on `projects` (rate override, estimate hours, waive minimum, parent project for follow-ons), `xero_invoices` (project, Xero id/number/url, totals snapshot, idempotency key). Security tests: every client role sees none of it.
+2. **Billing rules (pure, unit-tested functions, identical to the tracker):** billable time summed and rounded up to the next 15 min; 1-hour minimum per job unless waived; rate precedence job → customer → standard; non-billable sessions shown but not charged; extras as separate lines; GST 15%; sessions under 30 s discarded; warning after 4 h running; follow-on jobs with no minimum.
+3. **Timesheet UI (no new services):** start/stop timer (one running at a time), manual sessions, extras, estimate progress, unbilled total on the admin dashboard.
+4. **Xero connection (needs Red Cherry's Xero login once):** register a Starter app; OAuth 2.0 with refresh tokens stored encrypted server-side (`private` schema, service role only); scopes limited to contacts + invoices; disconnect button; failures surfaced on the admin dashboard.
+5. **Invoicing:** link/create Xero contact (search first to avoid duplicates); create **DRAFT** ACCREC invoice only (never approved or emailed by the studio); one idempotency key per job so retries cannot duplicate; audit event. Tests against Xero's demo company only.
+6. **Migration:** after production go-live, import existing tracker jobs/customers (read via the artifact's data store), mapping customers → organisations.
+
+
 1. `publish_artwork_version()`: one published version per project, supersedes previous, requires clean file, sets project status, notifies clients.
 2. Files & Approvals UI: versions, downloads, feedback (comment / change request / annotated PDF), history.
 3. Approval UI: deliberate "Approve artwork" → confirmation dialog showing project, filename, version and declaration → calls existing `approve_artwork()`.

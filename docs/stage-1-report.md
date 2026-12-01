@@ -57,6 +57,9 @@ Date: 30 November 2026 · Environment: local Supabase (Postgres 17, Auth, Storag
 * Retention periods (proposal in `privacy-and-compliance.md`), privacy officer name, privacy notice wording.
 * Final logo files and brand colours (placeholder tokens in `src/app/globals.css`).
 
+### Stage 2b — Job Tracker & Xero invoicing (agreed 1 Dec 2026)
+Port of the Job Tracker artifact into an admin-only section; Xero via a free Starter app. See `implementation-plan.md`.
+
 ### Stage 2 (prerequisites now in place)
 Project creation/assignment UI, job request drafting + `submit_job_request()` function with admin notification, TUS resumable uploads with progress, scan/release worker, signed-URL downloads, file listing.
 
