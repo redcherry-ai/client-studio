@@ -199,7 +199,7 @@ describe('approvals received outside the portal, recorded by Red Cherry (decisio
       p_artwork_version_id: versionId,
       p_channel: 'phone',
       p_client_contact_name: 'Jo Bloggs (Marketing Manager)',
-      p_received_at: new Date(Date.now() - 3600_000).toISOString(),
+      p_received_at: new Date(Date.now() - 1000).toISOString(),
       p_evidence_notes: 'Phoned at 2pm, approved v1 as is.',
       p_idempotency_key: randomUUID(),
       ...extra,
@@ -212,8 +212,9 @@ describe('approvals received outside the portal, recorded by Red Cherry (decisio
       channel: 'phone', recorded_by: w.admin.id, approver_id: null, permission_id: null,
       client_contact_name: 'Jo Bloggs (Marketing Manager)', declaration_version: 'recorded-v1', version_number: 1,
     });
+    // Decision B: approving artwork does not change the project status.
     const { data: proj } = await service.from('projects').select('status').eq('id', w.projA2.id).single();
-    expect(proj!.status).toBe('approved');
+    expect(proj!.status).not.toBe('approved');
     const { data: ev } = await service.from('activity_events').select('event_type, client_visible').eq('entity_id', r.data.id);
     expect(ev).toEqual([{ event_type: 'artwork.approval_recorded', client_visible: true }]);
     // Clients on the project can see it was recorded and by which channel.

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { ActionState } from '@/components/form';
 import { requireAdmin } from '@/lib/auth/dal';
 import { kickOutbox } from '@/lib/notifications/kick';
-import { publishError } from '@/lib/proofs';
+import { approvalError, publishError } from '@/lib/proofs';
 import { createClient } from '@/lib/supabase/server';
 import { uuid } from '@/lib/validation';
 
@@ -216,4 +216,65 @@ export async function setFeedbackItemStatusAction(projectId: string, pkgId: stri
   revalidatePath('/admin/feedback');
   revalidatePath(`/projects/${projectId}/proofs/${pkgId}`);
   return { ok: true };
+}
+
+const after = (projectId: string, pkgId: string) => {
+  kickOutbox();
+  refresh(projectId, pkgId);
+  revalidatePath(`/projects/${projectId}/proofs/${pkgId}`);
+  revalidatePath(`/projects/${projectId}`);
+};
+
+/** Decision A: a client approval received by email/phone/in person, recorded and attributed to this administrator. */
+export async function recordApprovalAction(projectId: string, pkgId: string, versionId: string, idempotencyKey: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  if (!ids(projectId, pkgId, versionId, idempotencyKey)) return { message: 'Invalid request.' };
+  const values = Object.fromEntries(['channel', 'contact', 'received_at', 'notes'].map((k) => [k, text(formData, k)]));
+  if (!['email', 'phone', 'in_person', 'other'].includes(values.channel)) return { message: approvalError('approval_channel_required'), values };
+  if (values.contact.length < 2 || values.contact.length > 200) return { message: approvalError('approval_contact_required'), values };
+  const when = new Date(values.received_at);
+  if (!values.received_at || Number.isNaN(when.getTime())) return { message: 'Enter when the approval was received.', values };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('record_artwork_approval', {
+    p_artwork_version_id: versionId, p_channel: values.channel as 'email', p_client_contact_name: values.contact,
+    p_received_at: when.toISOString(), p_evidence_notes: values.notes.slice(0, 5000), p_idempotency_key: idempotencyKey,
+  });
+  if (error) return { message: approvalError(error.message), values };
+  after(projectId, pkgId);
+  redirect(`/admin/projects/${projectId}/proofs/${pkgId}?done=recorded#approvals`);
+}
+
+/** Decisions C and D: Red Cherry's own approval, never a client approval. */
+export async function internalApprovalAction(projectId: string, pkgId: string, versionId: string, declarationVersion: string, idempotencyKey: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  if (!ids(projectId, pkgId, versionId, idempotencyKey)) return { message: 'Invalid request.' };
+  if (formData.get('confirm') !== 'yes') return { message: approvalError('approval_not_confirmed') };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('approve_internally', {
+    p_artwork_version_id: versionId, p_declaration_version: declarationVersion, p_confirmed: true, p_idempotency_key: idempotencyKey,
+  });
+  if (error) return { message: approvalError(error.message) };
+  after(projectId, pkgId);
+  redirect(`/admin/projects/${projectId}/proofs/${pkgId}?done=internal#approvals`);
+}
+
+export async function setLaunchCheckAction(projectId: string, pkgId: string, checkId: string, done: boolean): Promise<ActionState> {
+  await requireAdmin();
+  if (!ids(projectId, pkgId, checkId)) return { message: 'Invalid request.' };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_launch_check', { p_check_id: checkId, p_done: done });
+  if (error) return { message: 'The checklist could not be updated.' };
+  refresh(projectId, pkgId);
+  return { ok: true };
+}
+
+export async function setLaunchStatusAction(projectId: string, pkgId: string, status: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  if (!ids(projectId, pkgId) || !['not_ready', 'ready_for_launch', 'launched'].includes(status)) return { message: 'Invalid request.' };
+  const liveUrl = text(formData, 'live_url');
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_launch_status', { p_package_id: pkgId, p_status: status as 'launched', p_live_url: liveUrl || undefined });
+  if (error) return { message: approvalError(error.message), values: { live_url: liveUrl } };
+  after(projectId, pkgId);
+  return { ok: true, message: status === 'launched' ? 'Marked as launched. The client has been emailed.' : status === 'ready_for_launch' ? 'Marked ready for launch.' : 'Marked not ready.' };
 }

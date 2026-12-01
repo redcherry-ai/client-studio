@@ -77,14 +77,14 @@ isOneToOne: false
                   ]
                 },"approval_declarations": {
                   Row: {
-                    "body": string,"created_at": string,"is_current": boolean,"version": string
+                    "body": string,"created_at": string,"is_current": boolean,"kind": string,"version": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"is_current"?: boolean,"version": string
+                    "body": string,"created_at"?: string,"is_current"?: boolean,"kind": string,"version": string
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"is_current"?: boolean,"version"?: string
+                    "body"?: string,"created_at"?: string,"is_current"?: boolean,"kind"?: string,"version"?: string
                   }
                   Relationships: [
                     
@@ -1261,6 +1261,42 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"approve_internally":
+{ Args: { "p_artwork_version_id": string,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
+              "approval_type": Database["public"]['Enums']["approval_type"],
+"approved_at": string,
+"approver_id": string | null,
+"approver_role": string,
+"artwork_filename": string,
+"artwork_sha256": string | null,
+"artwork_version_id": string,
+"channel": Database["public"]['Enums']["approval_channel"],
+"client_contact_name": string | null,
+"client_contact_user_id": string | null,
+"confirmation": NonNullable<Json>,
+"declaration_text": string,
+"declaration_version": string,
+"evidence_file_id": string | null,
+"evidence_notes": string | null,
+"id": string,
+"idempotency_key": string,
+"organisation_id": string,
+"permission_id": string | null,
+"project_id": string,
+"project_title": string,
+"proof_package_id": string,
+"received_at": string | null,
+"recorded_by": string | null,
+"version_number": number,
+"website_deployment_ref": string | null,
+"website_preview_url": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "artwork_approvals"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "claim_files_for_scan":
 { Args: { "p_limit"?: number }; Returns: {
               "bucket": string,
@@ -1724,6 +1760,53 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "project_files"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_launch_check":
+{ Args: { "p_check_id": string,"p_done": boolean,"p_notes"?: string }; Returns: {
+              "done_at": string | null,
+"done_by": string | null,
+"id": string,
+"is_done": boolean,
+"label": string,
+"notes": string | null,
+"organisation_id": string,
+"proof_package_id": string,
+"sort_order": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "website_launch_checks"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_launch_status":
+{ Args: { "p_live_url"?: string,"p_package_id": string,"p_status": Database["public"]['Enums']["website_launch_status"] }; Returns: {
+              "created_at": string,
+"created_by": string,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"launch_status": Database["public"]['Enums']["website_launch_status"],
+"launched_at": string | null,
+"launched_by": string | null,
+"live_url": string | null,
+"organisation_id": string,
+"project_id": string,
+"proof_type": Database["public"]['Enums']["proof_type"],
+"ready_for_launch_at": string | null,
+"ready_for_launch_by": string | null,
+"staging_credential_secret_id": string | null,
+"staging_origin": string | null,
+"status": Database["public"]['Enums']["proof_status"],
+"title": string,
+"updated_at": string,
+"website_name": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "proof_packages"
         isOneToOne: true
         isSetofReturn: false
       } },

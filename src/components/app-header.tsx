@@ -8,15 +8,15 @@ export function AppHeader({ user, nav }: { user: CurrentUser; nav: Array<{ href:
     <header className="border-b border-line bg-surface/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
         <Link href={user.isAdmin ? '/admin' : '/dashboard'} aria-label="Red Cherry Client Studio home"><Logo compact /></Link>
-        <nav aria-label="Main" className="order-3 flex w-full gap-1 overflow-x-auto text-sm sm:order-2 sm:w-auto">
+        <nav aria-label="Main" className="order-3 flex w-full gap-0.5 overflow-x-auto text-sm lg:order-2 lg:w-auto">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">
+            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="order-2 flex items-center gap-3 text-sm sm:order-3">
-          <Link href="/account" className="hidden max-w-[14rem] truncate text-ink-soft hover:text-cherry-800 sm:block" title={user.email}>
+        <div className="order-2 flex items-center gap-3 text-sm lg:order-3">
+          <Link href="/account" className="hidden max-w-[10rem] truncate text-ink-soft hover:text-cherry-800 sm:block" title={user.email}>
             {name}
           </Link>
           <form action="/auth/signout" method="post">

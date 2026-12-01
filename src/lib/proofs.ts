@@ -12,7 +12,7 @@ export const PROOF_STATUS_LABELS = {
 } as const;
 
 export const REVIEW_STATUS_LABELS = {
-  not_published: 'Not published', awaiting_review: 'Awaiting review', changes_requested: 'Changes requested', approved: 'Approved',
+  not_published: 'Not published', awaiting_review: 'Awaiting client review', changes_requested: 'Changes requested', approved: 'Approved',
 } as const;
 
 export const FILE_ROLE_LABELS = { artwork: 'Artwork', screenshot: 'Screenshot', supporting_pdf: 'Supporting PDF' } as const;
@@ -30,6 +30,7 @@ export type Version = {
 export type ProofPackage = {
   id: string; project_id: string; organisation_id: string; title: string; description: string | null; status: keyof typeof PROOF_STATUS_LABELS;
   proof_type: 'artwork' | 'website_preview'; website_name: string | null; staging_origin: string | null; staging_credential_secret_id?: string | null;
+  launch_status?: 'not_ready' | 'ready_for_launch' | 'launched'; live_url?: string | null;
   current_version_id: string | null; created_at: string; updated_at: string; versions: Version[];
 };
 
@@ -52,7 +53,7 @@ export async function loadPackages(supabase: Supabase, projectId: string): Promi
 export async function loadPackage(supabase: Supabase, packageId: string): Promise<ProofPackage | null> {
   if (!/^[0-9a-f-]{36}$/i.test(packageId)) return null;
   const { data } = await supabase.from('proof_packages')
-    .select(`id, project_id, organisation_id, title, description, status, proof_type, website_name, staging_origin, staging_credential_secret_id, current_version_id, created_at, updated_at, versions:artwork_versions!artwork_versions_package_org_fk(${VERSION_COLUMNS})`)
+    .select(`id, project_id, organisation_id, title, description, status, proof_type, website_name, staging_origin, staging_credential_secret_id, launch_status, live_url, current_version_id, created_at, updated_at, versions:artwork_versions!artwork_versions_package_org_fk(${VERSION_COLUMNS})`)
     .eq('id', packageId).maybeSingle();
   return data ? sortVersions(data as unknown as ProofPackage) : null;
 }
@@ -125,5 +126,50 @@ export function feedbackError(code: string | undefined): string {
     case 'feedback_closed': return 'This feedback has been resolved, so it can no longer be added to.';
     case 'not_authorised': return 'You do not have permission to do this.';
     default: return 'Your feedback could not be sent. Please try again.';
+  }
+}
+
+export type Approval = {
+  id: string; artwork_version_id: string; approval_type: 'client' | 'internal' | 'client_recorded'; version_number: number;
+  approved_at: string; channel: string; client_contact_name: string | null; received_at: string | null; evidence_notes: string | null;
+  declaration_text: string; website_preview_url: string | null; website_deployment_ref: string | null;
+  approver: { full_name: string | null; email: string } | null; recorder: { full_name: string | null; email: string } | null;
+  files: Array<{ file_id: string; original_filename: string; size_bytes: number | null; sha256: string | null }>;
+};
+
+export async function loadApprovals(supabase: Supabase, packageId: string): Promise<Approval[]> {
+  const { data } = await supabase.from('artwork_approvals')
+    .select('id, artwork_version_id, approval_type, version_number, approved_at, channel, client_contact_name, received_at, evidence_notes, declaration_text, website_preview_url, website_deployment_ref, approver:profiles!artwork_approvals_approver_id_fkey(full_name, email), recorder:profiles!artwork_approvals_recorded_by_fkey(full_name, email), files:artwork_approval_files(file_id, original_filename, size_bytes, sha256)')
+    .eq('proof_package_id', packageId).order('approved_at', { ascending: false });
+  return (data ?? []) as unknown as Approval[];
+}
+
+/** The current declaration wording for an approval kind. */
+export async function loadDeclaration(supabase: Supabase, kind: 'client' | 'internal' | 'website_client' | 'website_internal') {
+  const { data } = await supabase.from('approval_declarations').select('version, body').eq('kind', kind).eq('is_current', true).maybeSingle();
+  return data as { version: string; body: string } | null;
+}
+
+export const CHANNEL_LABELS: Record<string, string> = { email: 'Email', phone: 'Phone call', in_person: 'In person', other: 'Other', portal: 'Portal' };
+
+export function approvalError(code: string | undefined): string {
+  switch (code) {
+    case 'approval_blocked_by_change_request': return 'There is an open change request on this version. Red Cherry needs to resolve it (or publish a new version) before it can be approved.';
+    case 'approval_version_not_current': return 'A newer version has been published. Please review and approve the latest version.';
+    case 'approval_not_confirmed': return 'Please tick the confirmation box first.';
+    case 'approval_declaration_outdated': return 'The approval wording has changed. Please reload the page and read it again.';
+    case 'approval_not_authorised': return 'You are not authorised to approve this.';
+    case 'approval_file_not_released': return 'A file is still being security-checked. Please try again shortly.';
+    case 'approval_project_closed': return 'This project is closed.';
+    case 'approval_channel_required': return 'Say how the approval came in.';
+    case 'approval_contact_required': return 'Say who gave the approval.';
+    case 'approval_received_at_invalid': return 'The date received cannot be in the future.';
+    case 'approval_received_before_publication': return 'The approval cannot have been received before this version was published.';
+    case 'website_not_approved': return 'The website must be approved first.';
+    case 'launch_checklist_incomplete': return 'Tick every launch checklist item first.';
+    case 'not_ready_for_launch': return 'Mark the website ready for launch first.';
+    case 'unsafe_live_url': return 'Enter the live address starting with https://';
+    case 'already_launched': return 'The website has already been launched.';
+    default: return 'That could not be done. Please try again.';
   }
 }

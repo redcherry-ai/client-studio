@@ -2,32 +2,37 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
-import { FeedbackList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
+import { ApprovalRecords, FeedbackList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
 import { Badge, Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
 import { ROLE_LABELS, formatDate } from '@/lib/labels';
-import { draftOf, loadFeedback, loadPackage, nextNumber } from '@/lib/proofs';
+import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadPackage, nextNumber } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import {
-  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, GrantApproverForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
+  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, GrantApproverForm, InternalApprovalForm, LaunchChecklist, LaunchStatusForm, RecordApprovalForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
 } from '../forms';
 
 export const metadata: Metadata = { title: 'Proof' };
 
-export default async function AdminProofPage({ params, searchParams }: { params: Promise<{ id: string; pkg: string }>; searchParams: Promise<{ published?: string }> }) {
-  await requireAdmin();
+export default async function AdminProofPage({ params, searchParams }: { params: Promise<{ id: string; pkg: string }>; searchParams: Promise<{ published?: string; done?: string }> }) {
+  const me = await requireAdmin();
   const { id, pkg: pkgId } = await params;
-  const published = Number((await searchParams).published) || null;
+  const sp = await searchParams;
+  const published = Number(sp.published) || null;
+  const done = sp.done === 'recorded' ? 'Client approval recorded. The client has been sent a confirmation.' : sp.done === 'internal' ? 'Red Cherry approval recorded.' : null;
   const supabase = await createClient();
   const pkg = await loadPackage(supabase, pkgId);
   if (!pkg || pkg.project_id !== id) notFound();
   const website = pkg.proof_type === 'website_preview';
 
   const feedbackP = loadFeedback(supabase, pkgId);
+  const approvalsP = loadApprovals(supabase, pkgId);
+  const declP = loadDeclaration(supabase, website ? 'website_internal' : 'internal');
+  const meP = supabase.from('profiles').select('can_approve_internally').eq('id', me.id).single();
   const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
-    supabase.from('projects').select('id, title, reference, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
+    supabase.from('projects').select('id, title, reference, client_signoff_required, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
     supabase.from('organisation_memberships').select('user_id, role, user:profiles!organisation_memberships_user_id_fkey!inner(full_name, email, status)')
       .eq('organisation_id', pkg.organisation_id).eq('status', 'active'),
     supabase.from('project_memberships').select('user_id').eq('project_id', id),
@@ -39,6 +44,13 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   ]);
   if (!project) notFound();
   const feedback = await feedbackP;
+  const [approvals, internalDecl, { data: myProfile }] = await Promise.all([approvalsP, declP, meP]);
+  const current = currentOf(pkg);
+  const clientSignedOff = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type !== 'internal') : false;
+  const internalDone = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type === 'internal') : false;
+  const openChange = current ? feedback.some((f) => f.artwork_version_id === current.id && f.kind === 'change_request' && ['submitted', 'acknowledged', 'in_progress'].includes(f.status)) : false;
+  const launchStatus = pkg.launch_status ?? 'not_ready';
+  const approvable = current && current.status === 'published' && pkg.status !== 'archived';
 
   const assignedIds = new Set((assigned ?? []).map((a) => a.user_id));
   // Everyone who can see this project: the organisation's managers + assigned contributors.
@@ -70,6 +82,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
         description={<span className="inline-flex flex-wrap items-center gap-2"><ProofStatusBadge status={pkg.status} />
           {website && pkg.website_name && <Badge>{pkg.website_name}</Badge>}
           {website && pkg.staging_origin && <span className="text-sm text-ink-soft">Staging: {pkg.staging_origin}</span>}</span>} />
+      {done && <div className="mb-6"><Notice tone="success">{done}</Notice></div>}
       {published && <div className="mb-6"><Notice tone="success">Version {published} published. The client has been emailed.</Notice></div>}
       {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
 
@@ -93,6 +106,25 @@ export default async function AdminProofPage({ params, searchParams }: { params:
                 </div>
                 <PublishForm projectId={id} pkgId={pkgId} versionId={draft.id} idempotencyKey={randomUUID()} nextNumber={n} ready={!reason} reason={reason} />
               </div>
+            )}
+          </Card>
+
+          <Card id="approvals">
+            <CardTitle>Approvals {!project.client_signoff_required && <Badge tone="muted">Client sign-off not required</Badge>}</CardTitle>
+            <ApprovalRecords approvals={approvals} website={website} />
+            {approvable && openChange && (!clientSignedOff || !internalDone) && <p className="mt-3 text-sm text-ink-soft">Version {current!.version_number} has an open change request, so it can’t be approved until that is resolved.</p>}
+            {approvable && !openChange && !clientSignedOff && (
+              <details className="mt-4 rounded-2xl border border-line bg-paper/50 p-4">
+                <summary className="cursor-pointer text-sm font-semibold">Record a client approval received outside the portal</summary>
+                <div className="mt-3"><RecordApprovalForm projectId={id} pkgId={pkgId} versionId={current!.id} versionNumber={current!.version_number ?? 1} idempotencyKey={randomUUID()} /></div>
+              </details>
+            )}
+            {approvable && !openChange && !internalDone && myProfile?.can_approve_internally && internalDecl && (
+              <details className="mt-3 rounded-2xl border border-line bg-paper/50 p-4">
+                <summary className="cursor-pointer text-sm font-semibold">Approve for Red Cherry</summary>
+                <div className="mt-3"><InternalApprovalForm projectId={id} pkgId={pkgId} versionId={current!.id} versionNumber={current!.version_number ?? 1}
+                  declaration={internalDecl} idempotencyKey={randomUUID()} completes={!project.client_signoff_required} /></div>
+              </details>
             )}
           </Card>
 
@@ -150,10 +182,12 @@ export default async function AdminProofPage({ params, searchParams }: { params:
               </Card>
               <Card>
                 <CardTitle>Launch checklist <Badge tone="muted">Red Cherry only</Badge></CardTitle>
-                <ul className="space-y-1 text-sm">
-                  {(checks ?? []).map((c) => <li key={c.id} className="flex gap-2"><span aria-hidden>{c.is_done ? '☑' : '☐'}</span>{c.label}</li>)}
-                </ul>
-                <p className="mt-2 text-xs text-ink-faint">Ticking items and launch readiness arrive with approvals (Milestone 5).</p>
+                <LaunchChecklist projectId={id} pkgId={pkgId} checks={checks ?? []} locked={launchStatus === 'launched'} />
+              </Card>
+              <Card id="launch">
+                <CardTitle>Launch {launchStatus === 'ready_for_launch' && <Badge tone="progress">Ready for launch</Badge>}{launchStatus === 'launched' && <Badge tone="success">Launched</Badge>}</CardTitle>
+                <LaunchStatusForm projectId={id} pkgId={pkgId} status={launchStatus} approved={pkg.status === 'approved'}
+                  checklistDone={(checks ?? []).length > 0 && (checks ?? []).every((c) => c.is_done)} liveUrl={pkg.live_url ?? null} />
               </Card>
             </>
           )}

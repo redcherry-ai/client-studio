@@ -38,6 +38,8 @@ async function org(name, slug) {
 }
 
 const admin = await user('studio-admin@redcherry.test', 'Riley Cherry (Demo Admin)', true);
+// Decision C: the demo administrator may also give Red Cherry internal approvals.
+await db.from('profiles').update({ can_approve_internally: true }).eq('id', admin);
 
 const tui = await org('Tūī Coffee Roasters (Demo)', 'tui-coffee-demo');
 const harbour = await org('Harbour Physio (Demo)', 'harbour-physio-demo');

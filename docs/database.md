@@ -87,3 +87,5 @@ Stage 3 Milestone 2 functions (migration 018, admin only): `create_proof_package
 Stage 3 Milestone 3 functions (migration 019): `submit_artwork_feedback(version, kind, body, items, files, idempotency_key)` — clients with project access only; `add_feedback_amendment(feedback, body)` — author only. Feedback attachments are `feedback`-category uploads, visible to Red Cherry and the project team only (private storage, signed downloads).
 
 Stage 3 Milestone 4 functions (migration 020, admin only): `set_feedback_status(feedback, status)`, `set_feedback_item_status(item, status)`. Both audited (`feedback.status_changed`).
+
+Stage 3 Milestone 5 (migration 021): `approval_declarations.kind` (one current wording per kind); `approve_artwork`, `record_artwork_approval`, `approve_internally`; `set_launch_check`, `set_launch_status`. Direct updates of `website_launch_checks` are revoked (the function records who ticked each item and when). Approving no longer changes the project status (decision B).

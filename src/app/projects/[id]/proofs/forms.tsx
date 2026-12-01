@@ -7,7 +7,7 @@ import { FileIcon } from '@/components/file-icon';
 import { FileUploader } from '@/components/file-uploader';
 import { FormMessage, SubmitButton, type ActionState } from '@/components/form';
 import { Notice, buttonStyles, cn, inputStyles } from '@/components/ui';
-import { addAmendmentAction, revealStagingAction, submitFeedbackAction } from './actions';
+import { addAmendmentAction, approveAction, revealStagingAction, submitFeedbackAction } from './actions';
 
 type Attachment = { id: string; name: string; kind: 'annotated_pdf' | 'supporting'; itemKey?: string };
 type Item = { key: string; target: string; url: string; description: string };
@@ -186,6 +186,27 @@ export function AmendmentForm({ projectId, pkgId, feedbackId }: { projectId: str
       <textarea id={`amend-${feedbackId}`} name="body" rows={2} maxLength={20000} className={inputStyles} placeholder="Something you forgot to mention…" />
       <FormMessage state={state} />
       <SubmitButton variant="secondary" pendingLabel="Sending…">Add</SubmitButton>
+    </form>
+  );
+}
+
+export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, website }: {
+  projectId: string; pkgId: string; versionId: string; versionNumber: number; declaration: { version: string; body: string };
+  idempotencyKey: string; website: boolean;
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(approveAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
+  const [checked, setChecked] = useState(false);
+  if (state?.ok) return <Notice tone="success">{state.message}</Notice>;
+  return (
+    <form action={action} className="space-y-3" data-testid="approve-form">
+      <p className="text-sm">You are a designated approver. Approving confirms {website ? 'this website preview' : 'this artwork'} — <strong>version {versionNumber}</strong> — for the next stage.</p>
+      <blockquote className="rounded-xl bg-paper/70 p-3 text-sm text-ink-soft">{declaration.body}</blockquote>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="confirm" value="yes" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1" />
+        <span>I have reviewed version {versionNumber} and agree with the statement above.</span>
+      </label>
+      <FormMessage state={state} />
+      <SubmitButton pendingLabel="Approving…" className={checked ? '' : 'opacity-60'}>Approve version {versionNumber}</SubmitButton>
     </form>
   );
 }

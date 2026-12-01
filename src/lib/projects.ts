@@ -85,8 +85,16 @@ export function activityText(eventType: string, metadata: unknown): string | nul
       return `Feedback on “${String(md(metadata, 'package_title') ?? '')}” marked ${label}`;
     }
     case 'feedback.amended': return 'The client added to their feedback';
-    case 'artwork.approved': return 'Artwork approved';
-    case 'artwork.approval_recorded': return 'Approval recorded by Red Cherry';
+    case 'artwork.approved': {
+      const t = md(metadata, 'package_title');
+      return t ? `“${String(t)}” version ${String(md(metadata, 'version_number') ?? '')} approved` : 'Artwork approved';
+    }
+    case 'artwork.internal_approval': return `Approved by Red Cherry: “${String(md(metadata, 'package_title') ?? '')}” version ${String(md(metadata, 'version_number') ?? '')}`;
+    case 'website.launch_status': {
+      const to = String(md(metadata, 'to') ?? '');
+      return to === 'launched' ? `Website launched: ${String(md(metadata, 'live_url') ?? '')}` : to === 'ready_for_launch' ? 'Website marked ready for launch' : 'Website marked not ready for launch';
+    }
+    case 'artwork.approval_recorded': return `Client approval${md(metadata, 'package_title') ? ` of “${String(md(metadata, 'package_title'))}”` : ''} recorded by Red Cherry (${String(md(metadata, 'channel') ?? '')})`;
     case 'projects.update': {
       const changes = Object.keys((md(metadata, 'changes') ?? {}) as object).filter((k) => k !== 'status');
       return changes.length ? `Project details updated (${changes.join(', ').replaceAll('_', ' ')})` : null;

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FileIcon } from './file-icon';
-import { Badge, StatusBadge } from './ui';
+import { Badge } from './ui';
 import { formatBytes, formatDate, formatDateTime } from '@/lib/labels';
-import { FEEDBACK_STATUS_LABELS, PROOF_STATUS_LABELS, REVIEW_STATUS_LABELS, currentOf, draftOf, type Feedback, type FeedbackFile, type ProofPackage, type Version } from '@/lib/proofs';
+import { CHANNEL_LABELS, FEEDBACK_STATUS_LABELS, PROOF_STATUS_LABELS, type Approval, REVIEW_STATUS_LABELS, currentOf, draftOf, type Feedback, type FeedbackFile, type ProofPackage, type Version } from '@/lib/proofs';
 
 const proofTone = (s: string) => (s === 'approved' ? 'success' : s === 'draft' || s === 'archived' ? 'muted' : 'attention') as 'success' | 'muted' | 'attention';
 
@@ -80,7 +80,7 @@ export function VersionHistory({ versions, website, admin }: { versions: Version
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <p className="font-semibold">Version {v.version_number}</p>
             {v.status === 'published' ? <Badge tone="progress">Current</Badge> : <Badge tone="muted">{v.status === 'withdrawn' ? 'Withdrawn' : 'Superseded'}</Badge>}
-            <StatusBadge status={v.review_status === 'awaiting_review' ? 'awaiting_client_review' : v.review_status} />
+            <Badge tone={v.review_status === 'approved' ? 'success' : v.review_status === 'changes_requested' || v.review_status === 'awaiting_review' ? 'attention' : 'muted'}>{REVIEW_STATUS_LABELS[v.review_status]}</Badge>
             <span className="text-xs text-ink-faint">
               Published {formatDateTime(v.published_at)}{admin && v.publisher ? ` by ${v.publisher.full_name ?? v.publisher.email}` : ''}
             </span>
@@ -165,5 +165,37 @@ export function FeedbackList({ feedback, versions, amend, controls, itemControls
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Approval records, newest first. Client and Red Cherry approvals are labelled distinctly; records never change. */
+export function ApprovalRecords({ approvals, website }: { approvals: Approval[]; website: boolean }) {
+  if (approvals.length === 0) return <p className="text-sm text-ink-soft">Not approved yet.</p>;
+  return (
+    <ul className="space-y-3">
+      {approvals.map((a) => (
+        <li key={a.id} className="rounded-xl border border-line bg-surface p-4 text-sm" data-testid="approval-record">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <Badge tone={a.approval_type === 'internal' ? 'neutral' : 'success'}>
+              {a.approval_type === 'client' ? 'Client approval' : a.approval_type === 'client_recorded' ? 'Client approval · recorded by Red Cherry' : 'Red Cherry approval'}
+            </Badge>
+            <Badge tone="muted">Version {a.version_number}</Badge>
+          </div>
+          {a.approval_type === 'client' && <p>Approved by <strong>{a.approver?.full_name ?? a.approver?.email}</strong> in the portal, {formatDateTime(a.approved_at)}.</p>}
+          {a.approval_type === 'internal' && <p>Approved for Red Cherry by <strong>{a.approver?.full_name ?? a.approver?.email}</strong>, {formatDateTime(a.approved_at)}.</p>}
+          {a.approval_type === 'client_recorded' && (
+            <p>Received by <strong>{(CHANNEL_LABELS[a.channel] ?? a.channel).toLowerCase()}</strong> from <strong>{a.client_contact_name}</strong> on {formatDateTime(a.received_at)}; recorded by {a.recorder?.full_name ?? a.recorder?.email} on {formatDateTime(a.approved_at)}.
+              {a.evidence_notes && <span className="mt-1 block text-ink-soft">“{a.evidence_notes}”</span>}</p>
+          )}
+          {website && a.website_deployment_ref && <p className="mt-1 text-xs text-ink-soft">Preview {a.website_preview_url} · deployment {a.website_deployment_ref}</p>}
+          {a.files.length > 0 && (
+            <details className="mt-2 text-xs text-ink-soft"><summary className="cursor-pointer">Approved files ({a.files.length})</summary>
+              <ul className="mt-1 space-y-0.5">{a.files.map((f) => <li key={f.file_id} className="break-all">{f.original_filename} · {formatBytes(f.size_bytes)}{f.sha256 ? ` · SHA-256 ${f.sha256.slice(0, 16)}…` : ''}</li>)}</ul>
+            </details>
+          )}
+          <details className="mt-1 text-xs text-ink-faint"><summary className="cursor-pointer">Declaration</summary><p className="mt-1 whitespace-pre-wrap">{a.declaration_text}</p></details>
+        </li>
+      ))}
+    </ul>
   );
 }

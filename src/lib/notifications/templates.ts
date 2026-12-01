@@ -42,16 +42,17 @@ export function invitationEmail(p: { organisationName: string; role: string; lin
 }
 
 export function adminArtworkApprovedEmail(p: {
-  projectTitle: string; projectReference: string; versionNumber: number; link: string;
+  projectTitle: string; projectReference: string; versionNumber: number; link: string; packageTitle?: string; approverName?: string;
 }): RenderedEmail {
+  const what = p.packageTitle ? `“${p.packageTitle}” version ${p.versionNumber}` : `Artwork version ${p.versionNumber}`;
   const lines = [
-    `Artwork version ${p.versionNumber} for ${p.projectTitle} (${p.projectReference}) has been formally approved by a designated client approver.`,
-    'Sign in to view the approval record, including the approver, timestamp and declaration.',
+    `${what} for ${p.projectTitle} (${p.projectReference}) has been formally approved by ${p.approverName ? `${p.approverName}, ` : ''}a designated client approver.`,
+    'Sign in to view the approval record, including the approver, timestamp, declaration and the exact files approved.',
   ];
   return {
-    subject: `Approved: ${p.projectTitle} v${p.versionNumber} (${p.projectReference})`,
+    subject: `Approved: ${p.packageTitle ? `${p.packageTitle} — ` : ''}${p.projectTitle} v${p.versionNumber} (${p.projectReference})`,
     text: `${lines.join('\n\n')}\n\n${p.link}\n`,
-    html: layout('Artwork approved', lines, { label: 'View in portal', href: p.link }),
+    html: layout('Artwork approved', lines, { label: 'View the approval', href: p.link }),
   };
 }
 
@@ -182,6 +183,23 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         { label: 'Read the feedback', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#feedback` : `${adminProject}#proofs` },
       );
     }
+    case 'client_approval_confirmed': {
+      const pkg = str(p.package_title, 'Your proof');
+      const website = p.proof_type === 'website_preview';
+      return actionEmail(`Approved: ${pkg} — ${title}`, website ? 'Website preview approved' : 'Artwork approved', [
+        p.recorded
+          ? `Red Cherry has recorded your approval of “${pkg}” version ${num(p.version_number)} on the project “${title}”, as given to us outside the portal.`
+          : p.internal
+            ? `Red Cherry has approved “${pkg}” version ${num(p.version_number)} on the project “${title}”.`
+            : `“${pkg}” version ${num(p.version_number)} on the project “${title}” has been approved. Thank you!`,
+        'The approval record — who approved, when, and the exact files — is kept in the portal.',
+      ], { label: 'View the approval', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : project });
+    }
+    case 'client_website_launched':
+      return actionEmail(`Your website is live: ${str(p.package_title, 'Website')} — ${title}`, 'Your website is live', [
+        `“${str(p.package_title, 'Your website')}” for the project “${title}” has been launched.`,
+        p.live_url ? `It is now live at ${str(p.live_url)}` : '',
+      ], { label: 'Open the project', href: project });
     default:
       return null;
   }

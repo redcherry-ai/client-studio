@@ -5,11 +5,11 @@ import { useActionState, useState, useTransition } from 'react';
 import { FileIcon } from '@/components/file-icon';
 import { FileUploader } from '@/components/file-uploader';
 import { FormMessage, SubmitButton, type ActionState } from '@/components/form';
-import { Badge, Field, SelectField, buttonStyles, cn, inputStyles } from '@/components/ui';
+import { Badge, Field, Notice, SelectField, buttonStyles, cn, inputStyles } from '@/components/ui';
 import { formatBytes } from '@/lib/labels';
 import {
   addVersionFileAction, addWebsitePageAction, createPackageAction, grantPackageApproverAction, publishAction,
-  removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction,
+  internalApprovalAction, recordApprovalAction, removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setLaunchCheckAction, setLaunchStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction,
 } from './actions';
 
 type Person = { id: string; name: string; role: string };
@@ -232,5 +232,102 @@ export function FeedbackStatusButtons({ projectId, pkgId, feedbackId, itemId, st
       ))}
       {error && <span className="text-xs text-cherry-700">{error}</span>}
     </span>
+  );
+}
+
+export function RecordApprovalForm({ projectId, pkgId, versionId, versionNumber, idempotencyKey }: {
+  projectId: string; pkgId: string; versionId: string; versionNumber: number; idempotencyKey: string;
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(recordApprovalAction.bind(null, projectId, pkgId, versionId, idempotencyKey), null);
+  const [iso, setIso] = useState('');
+  if (state?.ok) return <Notice tone="success">{state.message}</Notice>;
+  const v = state?.values ?? {};
+  return (
+    <form action={action} className="space-y-3" data-testid="record-approval-form">
+      <p className="text-sm text-ink-soft">For an approval of version {versionNumber} the client gave outside the portal. It is recorded in your name and shown to the client as recorded by Red Cherry.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SelectField label="How did it come in?" name="channel" defaultValue={v.channel ?? 'email'}>
+          <option value="email">Email</option><option value="phone">Phone call</option><option value="in_person">In person</option><option value="other">Other</option>
+        </SelectField>
+        <Field id="approval-contact" label="From whom (name and role)" name="contact" defaultValue={v.contact} maxLength={200} required />
+        <div>
+          <label htmlFor="approval-received" className="mb-1.5 block text-sm font-medium">Received</label>
+          <input id="approval-received" type="datetime-local" required className={inputStyles} onChange={(e) => setIso(e.target.value ? new Date(e.target.value).toISOString() : '')} />
+          <input type="hidden" name="received_at" value={iso} />
+        </div>
+        <Field id="approval-notes" label="Evidence / notes" name="notes" defaultValue={v.notes} maxLength={5000} placeholder="e.g. Email from Mere, 2:14pm: “All good, go ahead”" />
+      </div>
+      <FormMessage state={state} />
+      <SubmitButton variant="secondary" pendingLabel="Recording…">Record client approval</SubmitButton>
+    </form>
+  );
+}
+
+export function InternalApprovalForm({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, completes }: {
+  projectId: string; pkgId: string; versionId: string; versionNumber: number; declaration: { version: string; body: string }; idempotencyKey: string; completes: boolean;
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(internalApprovalAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
+  if (state?.ok) return <Notice tone="success">{state.message}</Notice>;
+  return (
+    <form action={action} className="space-y-3" data-testid="internal-approval-form">
+      <p className="text-sm text-ink-soft">{completes ? 'This project does not need client sign-off, so your approval completes the proof.' : 'This project needs client sign-off. Your approval is recorded separately and does not replace the client’s.'}</p>
+      <blockquote className="rounded-xl bg-paper/70 p-3 text-sm text-ink-soft">{declaration.body}</blockquote>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" value="yes" className="mt-1" /><span>I approve version {versionNumber} on behalf of Red Cherry.</span></label>
+      <FormMessage state={state} />
+      <SubmitButton variant="secondary" pendingLabel="Approving…">Approve for Red Cherry</SubmitButton>
+    </form>
+  );
+}
+
+export function LaunchChecklist({ projectId, pkgId, checks, locked }: { projectId: string; pkgId: string; checks: Array<{ id: string; label: string; is_done: boolean }>; locked: boolean }) {
+  const router = useRouter();
+  const [, start] = useTransition();
+  const [done, setDone] = useState<Record<string, boolean>>(() => Object.fromEntries(checks.map((c) => [c.id, c.is_done])));
+  const [error, setError] = useState<string | null>(null);
+  const toggle = (id: string, value: boolean) => {
+    setDone((d) => ({ ...d, [id]: value })); // show the tick at once; revert if saving fails
+    start(async () => {
+      const r = await setLaunchCheckAction(projectId, pkgId, id, value);
+      if (!r?.ok) { setDone((d) => ({ ...d, [id]: !value })); setError(r?.message ?? 'Not saved.'); } else setError(null);
+      router.refresh();
+    });
+  };
+  return (
+    <>
+      <ul className="space-y-1 text-sm" data-testid="launch-checklist">
+        {checks.map((c) => (
+          <li key={c.id}>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={done[c.id] ?? c.is_done} disabled={locked} className="mt-1" onChange={(e) => toggle(c.id, e.target.checked)} />
+              {c.label}
+            </label>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="mt-2 text-xs text-cherry-700">{error}</p>}
+    </>
+  );
+}
+
+export function LaunchStatusForm({ projectId, pkgId, status, approved, checklistDone, liveUrl }: {
+  projectId: string; pkgId: string; status: 'not_ready' | 'ready_for_launch' | 'launched'; approved: boolean; checklistDone: boolean; liveUrl: string | null;
+}) {
+  const next = status === 'not_ready' ? 'ready_for_launch' : 'launched';
+  const [state, action] = useActionState<ActionState, FormData>(setLaunchStatusAction.bind(null, projectId, pkgId, next), null);
+  const [undoState, undo] = useActionState<ActionState, FormData>(setLaunchStatusAction.bind(null, projectId, pkgId, 'not_ready'), null);
+  if (status === 'launched') return <p className="text-sm">Live at <a href={liveUrl ?? '#'} target="_blank" rel="noopener noreferrer" className="text-cherry-700 hover:underline">{liveUrl}</a></p>;
+  return (
+    <div className="space-y-3">
+      {status === 'not_ready' && !approved && <p className="text-sm text-ink-soft">Launch readiness opens once the website is approved.</p>}
+      {status === 'not_ready' && approved && !checklistDone && <p className="text-sm text-ink-soft">Tick every checklist item to mark it ready for launch.</p>}
+      <form action={action} className="space-y-2" data-testid="launch-form">
+        {status === 'ready_for_launch' && <Field id="live-url" label="Live address" name="live_url" type="url" placeholder="https://www.example.co.nz" defaultValue={state?.values?.live_url} required />}
+        <FormMessage state={state} />
+        {(status === 'ready_for_launch' || (approved && checklistDone)) && (
+          <SubmitButton variant={status === 'ready_for_launch' ? 'primary' : 'secondary'} pendingLabel="Saving…">{status === 'ready_for_launch' ? 'Mark as launched' : 'Mark ready for launch'}</SubmitButton>
+        )}
+      </form>
+      {status === 'ready_for_launch' && <form action={undo}><FormMessage state={undoState} /><button className={cn(buttonStyles.ghost, 'px-2 py-1 text-xs')}>Not ready after all</button></form>}
+    </div>
   );
 }

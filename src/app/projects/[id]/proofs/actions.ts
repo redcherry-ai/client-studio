@@ -1,11 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import type { ActionState } from '@/components/form';
 import { requireUser } from '@/lib/auth/dal';
 import { kickOutbox } from '@/lib/notifications/kick';
-import { feedbackError } from '@/lib/proofs';
+import { approvalError, feedbackError } from '@/lib/proofs';
 import { createClient } from '@/lib/supabase/server';
 import { uuid } from '@/lib/validation';
 
@@ -70,4 +71,20 @@ export async function revealStagingAction(pkgId: string): Promise<{ username?: s
   const row = (data as Array<{ username: string; password: string }> | null)?.[0];
   if (error || !row) return { message: 'The staging login is not available.' };
   return { username: row.username, password: row.password };
+}
+
+/** Formal client approval of the exact version shown. The confirmation box must be ticked; retries are idempotent. */
+export async function approveAction(projectId: string, pkgId: string, versionId: string, declarationVersion: string, idempotencyKey: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (user.isAdmin) return { message: approvalError('approval_not_authorised') };
+  if (![projectId, pkgId, versionId, idempotencyKey].every((v) => uuid.safeParse(v).success) || declarationVersion.length > 50) return { message: 'Invalid request.' };
+  if (formData.get('confirm') !== 'yes') return { message: approvalError('approval_not_confirmed') };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('approve_artwork', {
+    p_artwork_version_id: versionId, p_declaration_version: declarationVersion, p_confirmed: true, p_idempotency_key: idempotencyKey,
+  });
+  if (error) return { message: approvalError(error.message) };
+  kickOutbox();
+  refresh(projectId, pkgId);
+  redirect(`/projects/${projectId}/proofs/${pkgId}?approved=1#approval`);
 }

@@ -2,36 +2,44 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { PortalFrame } from '@/components/portal-frame';
-import { FeedbackList, ProofStatusBadge, VersionDetails, VersionHistory } from '@/components/proofs';
+import { randomUUID } from 'node:crypto';
+import { ApprovalRecords, FeedbackList, ProofStatusBadge, VersionDetails, VersionHistory } from '@/components/proofs';
 import { Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireUser } from '@/lib/auth/dal';
-import { formatDate, formatDateTime } from '@/lib/labels';
-import { currentOf, loadFeedback, loadPackage } from '@/lib/proofs';
+import { formatDateTime } from '@/lib/labels';
+import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadPackage } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
-import { AmendmentForm, FeedbackForm, StagingLogin } from '../forms';
+import { AmendmentForm, ApprovePanel, FeedbackForm, StagingLogin } from '../forms';
 
 export const metadata: Metadata = { title: 'Review' };
 
-export default async function ReviewPage({ params }: { params: Promise<{ id: string; pkg: string }> }) {
+export default async function ReviewPage({ params, searchParams }: { params: Promise<{ id: string; pkg: string }>; searchParams: Promise<{ approved?: string }> }) {
   const user = await requireUser();
   const { id, pkg: pkgId } = await params;
   if (user.isAdmin) redirect(`/admin/projects/${id}/proofs/${pkgId}`);
+  const justApproved = (await searchParams).approved === '1';
   const supabase = await createClient();
   const pkg = await loadPackage(supabase, pkgId); // RLS: drafts and other organisations' proofs are invisible
   if (!pkg || pkg.project_id !== id) notFound();
   const website = pkg.proof_type === 'website_preview';
 
-  const [{ data: project }, feedback, { data: pages }] = await Promise.all([
+  const [{ data: project }, feedback, { data: pages }, approvals, declaration, { data: perms }] = await Promise.all([
     supabase.from('projects').select('id, title, reference, status, organisation:organisations!inner(name)').eq('id', id).single(),
     loadFeedback(supabase, pkgId),
     website ? supabase.from('website_pages').select('id, title, path').eq('proof_package_id', pkgId).is('archived_at', null).order('sort_order')
       : Promise.resolve({ data: [] as { id: string; title: string; path: string }[] }),
+    loadApprovals(supabase, pkgId),
+    loadDeclaration(supabase, website ? 'website_client' : 'client'),
+    supabase.from('artwork_approval_permissions').select('project_id, proof_package_id').eq('user_id', user.id).is('revoked_at', null),
   ]);
   if (!project) notFound();
   const current = currentOf(pkg);
   const closedProject = ['archived', 'declined'].includes(project.status);
   const open = current && current.review_status !== 'approved' && !['approved', 'archived'].includes(pkg.status) && !closedProject;
+  const canApprove = (perms ?? []).some((p) => (p.project_id === null || p.project_id === id) && (p.proof_package_id === null || p.proof_package_id === pkgId));
+  const signedOff = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type !== 'internal') : false;
+  const blocked = current ? feedback.some((f) => f.artwork_version_id === current.id && f.kind === 'change_request' && ['submitted', 'acknowledged', 'in_progress'].includes(f.status)) : false;
   const myOpen = (f: { status: string }) => !['resolved', 'superseded'].includes(f.status);
 
   return (
@@ -46,7 +54,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         <div className="space-y-6">
           {current && (
             <Card id="current">
-              <CardTitle>Version {current.version_number}{current.requested_review_date && open ? <span className="ml-2 text-sm font-normal text-ink-soft">· feedback requested by {formatDate(current.requested_review_date)}</span> : null}</CardTitle>
+              <CardTitle>Version {current.version_number}</CardTitle>
               {website && current.preview_url && (
                 <div className="mb-4 space-y-3">
                   <a href={current.preview_url} target="_blank" rel="noopener noreferrer nofollow" referrerPolicy="no-referrer" className={buttonStyles.primary}>Open the website preview ↗</a>
@@ -55,6 +63,20 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                 </div>
               )}
               <VersionDetails v={{ ...current, preview_url: null }} website={website} />
+            </Card>
+          )}
+
+          {current && (
+            <Card id="approval">
+              <CardTitle>Approval</CardTitle>
+              {justApproved && signedOff && <div className="mb-4"><Notice tone="success">Approved. Thank you — Red Cherry has been told.</Notice></div>}
+              {signedOff || approvals.length > 0 ? <div className="mb-4"><ApprovalRecords approvals={approvals} website={website} /></div> : null}
+              {!signedOff && open && (
+                !canApprove ? <p className="text-sm text-ink-soft">A designated approver from your organisation can approve this version once everyone is happy with it.</p>
+                : blocked ? <Notice>There is an open change request on version {current.version_number}. Red Cherry will resolve it or send a new version before it can be approved.</Notice>
+                : declaration ? <ApprovePanel projectId={id} pkgId={pkgId} versionId={current.id} versionNumber={current.version_number ?? 1} declaration={declaration} idempotencyKey={randomUUID()} website={website} />
+                : null
+              )}
             </Card>
           )}
 

@@ -75,7 +75,11 @@ async function render(row: OutboxRow): Promise<RenderedEmail> {
         projectTitle: String(row.payload.project_title ?? 'Project'),
         projectReference: String(row.payload.project_reference ?? ''),
         versionNumber: Number(row.payload.version_number ?? 0),
-        link: `${APP_URL}/admin`,
+        packageTitle: row.payload.package_title ? String(row.payload.package_title) : undefined,
+        approverName: row.payload.approver_name ? String(row.payload.approver_name) : undefined,
+        link: row.payload.proof_package_id && row.payload.project_id
+          ? `${APP_URL}/admin/projects/${String(row.payload.project_id)}/proofs/${String(row.payload.proof_package_id)}#approvals`
+          : `${APP_URL}/admin`,
       });
     default: {
       const event = renderEventEmail(row.template, row.payload, APP_URL);
