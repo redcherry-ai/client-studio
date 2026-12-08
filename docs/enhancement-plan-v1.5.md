@@ -77,7 +77,7 @@ Covers the *Consolidated Enhancement Specification v1.5* (13 approved enhancemen
 | **E4b ✅** (12 Dec: 5 new API tests, 458 total pass; 1 new browser journey; 64 of 65 browser tests passed in the full run and the onboarding journey passed on re-run after a test-wording fix) | Onboarding checklists | Optional items never block jobs; uploads land in the Brand Hub; private |
 | **E4c ✅** (12 Dec: 5 new API tests, 464 total pass; 1 new browser journey, 66 browser tests pass) | Storage dashboard and warnings | Reused files counted once; source of figures shown; threshold emails not repeated; approval evidence never offered for deletion |
 | **E4d ✅** (12 Dec: 9 new API tests, 475 total pass; 1 new browser journey. Full browser run: 64 passed, 1 failed on an ambiguous link in the older briefing-templates test, which skipped its 2 follow-on tests; that test was fixed and its 3 tests pass on re-run) | Review reminders | No duplicates; stop on completion or supersession; paused projects and revoked users skipped; internal approval doesn't stop client reminders; history visible |
-| **E4e** | Bulk downloads | File-by-file authorisation; internal files never in client bundles; limits and fallbacks; temporary files cleaned |
+| **E4e ✅ (browser ZIPs; background bundles need the worker server, F6)** (12 Dec: 5 unit + 4 API tests, 484 total pass; 1 new browser journey, 68 browser tests pass) | Bulk downloads | File-by-file authorisation; internal files never in client bundles; limits and fallbacks; temporary files cleaned |
 | **E5** | Integration and regression, desktop and phone usability, completion report (§25) | Spec §24 definition of completion, item by item |
 
 ## Decisions (F1–F6 agreed 8 Dec 2026)

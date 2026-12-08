@@ -271,3 +271,20 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
 * **Sending by hand:** `send_review_reminder_now(package)` (administrators only) works even while scheduled reminders are paused. It is refused if the proof isn't awaiting review, the project is paused, or a manual reminder went out in the last hour.
 * **History:** `proof_reminders` is append-only (no update, delete or truncate, even for the service role). Only administrators can read it (RLS). It appears on the admin proof page, and each send is logged as `proof.reminder_sent`.
 * Fixed while adding this: email dates such as "feedback requested by" showed the following day during NZ daylight time. They are now formatted as calendar dates.
+
+## Enhancement E4e — bulk downloads (no migration)
+* **Download all as ZIP** appears on a project's files when the person can download two or more files. Clients and Red Cherry both have it.
+* `POST /api/projects/:id/bundle {fileIds}` (`src/lib/files/bundle.ts`) checks **every file one by one**:
+  * The rows are looked up **as the user** (RLS), so files from another organisation or project, unreleased files and anything not shared with them simply don't exist for them.
+  * On top of that, a client bundle never includes a Red Cherry working file or an unshared file, even if a row were visible.
+  * Only scanned, released files (`available` + `clean`) are included. Red Cherry's own bundles may include internal files.
+  * Each included file gets a 10-minute signed link and is recorded through `record_file_download` (`file.downloaded` in the audit log), exactly like a single download.
+* The **browser** fetches the signed links and builds the ZIP with `fflate`, storing the files without recompressing them.
+  * The ZIP includes `MANIFEST.txt`, listing the project, the part number and each file's name, size and SHA-256.
+  * Repeated names are renamed ("name (2).pdf"), and path characters are removed.
+  * No file bytes pass through or are stored by the portal. The temporary in-browser copy is released 30 seconds after the save starts.
+* **Limits:**
+  * Each ZIP holds at most 500 MB or 200 files; larger selections are split into numbered parts.
+  * One request covers at most 2 GB or 500 files. Beyond that the person is asked to choose fewer files.
+  * If the browser cannot build the ZIP (for example, low memory on an older phone), it offers the files one by one instead.
+* **Not built yet (needs the worker server, decision F6):** background ZIPs prepared on the server for very large selections, with an emailed link. Until the worker is deployed, the browser method above is the only bulk download.

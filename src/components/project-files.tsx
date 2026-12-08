@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { setFileVisibilityAction } from '@/app/projects/actions';
 import { formatBytes, formatDateTime } from '@/lib/labels';
 import type { ProjectFile } from '@/lib/projects';
+import { BundleDownload } from './bundle-download';
 import { FileIcon } from './file-icon';
 import { FileUploader } from './file-uploader';
 import { RemoveFileButton } from './remove-file-button';
@@ -38,6 +39,7 @@ export function ProjectFiles({ projectId, files, admin, currentUserId, maxMb, ca
     <div className="space-y-6">
       {error && <p className="text-sm text-cherry-700">{error}</p>}
       {groups.length === 0 && <p className="text-sm text-ink-soft">No files yet.</p>}
+      <BundleDownload projectId={projectId} fileIds={files.filter((f) => f.status === 'available').map((f) => f.id)} />
       {groups.map((g) => (
         <section key={g.c}>
           <h3 className="mb-2 text-sm font-semibold text-ink-soft">{LABELS[g.c] ?? g.c} <span className="font-normal text-ink-faint">({g.items.length})</span></h3>
