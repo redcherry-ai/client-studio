@@ -210,6 +210,9 @@ export function ApprovalRecords({ approvals, website }: { approvals: Approval[];
           )}
           {(a.checklist ?? []).map((c, i) => <ChecklistAnswers key={i} name={c.version?.name ?? 'Checklist'} version={c.version?.version_number ?? 1} responses={c.responses} />)}
           <details className="mt-1 text-xs text-ink-faint"><summary className="cursor-pointer">Declaration</summary><p className="mt-1 whitespace-pre-wrap">{a.declaration_text}</p></details>
+          <a href={`/api/approvals/${a.id}/certificate`} className="mt-2 inline-block text-xs font-medium text-cherry-700 hover:underline" data-testid="certificate-link">
+            {a.approval_type === 'internal' ? 'Download internal approval record (PDF)' : 'Download approval certificate (PDF)'}
+          </a>
         </li>
       ))}
     </ul>

@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   // per-user and tenant-scoped, so nothing should be cached across requests.
   cacheComponents: false,
   poweredByHeader: false,
+  // The certificate fonts are read at runtime; make sure deployments include them.
+  outputFileTracingIncludes: { '/api/approvals/[id]/certificate': ['./assets/fonts/**'] },
   turbopack: {
     rules: {
       '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' },

@@ -185,3 +185,15 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * Existing proof PDFs are picked up automatically.
 * **Serving:** `/api/files/:id/preview?page=N` checks the file as the user (RLS) and redirects to a 5-minute signed link. Clients never read storage directly.
 * **Deployment note:** the worker image now installs `poppler-utils`, and page previews run wherever the scan worker runs. The production worker host is not provisioned yet (infrastructure note 2), so PDF previews have been tested locally only. The updated worker image has not been rebuilt here; that happens at deployment. While a PDF has no preview yet, the page says so and offers the download.
+
+## Enhancement E3e — approval certificates (migration 036)
+* No new table: a certificate is generated on demand from the immutable `artwork_approvals` record (with its approved files, checklist responses and declaration), so it always matches the record.
+* `GET /api/approvals/:id/certificate`:
+  * Loads the record **as the viewer**. RLS decides (administrators, or members with access to the project); anyone else gets 404, and signed-out visitors are sent to sign in.
+  * Streams the PDF as a download with `Cache-Control: no-store`. Nothing is stored and there is no public link.
+* `record_certificate_download(approval)` logs `approval.certificate_downloaded` (Red Cherry only) for every download, and refuses records the caller cannot see.
+* **Content:**
+  * Distinct titles: client approval, client approval recorded by Red Cherry (with channel, contact, received time and evidence), website approval (with the exact preview address and deployment reference), and Red Cherry internal approval, which states that it is not client approval.
+  * Times are shown in New Zealand time with the UTC instant.
+  * Includes the full SHA-256 checksums of the approved files, the checklist answers with N/A reasons, the declaration and its wording version, the certificate ID (the approval ID) and a SHA-256 *record fingerprint* of the certificate's contents.
+* Built with `pdf-lib` and `@pdf-lib/fontkit`, using the embedded DejaVu Sans font (free licence in `assets/fonts/`) so te reo Māori macrons print correctly.

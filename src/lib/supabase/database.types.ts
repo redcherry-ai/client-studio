@@ -2689,6 +2689,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"record_certificate_download":
+{ Args: { "p_approval_id": string }; Returns: undefined
+                           },
 "record_file_download":
 { Args: { "p_file_id": string }; Returns: boolean
                            },

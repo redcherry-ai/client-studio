@@ -94,6 +94,7 @@ export function activityText(eventType: string, metadata: unknown): string | nul
     }
     case 'concepts.developed': return `Concept ${String(md(metadata, 'concept_label') ?? '')} developed into an artwork proof`;
     case 'feedback.diagnostics_corrected': return `Device details corrected on feedback for “${String(md(metadata, 'package_title') ?? '')}”`;
+    case 'approval.certificate_downloaded': return `Approval certificate downloaded (version ${String(md(metadata, 'version_number') ?? '')})`;
     case 'feedback.amended': return 'The client added to their feedback';
     case 'artwork.approved': {
       const t = md(metadata, 'package_title');
