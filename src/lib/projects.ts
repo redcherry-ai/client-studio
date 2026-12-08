@@ -97,6 +97,9 @@ export function activityText(eventType: string, metadata: unknown): string | nul
     case 'approval.certificate_downloaded': return `Approval certificate downloaded (version ${String(md(metadata, 'version_number') ?? '')})`;
     case 'storage.threshold_reached': return `Storage passed the ${String(md(metadata, 'threshold') ?? '')}% warning level`;
     case 'storage.allowance_changed': return 'Storage allowance changed';
+    case 'proof.reminder_sent': return md(metadata, 'kind') === 'manual' ? 'Review reminder sent by Red Cherry' : 'Review reminder sent';
+    case 'reminders.defaults_changed': return 'Review reminder defaults changed';
+    case 'reminders.proof_changed': return 'Review reminder settings changed for a proof';
     case 'onboarding.assigned': return `Getting-started checklist added: “${String(md(metadata, 'name') ?? '')}”`;
     case 'onboarding.completed': return `Getting-started checklist completed: “${String(md(metadata, 'name') ?? '')}”`;
     case 'onboarding.task_done': return `Onboarding item done: ${String(md(metadata, 'title') ?? '')}`;

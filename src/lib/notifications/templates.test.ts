@@ -66,6 +66,19 @@ describe('Stage 2 event templates', () => {
     expect(e!.text).toContain('https://s/admin/storage');
     expect(e!.text).toContain('Nothing is deleted automatically');
   });
+  it('review reminders link to the proof, give the date, and only approvers are asked to approve', () => {
+    const base = { project_title: 'Café signage', project_id: 'p1', proof_package_id: 'k1', package_title: 'Menu board', version_number: 2, requested_review_date: '2026-12-01', days_overdue: 3 };
+    const a = renderEventEmail('client_approval_reminder', base, 'https://s')!;
+    const r = renderEventEmail('client_review_reminder', base, 'https://s')!;
+    expect(a.subject).toBe('Reminder: Menu board v2 is waiting for your approval or changes (Café signage)');
+    expect(r.subject).toBe('Reminder: Menu board v2 is waiting for your feedback (Café signage)');
+    expect(a.text).toContain('https://s/projects/p1/proofs/k1');
+    expect(a.text).toContain('3 days past the requested date');
+    expect(a.text).toContain('1 Dec 2026');   // a calendar date never shifts a day (NZ daylight time is UTC+13)
+    expect(renderEventEmail('client_proof_ready', { project_id: 'p1', proof_package_id: 'k1', version_number: 1, requested_review_date: '2026-12-31' }, 'https://s')!.text).toContain('31 Dec 2026');
+    expect(r.text).not.toContain('you can approve it');
+    expect(renderEventEmail('client_review_reminder', { ...base, package_title: '<b>x</b>' }, 'https://s')!.html).not.toContain('<b>x</b>');
+  });
   it('unknown templates fall back to the generic email', () => expect(renderEventEmail('nope', {}, 'https://s')).toBeNull());
   it('proof emails say which version, never attach artwork, and link to the proofs section', () => {
     const e = renderEventEmail('client_proof_revised', { project_title: 'Café signage', project_id: 'p1', package_title: 'Menu board', version_number: 3, proof_type: 'artwork' }, 'https://s');

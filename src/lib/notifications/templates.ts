@@ -66,9 +66,10 @@ const nzDateTime = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : `${d.toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })} (NZ time)`;
 };
+/** A calendar date (YYYY-MM-DD) as written, e.g. "1 Dec 2026". Formatted in UTC so it never shifts a day. */
 const nzDate = (iso: string) => {
-  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric' });
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-NZ', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 const METHOD: Record<string, string> = { written: 'Written brief', moodboard: 'Visual mood board', both: 'Written brief + mood board' };
@@ -138,6 +139,24 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         str(p.summary) ? `Client's note: ${str(p.summary)}` : '',
         'Changed and new items are highlighted on the board. This does not change any status or approval.',
       ], { label: 'View the mood board', href: p.project_id ? `${adminProject}#moodboard` : `${adminRequest}#moodboard` });
+    case 'client_review_reminder':
+    case 'client_approval_reminder': {
+      const website = p.proof_type === 'website_preview';
+      const pkg = str(p.package_title, website ? 'Website' : 'Artwork');
+      const approve = template === 'client_approval_reminder';
+      const late = num(p.days_overdue);
+      const when = p.requested_review_date ? `Red Cherry asked for ${approve ? 'a decision' : 'feedback'} by ${nzDate(str(p.requested_review_date))}` : '';
+      return actionEmail(
+        `Reminder: ${pkg} v${num(p.version_number)} is waiting for your ${approve ? 'approval or changes' : 'feedback'} (${title})`,
+        approve ? 'Waiting for your approval' : 'Waiting for your feedback', [
+          `Version ${num(p.version_number)} of “${pkg}” for the project “${title}” is still waiting${late > 0 ? ` (${late} day${late === 1 ? '' : 's'} past the requested date)` : ''}.`,
+          when ? `${when}.` : '',
+          approve
+            ? 'You are a designated approver, so you can approve it or ask for changes in the portal.'
+            : 'You can leave comments or ask for changes in the portal. A designated approver at your organisation gives the final approval.',
+          'If you have already replied, or someone else is handling it, you can ignore this email.',
+        ], { label: approve ? 'Review and approve' : 'Review the proof', href: `${project}/proofs/${str(p.proof_package_id)}` });
+    }
     case 'client_proof_ready':
     case 'client_proof_revised': {
       const website = p.proof_type === 'website_preview';

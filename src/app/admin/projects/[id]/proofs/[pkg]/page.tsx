@@ -6,13 +6,15 @@ import { randomUUID } from 'node:crypto';
 import { ApprovalRecords, FeedbackList, FinalFilesList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
 import { Badge, Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
-import { ROLE_LABELS, formatDate } from '@/lib/labels';
+import { ROLE_LABELS, formatDate, formatDateTime } from '@/lib/labels';
 import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, nextNumber } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { PromoteFileForm } from '@/components/brand-hub-client';
 import { BriefAnswersView } from '@/components/brief-answers';
 import type { BriefField } from '@/lib/brief';
 import { createClient } from '@/lib/supabase/server';
+import { OUTCOME_LABELS, describeSteps, loadReminders } from '@/lib/reminders';
+import { ProofRemindersForm, SendReminderButton } from '@/components/reminder-forms';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import { AdminConceptMain } from './concept-main';
 import {
@@ -55,6 +57,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   if (!project) notFound();
   const feedback = await feedbackP;
   const [approvals, internalDecl, { data: myProfile }, finalFiles, { data: deliverables }, { data: sent }, { data: brands }] = await Promise.all([approvalsP, declP, meP, finalP, deliverablesP, sentP, brandsP]);
+  const reminders = concept ? null : await loadReminders(supabase, pkgId, pkg.organisation_id);
   const sentIds = new Set((sent ?? []).map((x) => x.file_id));
   const unsent = (deliverables ?? []).filter((f) => !sentIds.has(f.id) && f.status !== 'rejected')
     .map((f) => ({ id: f.id, name: f.original_filename, size: f.size_bytes, status: f.status }));
@@ -191,6 +194,29 @@ export default async function AdminProofPage({ params, searchParams }: { params:
 
         <div className="space-y-6">
           <BriefCard projectId={id} source={project.source as unknown as SourceRequest | null} board={project.board as unknown as Board | null} />
+          {reminders && (
+            <Card id="reminders" data-testid="proof-reminders">
+              <CardTitle>Review reminders {reminders.paused && <Badge tone="muted">Paused</Badge>}{!reminders.orgEnabled && <Badge tone="muted">Off for this client</Badge>}</CardTitle>
+              <p className="mb-3 text-sm text-ink-soft">
+                {pkg.versions.find((v) => v.status === 'published')?.requested_review_date
+                  ? <>Emails go {describeSteps(reminders.ownSteps ?? reminders.orgSteps)}, between 9am and 6pm NZ time, until the client approves, asks for changes or a new version is published.</>
+                  : <>Set a review date on the version to schedule reminders. You can still send one by hand.</>}
+              </p>
+              <ProofRemindersForm projectId={id} pkgId={pkgId} paused={reminders.paused} ownSteps={reminders.ownSteps} orgSteps={reminders.orgSteps} />
+              <div className="mt-4 border-t border-line pt-4"><SendReminderButton projectId={id} pkgId={pkgId} /></div>
+              <h3 className="mb-2 mt-4 text-sm font-semibold">History</h3>
+              {reminders.history.length === 0 ? <p className="text-sm text-ink-faint">No reminders yet.</p> : (
+                <ul className="space-y-1 text-sm" data-testid="reminder-history">
+                  {reminders.history.map((r) => (
+                    <li key={r.id} className="flex flex-wrap justify-between gap-2">
+                      <span>{r.kind === 'manual' ? 'Sent by Red Cherry' : r.step === 0 ? 'On the review date' : `${r.step} days late`}{r.version_number ? ` · v${r.version_number}` : ''}</span>
+                      <span className="text-ink-soft">{OUTCOME_LABELS[r.outcome] ?? r.outcome}{r.recipients ? ` (${r.recipients})` : ''} · {formatDateTime(r.created_at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
           <Card>
             <CardTitle>Reviewers</CardTitle>
             <ReviewersForm projectId={id} pkgId={pkgId} orgId={pkg.organisation_id} people={people} selected={(reviewers ?? []).map((r) => r.user_id)} />

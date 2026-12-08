@@ -15,6 +15,7 @@ import { OnboardingTasks } from '@/components/onboarding';
 import { loadOnboarding, progress } from '@/lib/onboarding';
 import { maxUploadMb } from '@/lib/uploads';
 import { AssignOnboardingForm } from '../../onboarding/forms';
+import { OrgRemindersForm } from '@/components/reminder-forms';
 
 export const metadata: Metadata = { title: 'Client organisation' };
 
@@ -24,7 +25,7 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
   if (!uuid.safeParse(id).success) notFound();
   const supabase = await createClient();
 
-  const { data: org } = await supabase.from('organisations').select('id, name, slug, status, created_at').eq('id', id).maybeSingle();
+  const { data: org } = await supabase.from('organisations').select('id, name, slug, status, created_at, reminders_enabled, reminder_steps').eq('id', id).maybeSingle();
   if (!org) notFound();
 
   const [onboarding, { data: obTemplates }, { data: brandProfile }] = await Promise.all([
@@ -161,6 +162,12 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
                 ))}
               </ul>
             )}
+          </Card>
+
+          <Card id="reminders">
+            <CardTitle>Review reminders</CardTitle>
+            <p className="mb-3 text-sm text-ink-soft">When a proof has a review date, its reviewers get a reminder on these days until they respond. Designated approvers are asked to approve; others to give feedback. You can change or pause this for a single proof.</p>
+            <OrgRemindersForm orgId={org.id} enabled={org.reminders_enabled} steps={org.reminder_steps as number[]} />
           </Card>
 
           <Card id="onboarding" data-testid="admin-onboarding">

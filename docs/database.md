@@ -250,3 +250,24 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * A warning is cleared when usage falls back below its level, so it can be sent again only after a new rise.
   * Snapshots and warnings are readable only by administrators (RLS).
 * Emails queued by the scheduled job go out on the next outbox dispatch, which needs the scheduled dispatcher in production (see `docs/deployment.md`).
+
+## Enhancement E4d — review reminders (migration 040, decision F5)
+* **Schedule:**
+  * `organisations.reminders_enabled` and `organisations.reminder_steps` hold the client's usual schedule (default `{0,3,7}`: on the review date, then 3 and 7 days late; at most three steps, each 0 to 30 days).
+  * `proof_packages.reminder_steps` overrides it for one proof (null = use the client's), and `proof_packages.reminders_paused` pauses it.
+  * These change only through `set_organisation_reminders` and `set_proof_reminders` (administrators only; logged). Clients have no write grant on these columns.
+* **The job:** `run_review_reminders()` runs from `pg_cron` every hour at :07. Only the service role can call it, and only the scheduled job does in production.
+  * It works in New Zealand dates and sends only between 09:00 and 17:59 NZ time.
+  * For each published version still awaiting review with a requested review date, it locks the version, re-checks eligibility (`private.reminder_block`), and handles the latest step that has fallen due.
+  * Each step is a durable row in `proof_reminders`, with a unique index on (version, step), so a step can never be sent twice, even if two runs overlap.
+  * Earlier steps that were missed (for example, a review date set in the past) are recorded as `skipped_later_step`, not sent.
+  * If no one can receive the reminder, the step is recorded as `skipped_no_recipients`.
+* **Stops:** reminders stop when the version is approved, changes are requested, or a newer version is published (the old one is superseded). They also stop when the proof is paused, reminders are switched off for the client, the project is on hold or closed, or the organisation is archived.
+  * A Red Cherry internal approval does **not** stop them while client sign-off is required, because the version stays "awaiting review".
+* **Recipients (F5):** the proof's chosen reviewers, or everyone with access to the project.
+  * Only active people with active memberships are included, and never Red Cherry staff.
+  * Designated approvers (an active approval permission) get `client_approval_reminder`; everyone else gets `client_review_reminder`.
+  * Eligibility is evaluated at send time, so deactivated people and revoked approvers are skipped.
+* **Sending by hand:** `send_review_reminder_now(package)` (administrators only) works even while scheduled reminders are paused. It is refused if the proof isn't awaiting review, the project is paused, or a manual reminder went out in the last hour.
+* **History:** `proof_reminders` is append-only (no update, delete or truncate, even for the service role). Only administrators can read it (RLS). It appears on the admin proof page, and each send is logged as `proof.reminder_sent`.
+* Fixed while adding this: email dates such as "feedback requested by" showed the following day during NZ daylight time. They are now formatted as calendar dates.

@@ -18,7 +18,7 @@ test.describe.serial('briefing templates', () => {
   test('Red Cherry creates, previews and publishes a template for a category', async ({ page }) => {
     await signIn(page, ADMIN);
     await page.goto('/admin/requests');
-    await page.getByRole('link', { name: 'Briefing templates' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Briefing templates' }).click();
     await expect(page.getByTestId('template-row').filter({ hasText: 'Wedding and event stationery' })).toContainText('Published');
     await page.getByLabel('Name').fill(NAME);
     await page.getByRole('button', { name: 'Create template' }).click();
