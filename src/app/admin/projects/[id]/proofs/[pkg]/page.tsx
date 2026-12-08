@@ -9,6 +9,8 @@ import { ROLE_LABELS, formatDate } from '@/lib/labels';
 import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, nextNumber } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { PromoteFileForm } from '@/components/brand-hub-client';
+import { BriefAnswersView } from '@/components/brief-answers';
+import type { BriefField } from '@/lib/brief';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import {
@@ -226,7 +228,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   );
 }
 
-type SourceRequest = { id: string; title: string; submitted_at: string | null; submitted_snapshot: { request?: Record<string, unknown>; category?: string | null; moodboard?: { items?: unknown[] } | null } | null };
+type SourceRequest = { id: string; title: string; submitted_at: string | null; submitted_snapshot: { request?: Record<string, unknown>; category?: string | null; moodboard?: { items?: unknown[] } | null; brief?: { template_name: string; questions: BriefField[]; answers: Record<string, unknown> } | null } | null };
 type Board = { id: string; status: string; last_revised_at: string | null; revisions: Array<{ id: string; summary: string | null; created_at: string }> } | Board[];
 
 /** The client's original brief (as submitted) beside the feedback, plus any later mood-board changes. */
@@ -251,6 +253,11 @@ function BriefCard({ projectId, source, board: rawBoard }: { projectId: string; 
             {field('desired_feeling', 'Desired feeling')}
             {field('dislikes', 'Dislikes')}
           </dl>
+          {source.submitted_snapshot?.brief && (
+            <div className="mt-3 border-t border-line pt-3">
+              <BriefAnswersView templateName={source.submitted_snapshot.brief.template_name} fields={source.submitted_snapshot.brief.questions ?? []} answers={source.submitted_snapshot.brief.answers ?? {}} />
+            </div>
+          )}
           <p className="mt-2"><Link href={`/admin/requests/${source.id}`} className="text-cherry-700 hover:underline">Full request as submitted →</Link></p>
         </details>
       )}
