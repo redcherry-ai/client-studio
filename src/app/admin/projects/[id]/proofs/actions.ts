@@ -7,6 +7,7 @@ import type { ActionState } from '@/components/form';
 import { requireAdmin } from '@/lib/auth/dal';
 import { kickOutbox } from '@/lib/notifications/kick';
 import { approvalError, finalFilesError, publishError } from '@/lib/proofs';
+import { readChecklist } from '@/lib/checklists';
 import { createClient } from '@/lib/supabase/server';
 import { uuid } from '@/lib/validation';
 
@@ -253,8 +254,9 @@ export async function internalApprovalAction(projectId: string, pkgId: string, v
   const supabase = await createClient();
   const { error } = await supabase.rpc('approve_internally', {
     p_artwork_version_id: versionId, p_declaration_version: declarationVersion, p_confirmed: true, p_idempotency_key: idempotencyKey,
+    p_checklist: readChecklist(formData) ?? undefined,
   });
-  if (error) return { message: approvalError(error.message) };
+  if (error) return { message: approvalError(error.message, error.details) };
   after(projectId, pkgId);
   redirect(`/admin/projects/${projectId}/proofs/${pkgId}?done=internal#approvals`);
 }
@@ -293,4 +295,20 @@ export async function publishFinalFilesAction(projectId: string, pkgId: string, 
   if (error) return { message: finalFilesError(error.message) };
   after(projectId, pkgId);
   redirect(`/admin/projects/${projectId}/proofs/${pkgId}?done=final#final-files`);
+}
+
+/** E3a: the client and internal checklists for this proof (blank = the category default). Applied to the next version published. */
+export async function setProofChecklistsAction(projectId: string, pkgId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const client = String(formData.get('client') ?? '') || null;
+  const internal = String(formData.get('internal') ?? '') || null;
+  if (!ids(projectId, pkgId, ...[client, internal].filter((v): v is string => !!v))) return { message: 'Invalid request.' };
+  const supabase = await createClient();
+  const { data: chosen } = await supabase.from('approval_checklist_templates').select('id, audience, status').in('id', [client, internal].filter((v): v is string => !!v));
+  const okPick = (id: string | null, aud: string) => !id || (chosen ?? []).some((c) => c.id === id && c.audience === aud && c.status === 'published');
+  if (!okPick(client, 'client') || !okPick(internal, 'internal')) return { message: 'Choose a published checklist.' };
+  const { error } = await supabase.from('proof_packages').update({ client_checklist_template_id: client, internal_checklist_template_id: internal }).eq('id', pkgId).eq('project_id', projectId);
+  if (error) return { message: 'The checklists could not be saved.' };
+  refresh(projectId, pkgId);
+  return { ok: true, message: 'Saved. These checklists apply from the next version you publish.' };
 }

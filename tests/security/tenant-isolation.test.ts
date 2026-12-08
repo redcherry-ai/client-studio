@@ -18,6 +18,8 @@ const TENANT_TABLES = [
   // Brand Hub (v1.5 E2a)
   'brand_profiles', 'brand_profile_members', 'brand_assets', 'brand_asset_versions', 'brand_colours', 'brand_typography',
   'brand_messaging', 'project_brand_asset_references',
+  // Approval checklists (v1.5 E3a)
+  'approval_checklist_responses',
 ] as const;
 
 describe('anonymous visitors', () => {
@@ -30,7 +32,8 @@ describe('anonymous visitors', () => {
     expect(data.user).toBeNull();
   });
 
-  it.each([...TENANT_TABLES, 'profiles', 'invitations', 'notification_outbox', 'notification_deliveries', 'approval_declarations'])(
+  it.each([...TENANT_TABLES, 'profiles', 'invitations', 'notification_outbox', 'notification_deliveries', 'approval_declarations',
+    'approval_checklist_templates', 'approval_checklist_items', 'approval_checklist_versions', 'approval_checklist_category_defaults'])(
     'cannot read %s',
     async (table) => {
       const { data, error } = await anonClient().from(table).select('*').limit(5);

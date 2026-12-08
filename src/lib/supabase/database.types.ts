@@ -75,6 +75,130 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"approval_checklist_category_defaults": {
+                  Row: {
+                    "audience": string,"category_id": string,"template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": string,"category_id": string,"template_id": string
+                  }
+                  Update: {
+                    "audience"?: string,"category_id"?: string,"template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_checklist_category_defaults_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "project_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_checklist_category_defaults_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_checklist_items": {
+                  Row: {
+                    "allow_na": boolean,"id": string,"label": string,"na_reason_required": boolean,"notes": string | null,"required": boolean,"sort_order": number,"template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_na"?: boolean,"id"?: string,"label": string,"na_reason_required"?: boolean,"notes"?: string | null,"required"?: boolean,"sort_order"?: number,"template_id": string
+                  }
+                  Update: {
+                    "allow_na"?: boolean,"id"?: string,"label"?: string,"na_reason_required"?: boolean,"notes"?: string | null,"required"?: boolean,"sort_order"?: number,"template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_checklist_items_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_checklist_responses": {
+                  Row: {
+                    "approval_id": string,"checklist_version_id": string,"created_at": string,"organisation_id": string,"responses": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_id": string,"checklist_version_id": string,"created_at"?: string,"organisation_id": string,"responses": NonNullable<Json>
+                  }
+                  Update: {
+                    "approval_id"?: string,"checklist_version_id"?: string,"created_at"?: string,"organisation_id"?: string,"responses"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_checklist_responses_approval_id_organisation_id_fkey"
+      columns: ["approval_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "artwork_approvals"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "approval_checklist_responses_checklist_version_id_fkey"
+      columns: ["checklist_version_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_checklist_templates": {
+                  Row: {
+                    "audience": string,"created_at": string,"created_by": string | null,"current_version_id": string | null,"description": string | null,"id": string,"name": string,"status": Database["public"]['Enums']["brief_template_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": string,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"name": string,"status"?: Database["public"]['Enums']["brief_template_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "audience"?: string,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"status"?: Database["public"]['Enums']["brief_template_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_checklist_current_fk"
+      columns: ["current_version_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_checklist_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"approval_checklist_versions": {
+                  Row: {
+                    "audience": string,"id": string,"items": NonNullable<Json>,"name": string,"published_at": string,"published_by": string | null,"template_id": string,"version_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": string,"id"?: string,"items": NonNullable<Json>,"name": string,"published_at"?: string,"published_by"?: string | null,"template_id": string,"version_number": number
+                  }
+                  Update: {
+                    "audience"?: string,"id"?: string,"items"?: NonNullable<Json>,"name"?: string,"published_at"?: string,"published_by"?: string | null,"template_id"?: string,"version_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approval_checklist_versions_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "approval_checklist_versions_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"approval_declarations": {
                   Row: {
                     "body": string,"created_at": string,"is_current": boolean,"kind": string,"version": string
@@ -419,17 +543,23 @@ isOneToOne: false
                   ]
                 },"artwork_versions": {
                   Row: {
-                    "created_at": string,"created_by": string,"deployment_ref": string | null,"file_id": string | null,"id": string,"notes": string | null,"organisation_id": string,"preview_url": string | null,"project_id": string,"proof_package_id": string,"publish_key": string | null,"published_at": string | null,"published_by": string | null,"requested_review_date": string | null,"review_status": Database["public"]['Enums']["version_review_status"],"source_revision": string | null,"status": Database["public"]['Enums']["artwork_version_status"],"superseded_at": string | null,"version_number": number | null
+                    "client_checklist_version_id": string | null,"created_at": string,"created_by": string,"deployment_ref": string | null,"file_id": string | null,"id": string,"internal_checklist_version_id": string | null,"notes": string | null,"organisation_id": string,"preview_url": string | null,"project_id": string,"proof_package_id": string,"publish_key": string | null,"published_at": string | null,"published_by": string | null,"requested_review_date": string | null,"review_status": Database["public"]['Enums']["version_review_status"],"source_revision": string | null,"status": Database["public"]['Enums']["artwork_version_status"],"superseded_at": string | null,"version_number": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"notes"?: string | null,"organisation_id": string,"preview_url"?: string | null,"project_id": string,"proof_package_id": string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
+                    "client_checklist_version_id"?: string | null,"created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"internal_checklist_version_id"?: string | null,"notes"?: string | null,"organisation_id": string,"preview_url"?: string | null,"project_id": string,"proof_package_id": string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"notes"?: string | null,"organisation_id"?: string,"preview_url"?: string | null,"project_id"?: string,"proof_package_id"?: string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
+                    "client_checklist_version_id"?: string | null,"created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"internal_checklist_version_id"?: string | null,"notes"?: string | null,"organisation_id"?: string,"preview_url"?: string | null,"project_id"?: string,"proof_package_id"?: string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "artwork_versions_client_checklist_version_id_fkey"
+      columns: ["client_checklist_version_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_versions"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "artwork_versions_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -441,6 +571,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "project_files"
       referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "artwork_versions_internal_checklist_version_id_fkey"
+      columns: ["internal_checklist_version_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_versions"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "artwork_versions_package_org_fk"
       columns: ["proof_package_id","organisation_id"]
@@ -1527,17 +1663,23 @@ isOneToOne: false
                   ]
                 },"proof_packages": {
                   Row: {
-                    "created_at": string,"created_by": string,"current_version_id": string | null,"description": string | null,"id": string,"launch_status": Database["public"]['Enums']["website_launch_status"],"launched_at": string | null,"launched_by": string | null,"live_url": string | null,"organisation_id": string,"project_id": string,"proof_type": Database["public"]['Enums']["proof_type"],"ready_for_launch_at": string | null,"ready_for_launch_by": string | null,"staging_credential_secret_id": string | null,"staging_origin": string | null,"status": Database["public"]['Enums']["proof_status"],"title": string,"updated_at": string,"website_name": string | null
+                    "client_checklist_template_id": string | null,"created_at": string,"created_by": string,"current_version_id": string | null,"description": string | null,"id": string,"internal_checklist_template_id": string | null,"launch_status": Database["public"]['Enums']["website_launch_status"],"launched_at": string | null,"launched_by": string | null,"live_url": string | null,"organisation_id": string,"project_id": string,"proof_type": Database["public"]['Enums']["proof_type"],"ready_for_launch_at": string | null,"ready_for_launch_by": string | null,"staging_credential_secret_id": string | null,"staging_origin": string | null,"status": Database["public"]['Enums']["proof_status"],"title": string,"updated_at": string,"website_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id": string,"project_id": string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title": string,"updated_at"?: string,"website_name"?: string | null
+                    "client_checklist_template_id"?: string | null,"created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"internal_checklist_template_id"?: string | null,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id": string,"project_id": string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title": string,"updated_at"?: string,"website_name"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id"?: string,"project_id"?: string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title"?: string,"updated_at"?: string,"website_name"?: string | null
+                    "client_checklist_template_id"?: string | null,"created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"internal_checklist_template_id"?: string | null,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id"?: string,"project_id"?: string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title"?: string,"updated_at"?: string,"website_name"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "proof_packages_client_checklist_template_id_fkey"
+      columns: ["client_checklist_template_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_templates"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "proof_packages_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -1549,6 +1691,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "artwork_versions"
       referencedColumns: ["id","proof_package_id"]
+    },{
+      foreignKeyName: "proof_packages_internal_checklist_template_id_fkey"
+      columns: ["internal_checklist_template_id"]
+isOneToOne: false
+      referencedRelation: "approval_checklist_templates"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "proof_packages_launched_by_fkey"
       columns: ["launched_by"]
@@ -1740,7 +1888,7 @@ isOneToOne: false
             }[]
                            },
 "approve_artwork":
-{ Args: { "p_artwork_version_id": string,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
+{ Args: { "p_artwork_version_id": string,"p_checklist"?: Json,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
               "approval_type": Database["public"]['Enums']["approval_type"],
 "approved_at": string,
 "approver_id": string | null,
@@ -1776,7 +1924,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "approve_internally":
-{ Args: { "p_artwork_version_id": string,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
+{ Args: { "p_artwork_version_id": string,"p_checklist"?: Json,"p_confirmed": boolean,"p_declaration_version": string,"p_idempotency_key": string }; Returns: {
               "approval_type": Database["public"]['Enums']["approval_type"],
 "approved_at": string,
 "approver_id": string | null,
@@ -1925,11 +2073,13 @@ isOneToOne: false
                            },
 "create_proof_package":
 { Args: { "p_description"?: string,"p_project_id": string,"p_proof_type"?: Database["public"]['Enums']["proof_type"],"p_staging_origin"?: string,"p_title": string,"p_website_name"?: string }; Returns: {
-              "created_at": string,
+              "client_checklist_template_id": string | null,
+"created_at": string,
 "created_by": string,
 "current_version_id": string | null,
 "description": string | null,
 "id": string,
+"internal_checklist_template_id": string | null,
 "launch_status": Database["public"]['Enums']["website_launch_status"],
 "launched_at": string | null,
 "launched_by": string | null,
@@ -2107,13 +2257,33 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"publish_approval_checklist":
+{ Args: { "p_template_id": string }; Returns: {
+              "audience": string,
+"created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"name": string,
+"status": Database["public"]['Enums']["brief_template_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "approval_checklist_templates"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "publish_artwork_version":
 { Args: { "p_idempotency_key": string,"p_version_id": string }; Returns: {
-              "created_at": string,
+              "client_checklist_version_id": string | null,
+"created_at": string,
 "created_by": string,
 "deployment_ref": string | null,
 "file_id": string | null,
 "id": string,
+"internal_checklist_version_id": string | null,
 "notes": string | null,
 "organisation_id": string,
 "preview_url": string | null,
@@ -2350,11 +2520,13 @@ isOneToOne: false
                            },
 "save_draft_version":
 { Args: { "p_deployment_ref"?: string,"p_notes"?: string,"p_package_id": string,"p_preview_url"?: string,"p_requested_review_date"?: string,"p_source_revision"?: string }; Returns: {
-              "created_at": string,
+              "client_checklist_version_id": string | null,
+"created_at": string,
 "created_by": string,
 "deployment_ref": string | null,
 "file_id": string | null,
 "id": string,
+"internal_checklist_version_id": string | null,
 "notes": string | null,
 "organisation_id": string,
 "preview_url": string | null,
@@ -2373,6 +2545,24 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "artwork_versions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_approval_checklist_archived":
+{ Args: { "p_archived": boolean,"p_template_id": string }; Returns: {
+              "audience": string,
+"created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"name": string,
+"status": Database["public"]['Enums']["brief_template_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "approval_checklist_templates"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2519,11 +2709,13 @@ isOneToOne: false
       } },
 "set_launch_status":
 { Args: { "p_live_url"?: string,"p_package_id": string,"p_status": Database["public"]['Enums']["website_launch_status"] }; Returns: {
-              "created_at": string,
+              "client_checklist_template_id": string | null,
+"created_at": string,
 "created_by": string,
 "current_version_id": string | null,
 "description": string | null,
 "id": string,
+"internal_checklist_template_id": string | null,
 "launch_status": Database["public"]['Enums']["website_launch_status"],
 "launched_at": string | null,
 "launched_by": string | null,

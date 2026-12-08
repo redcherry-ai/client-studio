@@ -1,4 +1,5 @@
 import 'server-only';
+import { checklistError, type ChecklistResponse } from '@/lib/checklists';
 import type { createClient } from '@/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -25,16 +26,18 @@ export type Version = {
   id: string; version_number: number | null; status: string; review_status: keyof typeof REVIEW_STATUS_LABELS; notes: string | null;
   requested_review_date: string | null; preview_url: string | null; deployment_ref: string | null; source_revision: string | null;
   published_at: string | null; created_at: string; files: VersionFile[];
+  client_checklist_version_id: string | null; internal_checklist_version_id: string | null;
   publisher: { full_name: string | null; email: string } | null;
 };
 export type ProofPackage = {
   id: string; project_id: string; organisation_id: string; title: string; description: string | null; status: keyof typeof PROOF_STATUS_LABELS;
   proof_type: 'artwork' | 'website_preview'; website_name: string | null; staging_origin: string | null; staging_credential_secret_id?: string | null;
+  client_checklist_template_id?: string | null; internal_checklist_template_id?: string | null;
   launch_status?: 'not_ready' | 'ready_for_launch' | 'launched'; live_url?: string | null;
   current_version_id: string | null; created_at: string; updated_at: string; versions: Version[];
 };
 
-const VERSION_COLUMNS = 'id, version_number, status, review_status, notes, requested_review_date, preview_url, deployment_ref, source_revision, published_at, created_at, publisher:profiles!artwork_versions_published_by_fkey(full_name, email), files:artwork_version_files(file_id, file_role, sort_order, original_filename, size_bytes, sha256, file:project_files(original_filename, size_bytes, status, scan_status))';
+const VERSION_COLUMNS = 'id, version_number, status, client_checklist_version_id, internal_checklist_version_id, review_status, notes, requested_review_date, preview_url, deployment_ref, source_revision, published_at, created_at, publisher:profiles!artwork_versions_published_by_fkey(full_name, email), files:artwork_version_files(file_id, file_role, sort_order, original_filename, size_bytes, sha256, file:project_files(original_filename, size_bytes, status, scan_status))';
 
 function sortVersions(p: ProofPackage): ProofPackage {
   p.versions = [...(p.versions ?? [])].sort((a, b) => (b.version_number ?? 1e9) - (a.version_number ?? 1e9));
@@ -53,7 +56,7 @@ export async function loadPackages(supabase: Supabase, projectId: string): Promi
 export async function loadPackage(supabase: Supabase, packageId: string): Promise<ProofPackage | null> {
   if (!/^[0-9a-f-]{36}$/i.test(packageId)) return null;
   const { data } = await supabase.from('proof_packages')
-    .select(`id, project_id, organisation_id, title, description, status, proof_type, website_name, staging_origin, staging_credential_secret_id, launch_status, live_url, current_version_id, created_at, updated_at, versions:artwork_versions!artwork_versions_package_org_fk(${VERSION_COLUMNS})`)
+    .select(`id, project_id, organisation_id, title, description, status, proof_type, website_name, staging_origin, staging_credential_secret_id, launch_status, live_url, current_version_id, client_checklist_template_id, internal_checklist_template_id, created_at, updated_at, versions:artwork_versions!artwork_versions_package_org_fk(${VERSION_COLUMNS})`)
     .eq('id', packageId).maybeSingle();
   return data ? sortVersions(data as unknown as ProofPackage) : null;
 }
@@ -135,11 +138,12 @@ export type Approval = {
   declaration_text: string; website_preview_url: string | null; website_deployment_ref: string | null;
   approver: { full_name: string | null; email: string } | null; recorder: { full_name: string | null; email: string } | null;
   files: Array<{ file_id: string; original_filename: string; size_bytes: number | null; sha256: string | null }>;
+  checklist: Array<{ responses: ChecklistResponse[]; version: { name: string; version_number: number } | null }>;
 };
 
 export async function loadApprovals(supabase: Supabase, packageId: string): Promise<Approval[]> {
   const { data } = await supabase.from('artwork_approvals')
-    .select('id, artwork_version_id, approval_type, version_number, approved_at, channel, client_contact_name, received_at, evidence_notes, declaration_text, website_preview_url, website_deployment_ref, approver:profiles!artwork_approvals_approver_id_fkey(full_name, email), recorder:profiles!artwork_approvals_recorded_by_fkey(full_name, email), files:artwork_approval_files(file_id, original_filename, size_bytes, sha256)')
+    .select('id, artwork_version_id, approval_type, version_number, approved_at, channel, client_contact_name, received_at, evidence_notes, declaration_text, website_preview_url, website_deployment_ref, approver:profiles!artwork_approvals_approver_id_fkey(full_name, email), recorder:profiles!artwork_approvals_recorded_by_fkey(full_name, email), files:artwork_approval_files(file_id, original_filename, size_bytes, sha256), checklist:approval_checklist_responses(responses, version:approval_checklist_versions(name, version_number))')
     .eq('proof_package_id', packageId).order('approved_at', { ascending: false });
   return (data ?? []) as unknown as Approval[];
 }
@@ -152,7 +156,9 @@ export async function loadDeclaration(supabase: Supabase, kind: 'client' | 'inte
 
 export const CHANNEL_LABELS: Record<string, string> = { email: 'Email', phone: 'Phone call', in_person: 'In person', other: 'Other', portal: 'Portal' };
 
-export function approvalError(code: string | undefined): string {
+export function approvalError(code: string | undefined, detail?: string | null): string {
+  const checklist = checklistError(code, detail);
+  if (checklist) return checklist;
   switch (code) {
     case 'approval_blocked_by_change_request': return 'There is an open change request on this version. Red Cherry needs to resolve it (or publish a new version) before it can be approved.';
     case 'approval_version_not_current': return 'A newer version has been published. Please review and approve the latest version.';

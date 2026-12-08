@@ -9,6 +9,9 @@ if ! docker info >/dev/null 2>&1; then
   # A workspace restart can leave a stale pid file behind; remove it if that process is gone.
   if [ -f /var/run/docker.pid ] && ! kill -0 "$(cat /var/run/docker.pid)" 2>/dev/null; then rm -f /var/run/docker.pid; fi
   if [ -f /var/run/docker.pid ] && ! pgrep -x dockerd >/dev/null; then rm -f /var/run/docker.pid; fi
+  # …and the same for the containerd that dockerd manages (otherwise dockerd times out waiting for it).
+  cpid=/var/run/docker/containerd/containerd.pid
+  if [ -f "$cpid" ] && ! pgrep -x containerd >/dev/null; then rm -f "$cpid" /var/run/docker/containerd/containerd.sock* /var/run/docker/containerd/containerd-debug.sock; fi
   (sudo -n dockerd >/tmp/dockerd.log 2>&1 &) || (dockerd >/tmp/dockerd.log 2>&1 &)
   for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
 fi

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { loadChecklistVersion } from '@/lib/checklists';
 import { notFound } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { ApprovalRecords, FeedbackList, FinalFilesList, ProofStatusBadge, VersionHistory } from '@/components/proofs';
@@ -14,7 +15,7 @@ import type { BriefField } from '@/lib/brief';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import {
-  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, FinalFilesForm, GrantApproverForm, InternalApprovalForm, LaunchChecklist, LaunchStatusForm, RecordApprovalForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
+  DraftDetailsForm, DraftFiles, FeedbackStatusButtons, FinalFilesForm, GrantApproverForm, InternalApprovalForm, LaunchChecklist, ProofChecklistsForm, LaunchStatusForm, RecordApprovalForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
 } from '../forms';
 
 export const metadata: Metadata = { title: 'Proof' };
@@ -39,7 +40,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const brandsP = supabase.from('brand_profiles').select('id, name').eq('organisation_id', pkg.organisation_id).is('archived_at', null).order('is_default', { ascending: false });
   const meP = supabase.from('profiles').select('can_approve_internally').eq('id', me.id).single();
   const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
-    supabase.from('projects').select('id, title, reference, client_signoff_required, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
+    supabase.from('projects').select('id, title, reference, category_id, client_signoff_required, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
     supabase.from('organisation_memberships').select('user_id, role, user:profiles!organisation_memberships_user_id_fkey!inner(full_name, email, status)')
       .eq('organisation_id', pkg.organisation_id).eq('status', 'active'),
     supabase.from('project_memberships').select('user_id').eq('project_id', id),
@@ -56,6 +57,12 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const unsent = (deliverables ?? []).filter((f) => !sentIds.has(f.id) && f.status !== 'rejected')
     .map((f) => ({ id: f.id, name: f.original_filename, size: f.size_bytes, status: f.status }));
   const current = currentOf(pkg);
+  const [internalChecklist, { data: checklistOptions }, { data: categoryDefaults }] = await Promise.all([
+    loadChecklistVersion(supabase, current?.internal_checklist_version_id),
+    supabase.from('approval_checklist_templates').select('id, name, audience').eq('status', 'published').order('name'),
+    supabase.from('approval_checklist_category_defaults').select('audience, template:approval_checklist_templates!inner(name, status)').eq('category_id', project.category_id ?? '00000000-0000-0000-0000-000000000000'),
+  ]);
+  const defaultName = (aud: string) => (categoryDefaults ?? []).find((d) => d.audience === aud && d.template?.status === 'published')?.template?.name ?? null;
   const clientSignedOff = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type !== 'internal') : false;
   const internalDone = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type === 'internal') : false;
   const openChange = current ? feedback.some((f) => f.artwork_version_id === current.id && f.kind === 'change_request' && ['submitted', 'acknowledged', 'in_progress'].includes(f.status)) : false;
@@ -115,6 +122,11 @@ export default async function AdminProofPage({ params, searchParams }: { params:
                   <h3 className="mb-2 text-sm font-semibold">{website ? 'Screenshots and supporting files (optional)' : 'Files'}</h3>
                   <DraftFiles projectId={id} pkgId={pkgId} versionId={draft.id} website={website} files={draftFiles} maxMb={maxMb} />
                 </div>
+                <details className="rounded-xl border border-line p-3" data-testid="proof-checklists">
+                  <summary className="cursor-pointer text-sm font-semibold">Approval checklists</summary>
+                  <div className="mt-3"><ProofChecklistsForm projectId={id} pkgId={pkgId} client={pkg.client_checklist_template_id ?? null} internal={pkg.internal_checklist_template_id ?? null}
+                    options={checklistOptions ?? []} defaults={{ client: defaultName('client'), internal: defaultName('internal') }} /></div>
+                </details>
                 <PublishForm projectId={id} pkgId={pkgId} versionId={draft.id} idempotencyKey={randomUUID()} nextNumber={n} ready={!reason} reason={reason} />
               </div>
             )}
@@ -136,7 +148,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
                 <div className="mt-3"><InternalApprovalForm projectId={id} pkgId={pkgId} versionId={current!.id} versionNumber={current!.version_number ?? 1}
                   declaration={internalDecl} idempotencyKey={randomUUID()} completes={!project.client_signoff_required}
                   summary={{ organisation: project.organisation.name, project: project.title, proof: pkg.title,
-                    files: current!.files.map((f) => f.original_filename ?? f.file?.original_filename ?? '').filter(Boolean), deployment: current!.deployment_ref }} /></div>
+                    files: current!.files.map((f) => f.original_filename ?? f.file?.original_filename ?? '').filter(Boolean), deployment: current!.deployment_ref }} checklist={internalChecklist} /></div>
               </details>
             )}
           </Card>

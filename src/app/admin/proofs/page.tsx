@@ -50,7 +50,8 @@ export default async function AdminProofsPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Proofs" description="Every artwork proof and website preview across clients. Work waiting on Red Cherry is listed first." />
+      <PageHeader eyebrow="Administration" title="Proofs" description="Every artwork proof and website preview across clients. Work waiting on Red Cherry is listed first."
+        actions={<Link href="/admin/checklists" className={buttonStyles.secondary}>Approval checklists</Link>} />
       <Card className="mb-6">
         <form method="get" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr_0.8fr_auto] lg:items-end">
           <div>

@@ -7,6 +7,7 @@ import { ApprovalRecords, FeedbackList, FinalFilesList, ProofStatusBadge, Versio
 import { Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireUser } from '@/lib/auth/dal';
 import { formatDateTime } from '@/lib/labels';
+import { loadChecklistVersion } from '@/lib/checklists';
 import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
@@ -36,6 +37,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   ]);
   if (!project) notFound();
   const current = currentOf(pkg);
+  const clientChecklist = await loadChecklistVersion(supabase, current?.client_checklist_version_id);
   const closedProject = ['archived', 'declined'].includes(project.status);
   const open = current && current.review_status !== 'approved' && !['approved', 'archived'].includes(pkg.status) && !closedProject;
   const canApprove = (perms ?? []).some((p) => (p.project_id === null || p.project_id === id) && (p.proof_package_id === null || p.proof_package_id === pkgId));
@@ -84,7 +86,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
                 : blocked ? <Notice>There is an open change request on version {current.version_number}. Red Cherry will resolve it or send a new version before it can be approved.</Notice>
                 : declaration ? <ApprovePanel projectId={id} pkgId={pkgId} versionId={current.id} versionNumber={current.version_number ?? 1} declaration={declaration} idempotencyKey={randomUUID()} website={website}
                   summary={{ organisation: project.organisation.name, project: project.title, proof: pkg.title,
-                    files: current.files.map((f) => f.original_filename ?? '').filter(Boolean), deployment: current.deployment_ref }} />
+                    files: current.files.map((f) => f.original_filename ?? '').filter(Boolean), deployment: current.deployment_ref }} checklist={clientChecklist} />
                 : null
               )}
             </Card>

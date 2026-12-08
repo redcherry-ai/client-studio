@@ -1,5 +1,7 @@
 'use client';
 
+import { ChecklistFields, submitKeepingValues } from '@/components/checklist';
+import type { ChecklistVersion } from '@/lib/checklists';
 import { useRouter } from 'next/navigation';
 import { useActionState, useState, useTransition } from 'react';
 import { removeFileAction } from '@/app/files/actions';
@@ -190,14 +192,15 @@ export function AmendmentForm({ projectId, pkgId, feedbackId }: { projectId: str
   );
 }
 
-export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, website, summary }: {
+export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, website, summary, checklist }: {
   projectId: string; pkgId: string; versionId: string; versionNumber: number; declaration: { version: string; body: string };
-  idempotencyKey: string; website: boolean;
+  idempotencyKey: string; website: boolean; checklist?: ChecklistVersion | null;
   summary: { organisation: string; project: string; proof: string; files: string[]; deployment?: string | null };
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(approveAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
+  const [state, action, pending] = useActionState<ActionState, FormData>(approveAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
   const [open, setOpen] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [listDone, setListDone] = useState(!checklist);
   const what = website ? 'website' : 'artwork';
   if (!open) {
     return (
@@ -208,7 +211,7 @@ export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, decla
     );
   }
   return (
-    <form action={action} className="space-y-3" data-testid="approve-form">
+    <form onSubmit={submitKeepingValues(action)} className="space-y-3" data-testid="approve-form">
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-line p-3 text-sm">
         <dt className="text-ink-soft">Client</dt><dd>{summary.organisation}</dd>
         <dt className="text-ink-soft">Project</dt><dd>{summary.project}</dd>
@@ -218,6 +221,7 @@ export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, decla
         {summary.files.length > 0 && <><dt className="text-ink-soft">Files</dt><dd><ul>{summary.files.map((f) => <li key={f} className="break-all">{f}</li>)}</ul></dd></>}
         <dt className="text-ink-soft">Approval type</dt><dd>Client Approval</dd>
       </dl>
+      {checklist && <ChecklistFields name={checklist.name} items={checklist.items} onComplete={setListDone} />}
       <blockquote className="rounded-xl bg-paper/70 p-3 text-sm text-ink-soft">{declaration.body}</blockquote>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="confirm" value="yes" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1" />
@@ -225,7 +229,7 @@ export function ApprovePanel({ projectId, pkgId, versionId, versionNumber, decla
       </label>
       <FormMessage state={state} />
       <div className="flex flex-wrap gap-2">
-        <SubmitButton pendingLabel="Approving…" className={checked ? '' : 'opacity-60'}>{website ? 'Confirm website approval' : 'Confirm artwork approval'}</SubmitButton>
+        <button type="submit" disabled={pending} aria-busy={pending} className={cn(buttonStyles.primary, checked && listDone ? '' : 'opacity-60')}>{pending ? 'Approving…' : website ? 'Confirm website approval' : 'Confirm artwork approval'}</button>
         <button type="button" className={buttonStyles.ghost} onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </form>

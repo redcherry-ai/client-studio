@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ChecklistAnswers } from './checklist';
 import { FileIcon } from './file-icon';
 import { Badge } from './ui';
 import { formatBytes, formatDate, formatDateTime } from '@/lib/labels';
@@ -193,6 +194,7 @@ export function ApprovalRecords({ approvals, website }: { approvals: Approval[];
               <ul className="mt-1 space-y-0.5">{a.files.map((f) => <li key={f.file_id} className="break-all">{f.original_filename} · {formatBytes(f.size_bytes)}{f.sha256 ? ` · SHA-256 ${f.sha256.slice(0, 16)}…` : ''}</li>)}</ul>
             </details>
           )}
+          {(a.checklist ?? []).map((c, i) => <ChecklistAnswers key={i} name={c.version?.name ?? 'Checklist'} version={c.version?.version_number ?? 1} responses={c.responses} />)}
           <details className="mt-1 text-xs text-ink-faint"><summary className="cursor-pointer">Declaration</summary><p className="mt-1 whitespace-pre-wrap">{a.declaration_text}</p></details>
         </li>
       ))}

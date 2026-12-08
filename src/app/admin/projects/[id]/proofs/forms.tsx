@@ -1,5 +1,7 @@
 'use client';
 
+import { ChecklistFields, submitKeepingValues } from '@/components/checklist';
+import type { ChecklistVersion } from '@/lib/checklists';
 import { useRouter } from 'next/navigation';
 import { useActionState, useState, useTransition } from 'react';
 import { FileIcon } from '@/components/file-icon';
@@ -9,7 +11,7 @@ import { Badge, Field, Notice, SelectField, buttonStyles, cn, inputStyles } from
 import { formatBytes } from '@/lib/labels';
 import {
   addVersionFileAction, addWebsitePageAction, createPackageAction, grantPackageApproverAction, publishAction,
-  internalApprovalAction, publishFinalFilesAction, recordApprovalAction, removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setLaunchCheckAction, setLaunchStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction,
+  internalApprovalAction, publishFinalFilesAction, recordApprovalAction, removeVersionFileAction, saveDraftAction, setFeedbackItemStatusAction, setLaunchCheckAction, setLaunchStatusAction, setFeedbackStatusAction, setReviewersAction, setStagingCredentialsAction, setProofChecklistsAction,
 } from './actions';
 
 type Person = { id: string; name: string; role: string };
@@ -263,14 +265,15 @@ export function RecordApprovalForm({ projectId, pkgId, versionId, versionNumber,
   );
 }
 
-export function InternalApprovalForm({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, completes, summary }: {
+export function InternalApprovalForm({ projectId, pkgId, versionId, versionNumber, declaration, idempotencyKey, completes, summary, checklist }: {
   projectId: string; pkgId: string; versionId: string; versionNumber: number; declaration: { version: string; body: string }; idempotencyKey: string; completes: boolean;
+  checklist?: ChecklistVersion | null;
   summary: { organisation: string; project: string; proof: string; files: string[]; deployment?: string | null };
 }) {
-  const [state, action] = useActionState<ActionState, FormData>(internalApprovalAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
+  const [state, action, pending] = useActionState<ActionState, FormData>(internalApprovalAction.bind(null, projectId, pkgId, versionId, declaration.version, idempotencyKey), null);
   if (state?.ok) return <Notice tone="success">{state.message}</Notice>;
   return (
-    <form action={action} className="space-y-3" data-testid="internal-approval-form">
+    <form onSubmit={submitKeepingValues(action)} className="space-y-3" data-testid="internal-approval-form">
       <p className="text-sm text-ink-soft">{completes ? 'This project does not need client sign-off, so your approval completes the proof.' : 'This project needs client sign-off. Your approval is recorded separately and does not replace the client’s.'}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
         <dt className="text-ink-soft">Client</dt><dd>{summary.organisation}</dd>
@@ -281,10 +284,36 @@ export function InternalApprovalForm({ projectId, pkgId, versionId, versionNumbe
         {summary.files.length > 0 && <><dt className="text-ink-soft">Files</dt><dd><ul>{summary.files.map((f) => <li key={f} className="break-all">{f}</li>)}</ul></dd></>}
         <dt className="text-ink-soft">Approval type</dt><dd><strong>Red Cherry Internal Approval</strong></dd>
       </dl>
+      {checklist && <ChecklistFields name={checklist.name} items={checklist.items} />}
       <blockquote className="rounded-xl bg-paper/70 p-3 text-sm text-ink-soft">{declaration.body}</blockquote>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" value="yes" className="mt-1" /><span>I approve version {versionNumber} on behalf of Red Cherry.</span></label>
       <FormMessage state={state} />
-      <SubmitButton variant="secondary" pendingLabel="Approving…">Confirm internal approval</SubmitButton>
+      <button type="submit" disabled={pending} aria-busy={pending} className={buttonStyles.secondary}>{pending ? 'Approving…' : 'Confirm internal approval'}</button>
+    </form>
+  );
+}
+
+/** Which approval checklists this proof uses. Frozen onto each version when it is published. */
+export function ProofChecklistsForm({ projectId, pkgId, client, internal, options, defaults }: {
+  projectId: string; pkgId: string; client: string | null; internal: string | null;
+  options: Array<{ id: string; name: string; audience: string }>; defaults: { client: string | null; internal: string | null };
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(setProofChecklistsAction.bind(null, projectId, pkgId), null);
+  const pick = (aud: 'client' | 'internal', value: string | null, label: string) => (
+    <SelectField label={label} name={aud} defaultValue={value ?? ''}>
+      <option value="">{defaults[aud] ? `Category default (${defaults[aud]})` : 'None'}</option>
+      {options.filter((o) => o.audience === aud).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+    </SelectField>
+  );
+  return (
+    <form action={action} className="space-y-3" data-testid="proof-checklists-form">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {pick('client', client, 'Client approval checklist')}
+        {pick('internal', internal, 'Red Cherry checklist')}
+      </div>
+      <p className="text-xs text-ink-faint">The checklists are fixed onto the version when you publish it; changing them later only affects the next version.</p>
+      <FormMessage state={state} />
+      <SubmitButton variant="secondary" pendingLabel="Saving…">Save checklists</SubmitButton>
     </form>
   );
 }

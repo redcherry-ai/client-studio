@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { ActionState } from '@/components/form';
 import { requireUser } from '@/lib/auth/dal';
 import { kickOutbox } from '@/lib/notifications/kick';
+import { readChecklist } from '@/lib/checklists';
 import { approvalError, feedbackError } from '@/lib/proofs';
 import { createClient } from '@/lib/supabase/server';
 import { uuid } from '@/lib/validation';
@@ -82,8 +83,9 @@ export async function approveAction(projectId: string, pkgId: string, versionId:
   const supabase = await createClient();
   const { error } = await supabase.rpc('approve_artwork', {
     p_artwork_version_id: versionId, p_declaration_version: declarationVersion, p_confirmed: true, p_idempotency_key: idempotencyKey,
+    p_checklist: readChecklist(formData) ?? undefined,
   });
-  if (error) return { message: approvalError(error.message) };
+  if (error) return { message: approvalError(error.message, error.details) };
   kickOutbox();
   refresh(projectId, pkgId);
   redirect(`/projects/${projectId}/proofs/${pkgId}?approved=1#approval`);
