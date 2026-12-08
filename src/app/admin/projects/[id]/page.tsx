@@ -14,6 +14,9 @@ import { loadPackages } from '@/lib/proofs';
 import type { BoardItem } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
+import { BrandReferences } from '@/components/brand-hub';
+import { BrandAssetPicker } from '@/components/brand-hub-client';
+import { loadBrandPickerOptions, loadBrandReferences } from '@/lib/brand';
 import { addProjectMemberAction, removeProjectMemberAction, setProjectStatusAction } from '@/app/projects/actions';
 import { InternalNoteForm, ProjectForm } from '../forms';
 import { NewPackageForm } from './proofs/forms';
@@ -27,6 +30,10 @@ export default async function AdminProjectPage({ params, searchParams }: { param
   const supabase = await createClient();
   const p = await loadProject(supabase, id, { admin: true });
   if (!p) notFound();
+  const [brandRefs, brandOptions] = await Promise.all([
+    loadBrandReferences(supabase, { projectId: id, jobRequestId: (p.project.source as { id: string } | null)?.id ?? null }),
+    loadBrandPickerOptions(supabase, p.project.organisation.id),
+  ]);
   const pr = p.project;
   const [{ data: categories }, { data: admins }, { data: orgMembers }, packages] = await Promise.all([
     supabase.from('project_categories').select('id, name').order('sort_order'),
@@ -58,7 +65,7 @@ export default async function AdminProjectPage({ params, searchParams }: { param
         </div>} />
 
       <nav className="mb-6 flex flex-wrap gap-1 text-sm" aria-label="Sections">
-        {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#notes', 'Internal notes'], ['#activity', 'Activity']].map(([h, l]) => (
+        {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#brand', 'Brand assets'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#notes', 'Internal notes'], ['#activity', 'Activity']].map(([h, l]) => (
           <a key={h} href={h} className={buttonStyles.ghost}>{l}</a>))}
       </nav>
 
@@ -77,6 +84,13 @@ export default async function AdminProjectPage({ params, searchParams }: { param
               <summary className="cursor-pointer text-sm font-semibold">New artwork proof or website preview</summary>
               <div className="mt-3"><NewPackageForm projectId={id} /></div>
             </details>
+          </Card>
+          <Card id="brand">
+            <CardTitle>Brand assets</CardTitle>
+            <BrandReferences refs={brandRefs} empty="No Brand Hub assets attached yet." />
+            <div className="mt-4 border-t border-line pt-4"><BrandAssetPicker target={{ projectId: id }} path={`/admin/projects/${id}`}
+              options={brandOptions.filter((o) => !brandRefs.some((b) => b.version?.asset?.id === o.id))}
+              selected={brandRefs.filter((b) => b.project_id).map((b) => ({ referenceId: b.id, label: `${b.version?.asset?.title ?? 'Asset'} (v${b.version?.version_number})`, removable: true }))} /></div>
           </Card>
           <Card id="files">
             <CardTitle>Files</CardTitle>

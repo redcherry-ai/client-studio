@@ -9,6 +9,8 @@ import { formatDateTime } from '@/lib/labels';
 import { loadRequest } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
+import { BrandReferences } from '@/components/brand-hub';
+import { loadBrandReferences } from '@/lib/brand';
 import { markUnderReviewAction } from '../actions';
 import { AcceptForm, DeclineForm, InfoForm } from '../forms';
 
@@ -19,6 +21,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const supabase = await createClient();
   const r = await loadRequest(supabase, id);
+  const brandRefs = r ? await loadBrandReferences(supabase, { jobRequestId: r.request.id }) : [];
   if (!r || r.request.status === 'draft') notFound();
   const q = r.request;
   const { data: categories } = await supabase.from('project_categories').select('id, name').eq('is_active', true).order('sort_order');
@@ -60,6 +63,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
           <Card id="files">
             <CardTitle>Supporting files</CardTitle>
             <AttachmentList files={r.attachments} empty="The client did not attach any files." />
+            {brandRefs.length > 0 && <div className="mt-4 border-t border-line pt-4"><h3 className="mb-2 text-sm font-semibold">From the Brand Hub</h3><BrandReferences refs={brandRefs} /></div>}
           </Card>
           <Card>
             <CardTitle>Request history</CardTitle>

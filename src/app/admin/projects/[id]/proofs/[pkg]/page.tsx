@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/dal';
 import { ROLE_LABELS, formatDate } from '@/lib/labels';
 import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, nextNumber } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
+import { PromoteFileForm } from '@/components/brand-hub-client';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
 import {
@@ -33,6 +34,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const finalP = loadFinalFiles(supabase, pkgId);
   const deliverablesP = supabase.from('project_files').select('id, original_filename, size_bytes, status').eq('project_id', id).eq('category', 'deliverable').neq('status', 'deleted').order('created_at');
   const sentP = supabase.from('package_final_files').select('file_id, package:proof_packages!inner(project_id)').eq('package.project_id', id);
+  const brandsP = supabase.from('brand_profiles').select('id, name').eq('organisation_id', pkg.organisation_id).is('archived_at', null).order('is_default', { ascending: false });
   const meP = supabase.from('profiles').select('can_approve_internally').eq('id', me.id).single();
   const [{ data: project }, { data: members }, { data: assigned }, { data: reviewers }, { data: perms }, { data: pages }, { data: checks }] = await Promise.all([
     supabase.from('projects').select('id, title, reference, client_signoff_required, organisation:organisations!inner(id, name), source:job_requests!projects_source_request_fk(id, title, submitted_at, submitted_snapshot), board:project_moodboards(id, status, last_revised_at, revisions:moodboard_revisions(id, summary, created_at))').eq('id', id).single(),
@@ -47,7 +49,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   ]);
   if (!project) notFound();
   const feedback = await feedbackP;
-  const [approvals, internalDecl, { data: myProfile }, finalFiles, { data: deliverables }, { data: sent }] = await Promise.all([approvalsP, declP, meP, finalP, deliverablesP, sentP]);
+  const [approvals, internalDecl, { data: myProfile }, finalFiles, { data: deliverables }, { data: sent }, { data: brands }] = await Promise.all([approvalsP, declP, meP, finalP, deliverablesP, sentP, brandsP]);
   const sentIds = new Set((sent ?? []).map((x) => x.file_id));
   const unsent = (deliverables ?? []).filter((f) => !sentIds.has(f.id) && f.status !== 'rejected')
     .map((f) => ({ id: f.id, name: f.original_filename, size: f.size_bytes, status: f.status }));
@@ -141,6 +143,13 @@ export default async function AdminProofPage({ params, searchParams }: { params:
             <Card id="final-files">
               <CardTitle>Final files</CardTitle>
               {finalFiles.length > 0 && <div className="mb-4"><FinalFilesList files={finalFiles} /></div>}
+              {finalFiles.length > 0 && (
+                <details className="mb-4 rounded-2xl border border-line bg-paper/50 p-4">
+                  <summary className="cursor-pointer text-sm font-semibold">Add a final file to the client’s Brand Hub</summary>
+                  <div className="mt-3"><PromoteFileForm path={`/admin/projects/${id}/proofs/${pkgId}`} profiles={brands ?? []}
+                    files={finalFiles.filter((f) => f.file).map((f) => ({ id: f.file_id, name: f.file!.original_filename }))} /></div>
+                </details>
+              )}
               {pkg.status === 'approved' && <FinalFilesForm projectId={id} pkgId={pkgId} idempotencyKey={randomUUID()} unsent={unsent} maxMb={maxUploadMb()} />}
             </Card>
           )}

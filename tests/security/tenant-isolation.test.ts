@@ -14,6 +14,10 @@ const TENANT_TABLES = [
   // Stage 3
   'proof_packages', 'proof_package_reviewers', 'artwork_version_files', 'artwork_feedback_files',
   'artwork_feedback_amendments', 'artwork_approval_files', 'website_pages', 'artwork_feedback_items', 'website_launch_checks',
+  'package_final_files',
+  // Brand Hub (v1.5 E2a)
+  'brand_profiles', 'brand_profile_members', 'brand_assets', 'brand_asset_versions', 'brand_colours', 'brand_typography',
+  'brand_messaging', 'project_brand_asset_references',
 ] as const;
 
 describe('anonymous visitors', () => {

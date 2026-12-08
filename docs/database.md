@@ -91,3 +91,14 @@ Stage 3 Milestone 4 functions (migration 020, admin only): `set_feedback_status(
 Stage 3 Milestone 5 (migration 021): `approval_declarations.kind` (one current wording per kind); `approve_artwork`, `record_artwork_approval`, `approve_internally`; `set_launch_check`, `set_launch_status`. Direct updates of `website_launch_checks` are revoked (the function records who ticked each item and when). Approving no longer changes the project status (decision B).
 
 Stage 3 Milestone 6 (migration 022): `package_final_files` + `publish_final_files(package, files, note, idempotency_key)`. Dashboards now count proof packages (not project statuses) and the "Waiting on" marker follows proof states.
+
+## Enhancement E2a — Brand Hub (migrations 025–027)
+| Table / change | Purpose | Notable rules |
+|---|---|---|
+| `brand_profiles` (+ `brand_profile_members`) | One default brand per organisation (created automatically); more are optional | Red Cherry creates brands and restrictions; a restricted brand is visible only to its named members; `clients_can_edit` lets client managers add and update |
+| `brand_assets`, `brand_asset_versions` | Logos, guidelines, imagery, approved creative, fonts | Every version **references** a `project_files` row (no copies); versions are append-only; client uploads start *pending verification* |
+| `brand_colours`, `brand_typography`, `brand_messaging` | Colours (HEX/RGB/CMYK/Pantone as supplied, never converted), typefaces, voice and messaging | Validated by CHECKs; editors write directly under RLS |
+| `project_brand_asset_references` | A job request or project pins an **exact** asset version | Removable only while a request is a draft; listed in the request's submitted snapshot |
+| `project_files.brand_profile_id`, category `brand_asset` | Brand Hub uploads use the normal upload/scan pipeline and 50 MB limit | Files used by the Brand Hub, approvals or final deliveries cannot be deleted (`guard_in_use` trigger) |
+
+Functions: `create_brand_upload_slot`, `add_brand_asset`, `add_brand_asset_version`, `set_brand_asset_status`, `promote_file_to_brand_hub` (admin), `reference_brand_asset`, `remove_brand_asset_reference`. `request_snapshot` and `record_file_download` extended.

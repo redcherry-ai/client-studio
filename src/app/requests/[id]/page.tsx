@@ -11,6 +11,8 @@ import { formatDateTime } from '@/lib/labels';
 import { loadRequest } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
+import { BrandReferences } from '@/components/brand-hub';
+import { loadBrandReferences } from '@/lib/brand';
 import { ReplyForm } from '../forms';
 
 export const metadata: Metadata = { title: 'Job request' };
@@ -22,6 +24,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
   const { submitted, replied } = await searchParams;
   const supabase = await createClient();
   const r = await loadRequest(supabase, id);
+  const brandRefs = r ? await loadBrandReferences(supabase, { jobRequestId: r.request.id }) : [];
   if (!r) notFound();
   if (r.request.status === 'draft') redirect(`/requests/${id}/edit?step=review`);
 
@@ -67,6 +70,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
           <Card>
             <CardTitle>Supporting files</CardTitle>
             <AttachmentList files={r.attachments} empty="No supporting files." />
+            {brandRefs.length > 0 && <div className="mt-4 border-t border-line pt-4"><h3 className="mb-2 text-sm font-semibold">From the Brand Hub</h3><BrandReferences refs={brandRefs} /></div>}
             {canAdd && <div className="mt-4"><FileUploader jobRequestId={id} category="request_attachment" maxMb={maxMb} label="Add more files" /></div>}
           </Card>
         </div>

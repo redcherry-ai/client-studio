@@ -44,7 +44,8 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
     <>
       <p className="mb-4 text-sm"><Link href="/admin/organisations" className="text-ink-soft hover:text-cherry-800">← All clients</Link></p>
       <PageHeader eyebrow="Client organisation" title={org.name}
-        description={<>Created {formatDate(org.created_at)} · {org.status === 'active' ? <Badge tone="success">Active</Badge> : <Badge tone="muted">Archived</Badge>}</>} />
+        description={<>Created {formatDate(org.created_at)} · {org.status === 'active' ? <Badge tone="success">Active</Badge> : <Badge tone="muted">Archived</Badge>}</>}
+        actions={<Link href={`/admin/organisations/${org.id}/brand`} className={buttonStyles.secondary}>Brand Hub</Link>} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">

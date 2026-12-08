@@ -27,7 +27,9 @@ export type UploaderProps = {
   /** Exactly one of these. */
   projectId?: string;
   jobRequestId?: string;
-  category: 'source' | 'request_attachment' | 'message_attachment' | 'moodboard_image' | 'working_file' | 'client_document' | 'deliverable' | 'proof' | 'feedback';
+  /** Brand Hub upload (category is ignored; the file becomes a brand_asset of this profile). */
+  brandProfileId?: string;
+  category: 'source' | 'request_attachment' | 'message_attachment' | 'moodboard_image' | 'working_file' | 'client_document' | 'deliverable' | 'proof' | 'feedback' | 'brand_asset';
   /** Overrides the input's data-testid (default `uploader-<category>`) when a page has several uploaders. */
   testId?: string;
   /** Restricts the file picker, e.g. ".pdf". The server rules still apply. */
@@ -47,7 +49,7 @@ export type UploaderProps = {
  * (resumes where it stopped), cancel and remove. The server-side rules
  * (create_upload_slot, storage policy, bucket limit, scan) remain the authority.
  */
-export function FileUploader({ projectId, jobRequestId, category, maxMb, label = 'Add files', hint, imagesOnly, clientVisible, onUploaded, testId, accept }: UploaderProps) {
+export function FileUploader({ projectId, jobRequestId, brandProfileId, category, maxMb, label = 'Add files', hint, imagesOnly, clientVisible, onUploaded, testId, accept }: UploaderProps) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -94,13 +96,17 @@ export function FileUploader({ projectId, jobRequestId, category, maxMb, label =
     }
     if (file.size === 0) return patch(key, { status: 'rejected', message: 'This file is empty.' });
     if (file.size > maxMb * 1024 * 1024) return patch(key, { status: 'rejected', message: `Files can be up to ${maxMb} MB each. Please split it into smaller files (for example a ZIP in parts), reduce the resolution, or ask Red Cherry for a secure transfer link.` });
-    const { data, error } = await getBrowserClient().rpc('create_upload_slot', {
-      p_category: category, p_filename: file.name, p_size_bytes: file.size, p_mime_type: file.type || undefined,
-      p_project_id: projectId, p_job_request_id: jobRequestId, p_client_visible: clientVisible,
-    });
+    const { data, error } = brandProfileId
+      ? await getBrowserClient().rpc('create_brand_upload_slot', {
+          p_brand_profile_id: brandProfileId, p_filename: file.name, p_size_bytes: file.size, p_mime_type: file.type || undefined,
+        })
+      : await getBrowserClient().rpc('create_upload_slot', {
+          p_category: category, p_filename: file.name, p_size_bytes: file.size, p_mime_type: file.type || undefined,
+          p_project_id: projectId, p_job_request_id: jobRequestId, p_client_visible: clientVisible,
+        });
     if (error || !data?.[0]) return patch(key, { status: 'rejected', message: ERRORS[error?.message ?? ''] ?? 'Upload could not be started.' });
     await startTus(item, data[0].object_path, data[0].file_id);
-  }, [category, clientVisible, imagesOnly, jobRequestId, maxMb, patch, projectId, startTus]);
+  }, [brandProfileId, category, clientVisible, imagesOnly, jobRequestId, maxMb, patch, projectId, startTus]);
 
   const addFiles = (list: FileList | null) => Array.from(list ?? []).forEach((f) => void begin(f));
 

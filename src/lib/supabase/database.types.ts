@@ -467,6 +467,206 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"brand_asset_versions": {
+                  Row: {
+                    "asset_id": string,"created_at": string,"created_by": string | null,"file_id": string,"id": string,"note": string | null,"organisation_id": string,"version_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_id": string,"created_at"?: string,"created_by"?: string | null,"file_id": string,"id"?: string,"note"?: string | null,"organisation_id": string,"version_number": number
+                  }
+                  Update: {
+                    "asset_id"?: string,"created_at"?: string,"created_by"?: string | null,"file_id"?: string,"id"?: string,"note"?: string | null,"organisation_id"?: string,"version_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_asset_versions_asset_id_organisation_id_fkey"
+      columns: ["asset_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_assets"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "brand_asset_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_asset_versions_file_id_organisation_id_fkey"
+      columns: ["file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
+                },"brand_assets": {
+                  Row: {
+                    "brand_profile_id": string,"created_at": string,"created_by": string | null,"current_version_id": string | null,"description": string | null,"id": string,"organisation_id": string,"section": Database["public"]['Enums']["brand_asset_section"],"source_project_id": string | null,"status": Database["public"]['Enums']["brand_asset_status"],"title": string,"updated_at": string,"usage": string | null,"variant": string | null,"verified_at": string | null,"verified_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_profile_id": string,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"organisation_id": string,"section": Database["public"]['Enums']["brand_asset_section"],"source_project_id"?: string | null,"status"?: Database["public"]['Enums']["brand_asset_status"],"title": string,"updated_at"?: string,"usage"?: string | null,"variant"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "brand_profile_id"?: string,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"organisation_id"?: string,"section"?: Database["public"]['Enums']["brand_asset_section"],"source_project_id"?: string | null,"status"?: Database["public"]['Enums']["brand_asset_status"],"title"?: string,"updated_at"?: string,"usage"?: string | null,"variant"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_assets_brand_profile_id_organisation_id_fkey"
+      columns: ["brand_profile_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "brand_assets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_assets_current_version_fk"
+      columns: ["current_version_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_asset_versions"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "brand_assets_source_project_id_fkey"
+      columns: ["source_project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_assets_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_colours": {
+                  Row: {
+                    "brand_profile_id": string,"cmyk": string | null,"created_at": string,"hex": string,"id": string,"name": string,"organisation_id": string,"pantone": string | null,"rgb": string | null,"role": string,"sort_order": number,"usage_notes": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_profile_id": string,"cmyk"?: string | null,"created_at"?: string,"hex": string,"id"?: string,"name": string,"organisation_id": string,"pantone"?: string | null,"rgb"?: string | null,"role"?: string,"sort_order"?: number,"usage_notes"?: string | null
+                  }
+                  Update: {
+                    "brand_profile_id"?: string,"cmyk"?: string | null,"created_at"?: string,"hex"?: string,"id"?: string,"name"?: string,"organisation_id"?: string,"pantone"?: string | null,"rgb"?: string | null,"role"?: string,"sort_order"?: number,"usage_notes"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_colours_brand_profile_id_organisation_id_fkey"
+      columns: ["brand_profile_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
+                },"brand_messaging": {
+                  Row: {
+                    "body": string,"brand_profile_id": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["brand_message_kind"],"organisation_id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"brand_profile_id": string,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["brand_message_kind"],"organisation_id": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "body"?: string,"brand_profile_id"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["brand_message_kind"],"organisation_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_messaging_brand_profile_id_organisation_id_fkey"
+      columns: ["brand_profile_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
+                },"brand_profile_members": {
+                  Row: {
+                    "added_by": string | null,"brand_profile_id": string,"created_at": string,"organisation_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"brand_profile_id": string,"created_at"?: string,"organisation_id": string,"user_id": string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"brand_profile_id"?: string,"created_at"?: string,"organisation_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_profile_members_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_profile_members_brand_profile_id_organisation_id_fkey"
+      columns: ["brand_profile_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "brand_profile_members_organisation_id_user_id_fkey"
+      columns: ["organisation_id","user_id"]
+isOneToOne: false
+      referencedRelation: "organisation_memberships"
+      referencedColumns: ["organisation_id","user_id"]
+    },{
+      foreignKeyName: "brand_profile_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_profiles": {
+                  Row: {
+                    "archived_at": string | null,"clients_can_edit": boolean,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"is_default": boolean,"name": string,"organisation_id": string,"restricted": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"clients_can_edit"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_default"?: boolean,"name": string,"organisation_id": string,"restricted"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"clients_can_edit"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_default"?: boolean,"name"?: string,"organisation_id"?: string,"restricted"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_profiles_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_profiles_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_typography": {
+                  Row: {
+                    "brand_profile_id": string,"created_at": string,"family": string,"id": string,"organisation_id": string,"role": string,"sort_order": number,"source_url": string | null,"usage_notes": string | null,"weights": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_profile_id": string,"created_at"?: string,"family": string,"id"?: string,"organisation_id": string,"role"?: string,"sort_order"?: number,"source_url"?: string | null,"usage_notes"?: string | null,"weights"?: string | null
+                  }
+                  Update: {
+                    "brand_profile_id"?: string,"created_at"?: string,"family"?: string,"id"?: string,"organisation_id"?: string,"role"?: string,"sort_order"?: number,"source_url"?: string | null,"usage_notes"?: string | null,"weights"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_typography_brand_profile_id_organisation_id_fkey"
+      columns: ["brand_profile_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
                 },"internal_notes": {
                   Row: {
                     "author_id": string,"body": string,"created_at": string,"id": string,"organisation_id": string,"project_id": string | null
@@ -841,6 +1041,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"project_brand_asset_references": {
+                  Row: {
+                    "added_by": string | null,"asset_version_id": string,"created_at": string,"id": string,"job_request_id": string | null,"organisation_id": string,"project_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"asset_version_id": string,"created_at"?: string,"id"?: string,"job_request_id"?: string | null,"organisation_id": string,"project_id"?: string | null
+                  }
+                  Update: {
+                    "added_by"?: string | null,"asset_version_id"?: string,"created_at"?: string,"id"?: string,"job_request_id"?: string | null,"organisation_id"?: string,"project_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_brand_asset_reference_asset_version_id_organisatio_fkey"
+      columns: ["asset_version_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_asset_versions"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "project_brand_asset_references_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_brand_asset_references_job_request_id_fkey"
+      columns: ["job_request_id"]
+isOneToOne: false
+      referencedRelation: "job_requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_brand_asset_references_project_id_organisation_id_fkey"
+      columns: ["project_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
                 },"project_categories": {
                   Row: {
                     "created_at": string,"id": string,"is_active": boolean,"name": string,"sort_order": number
@@ -857,17 +1095,23 @@ isOneToOne: false
                   ]
                 },"project_files": {
                   Row: {
-                    "bucket": string,"category": Database["public"]['Enums']["file_category"],"client_visible": boolean,"created_at": string,"deleted_at": string | null,"id": string,"job_request_id": string | null,"message_id": string | null,"mime_type": string | null,"object_path": string,"organisation_id": string,"original_filename": string,"project_id": string | null,"released_at": string | null,"scan_attempts": number,"scan_error": string | null,"scan_locked_at": string | null,"scan_status": Database["public"]['Enums']["scan_status"],"scanned_at": string | null,"sha256": string | null,"size_bytes": number,"status": Database["public"]['Enums']["file_status"],"upload_completed_at": string | null,"uploaded_by": string,"visibility_changed_at": string | null,"visibility_changed_by": string | null
+                    "brand_profile_id": string | null,"bucket": string,"category": Database["public"]['Enums']["file_category"],"client_visible": boolean,"created_at": string,"deleted_at": string | null,"id": string,"job_request_id": string | null,"message_id": string | null,"mime_type": string | null,"object_path": string,"organisation_id": string,"original_filename": string,"project_id": string | null,"released_at": string | null,"scan_attempts": number,"scan_error": string | null,"scan_locked_at": string | null,"scan_status": Database["public"]['Enums']["scan_status"],"scanned_at": string | null,"sha256": string | null,"size_bytes": number,"status": Database["public"]['Enums']["file_status"],"upload_completed_at": string | null,"uploaded_by": string,"visibility_changed_at": string | null,"visibility_changed_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bucket": string,"category": Database["public"]['Enums']["file_category"],"client_visible"?: boolean,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"job_request_id"?: string | null,"message_id"?: string | null,"mime_type"?: string | null,"object_path": string,"organisation_id": string,"original_filename": string,"project_id"?: string | null,"released_at"?: string | null,"scan_attempts"?: number,"scan_error"?: string | null,"scan_locked_at"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"size_bytes": number,"status"?: Database["public"]['Enums']["file_status"],"upload_completed_at"?: string | null,"uploaded_by"?: string,"visibility_changed_at"?: string | null,"visibility_changed_by"?: string | null
+                    "brand_profile_id"?: string | null,"bucket": string,"category": Database["public"]['Enums']["file_category"],"client_visible"?: boolean,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"job_request_id"?: string | null,"message_id"?: string | null,"mime_type"?: string | null,"object_path": string,"organisation_id": string,"original_filename": string,"project_id"?: string | null,"released_at"?: string | null,"scan_attempts"?: number,"scan_error"?: string | null,"scan_locked_at"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"size_bytes": number,"status"?: Database["public"]['Enums']["file_status"],"upload_completed_at"?: string | null,"uploaded_by"?: string,"visibility_changed_at"?: string | null,"visibility_changed_by"?: string | null
                   }
                   Update: {
-                    "bucket"?: string,"category"?: Database["public"]['Enums']["file_category"],"client_visible"?: boolean,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"job_request_id"?: string | null,"message_id"?: string | null,"mime_type"?: string | null,"object_path"?: string,"organisation_id"?: string,"original_filename"?: string,"project_id"?: string | null,"released_at"?: string | null,"scan_attempts"?: number,"scan_error"?: string | null,"scan_locked_at"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"size_bytes"?: number,"status"?: Database["public"]['Enums']["file_status"],"upload_completed_at"?: string | null,"uploaded_by"?: string,"visibility_changed_at"?: string | null,"visibility_changed_by"?: string | null
+                    "brand_profile_id"?: string | null,"bucket"?: string,"category"?: Database["public"]['Enums']["file_category"],"client_visible"?: boolean,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"job_request_id"?: string | null,"message_id"?: string | null,"mime_type"?: string | null,"object_path"?: string,"organisation_id"?: string,"original_filename"?: string,"project_id"?: string | null,"released_at"?: string | null,"scan_attempts"?: number,"scan_error"?: string | null,"scan_locked_at"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"size_bytes"?: number,"status"?: Database["public"]['Enums']["file_status"],"upload_completed_at"?: string | null,"uploaded_by"?: string,"visibility_changed_at"?: string | null,"visibility_changed_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "project_files_brand_fk"
+      columns: ["brand_profile_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id","organisation_id"]
+    },{
       foreignKeyName: "project_files_job_request_id_organisation_id_fkey"
       columns: ["job_request_id","organisation_id"]
 isOneToOne: false
@@ -1197,6 +1441,48 @@ isOneToOne: false
 "accept_job_request":
 { Args: { "p_agreed_completion_date"?: string,"p_assigned_admin_id"?: string,"p_category_id"?: string,"p_job_request_id": string,"p_priority"?: Database["public"]['Enums']["project_priority"],"p_title"?: string }; Returns: string
                            },
+"add_brand_asset":
+{ Args: { "p_brand_profile_id": string,"p_description"?: string,"p_file_id": string,"p_section": Database["public"]['Enums']["brand_asset_section"],"p_title": string,"p_usage"?: string,"p_variant"?: string }; Returns: {
+              "brand_profile_id": string,
+"created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"organisation_id": string,
+"section": Database["public"]['Enums']["brand_asset_section"],
+"source_project_id": string | null,
+"status": Database["public"]['Enums']["brand_asset_status"],
+"title": string,
+"updated_at": string,
+"usage": string | null,
+"variant": string | null,
+"verified_at": string | null,
+"verified_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brand_assets"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"add_brand_asset_version":
+{ Args: { "p_asset_id": string,"p_file_id": string,"p_note"?: string }; Returns: {
+              "asset_id": string,
+"created_at": string,
+"created_by": string | null,
+"file_id": string,
+"id": string,
+"note": string | null,
+"organisation_id": string,
+"version_number": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brand_asset_versions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "add_feedback_amendment":
 { Args: { "p_body": string,"p_feedback_id": string }; Returns: {
               "body": string,
@@ -1331,7 +1617,8 @@ isOneToOne: false
       } },
 "claim_files_for_scan":
 { Args: { "p_limit"?: number }; Returns: {
-              "bucket": string,
+              "brand_profile_id": string | null,
+"bucket": string,
 "category": Database["public"]['Enums']["file_category"],
 "client_visible": boolean,
 "created_at": string,
@@ -1401,7 +1688,8 @@ isOneToOne: false
                            },
 "complete_upload":
 { Args: { "p_file_id": string }; Returns: {
-              "bucket": string,
+              "brand_profile_id": string | null,
+"bucket": string,
 "category": Database["public"]['Enums']["file_category"],
 "client_visible": boolean,
 "created_at": string,
@@ -1434,6 +1722,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_brand_upload_slot":
+{ Args: { "p_brand_profile_id": string,"p_filename": string,"p_mime_type"?: string,"p_size_bytes": number }; Returns: {
+              "bucket": string,"file_id": string,"max_bytes": number,"object_path": string
+            }[]
+                           },
 "create_proof_package":
 { Args: { "p_description"?: string,"p_project_id": string,"p_proof_type"?: Database["public"]['Enums']["proof_type"],"p_staging_origin"?: string,"p_title": string,"p_website_name"?: string }; Returns: {
               "created_at": string,
@@ -1527,6 +1820,31 @@ isOneToOne: false
 "post_project_message":
 { Args: { "p_attachment_ids"?: (string)[],"p_body": string,"p_idempotency_key": string,"p_project_id": string }; Returns: string
                            },
+"promote_file_to_brand_hub":
+{ Args: { "p_brand_profile_id": string,"p_description"?: string,"p_file_id": string,"p_section": Database["public"]['Enums']["brand_asset_section"],"p_title": string }; Returns: {
+              "brand_profile_id": string,
+"created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"organisation_id": string,
+"section": Database["public"]['Enums']["brand_asset_section"],
+"source_project_id": string | null,
+"status": Database["public"]['Enums']["brand_asset_status"],
+"title": string,
+"updated_at": string,
+"usage": string | null,
+"variant": string | null,
+"verified_at": string | null,
+"verified_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brand_assets"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "publish_artwork_version":
 { Args: { "p_idempotency_key": string,"p_version_id": string }; Returns: {
               "created_at": string,
@@ -1599,7 +1917,8 @@ isOneToOne: false
                            },
 "record_scan_result":
 { Args: { "p_detail"?: string,"p_file_id": string,"p_result": string,"p_sha256"?: string,"p_size_bytes"?: number }; Returns: {
-              "bucket": string,
+              "brand_profile_id": string | null,
+"bucket": string,
 "category": Database["public"]['Enums']["file_category"],
 "client_visible": boolean,
 "created_at": string,
@@ -1632,6 +1951,25 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"reference_brand_asset":
+{ Args: { "p_asset_id": string,"p_job_request_id"?: string,"p_project_id"?: string }; Returns: {
+              "added_by": string | null,
+"asset_version_id": string,
+"created_at": string,
+"id": string,
+"job_request_id": string | null,
+"organisation_id": string,
+"project_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "project_brand_asset_references"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"remove_brand_asset_reference":
+{ Args: { "p_reference_id": string }; Returns: undefined
+                           },
 "remove_file":
 { Args: { "p_file_id": string }; Returns: {
               "bucket": string,"object_path": string
@@ -1719,6 +2057,31 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_brand_asset_status":
+{ Args: { "p_asset_id": string,"p_status": Database["public"]['Enums']["brand_asset_status"] }; Returns: {
+              "brand_profile_id": string,
+"created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"organisation_id": string,
+"section": Database["public"]['Enums']["brand_asset_section"],
+"source_project_id": string | null,
+"status": Database["public"]['Enums']["brand_asset_status"],
+"title": string,
+"updated_at": string,
+"usage": string | null,
+"variant": string | null,
+"verified_at": string | null,
+"verified_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brand_assets"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_feedback_item_status":
 { Args: { "p_item_id": string,"p_status": Database["public"]['Enums']["feedback_status"] }; Returns: {
               "created_at": string,
@@ -1765,7 +2128,8 @@ isOneToOne: false
       } },
 "set_file_visibility":
 { Args: { "p_client_visible": boolean,"p_file_id": string }; Returns: {
-              "bucket": string,
+              "brand_profile_id": string | null,
+"bucket": string,
 "category": Database["public"]['Enums']["file_category"],
 "client_visible": boolean,
 "created_at": string,
@@ -1913,7 +2277,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived","proof_type": "artwork"|"website_preview","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"
+            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","brand_asset_section": "logo"|"guideline"|"imagery"|"approved_creative"|"font"|"other","brand_asset_status": "pending_verification"|"approved"|"archived","brand_message_kind": "tagline"|"description"|"tone"|"key_message"|"preferred_language"|"avoid_terms","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image"|"brand_asset","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived","proof_type": "artwork"|"website_preview","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2033,7 +2397,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"approval_type": ["client", "internal", "client_recorded"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"briefing_method": ["written", "moodboard", "both"],"delivery_status": ["sent", "failed"],"feedback_file_kind": ["annotated_pdf", "supporting"],"feedback_kind": ["comment", "change_request"],"feedback_status": ["submitted", "acknowledged", "in_progress", "resolved", "superseded"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable", "working_file", "client_document", "moodboard_image"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "awaiting_information", "accepted", "declined", "withdrawn"],"moodboard_item_type": ["uploaded_image", "external_link"],"moodboard_status": ["draft", "submitted", "archived"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_priority": ["low", "normal", "high", "urgent"],"project_status": ["new_request", "awaiting_information", "accepted", "awaiting_review", "in_progress", "awaiting_client_review", "changes_requested", "awaiting_final_approval", "approved", "completed", "on_hold", "declined", "archived"],"proof_status": ["draft", "awaiting_client_review", "changes_requested", "approved", "archived"],"proof_type": ["artwork", "website_preview"],"request_update_kind": ["info_request", "client_reply", "decision", "moodboard_revision"],"scan_status": ["pending", "clean", "infected", "error"],"version_review_status": ["not_published", "awaiting_review", "changes_requested", "approved"],"website_launch_status": ["not_ready", "ready_for_launch", "launched"]
+            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"approval_type": ["client", "internal", "client_recorded"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"brand_asset_section": ["logo", "guideline", "imagery", "approved_creative", "font", "other"],"brand_asset_status": ["pending_verification", "approved", "archived"],"brand_message_kind": ["tagline", "description", "tone", "key_message", "preferred_language", "avoid_terms"],"briefing_method": ["written", "moodboard", "both"],"delivery_status": ["sent", "failed"],"feedback_file_kind": ["annotated_pdf", "supporting"],"feedback_kind": ["comment", "change_request"],"feedback_status": ["submitted", "acknowledged", "in_progress", "resolved", "superseded"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable", "working_file", "client_document", "moodboard_image", "brand_asset"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "awaiting_information", "accepted", "declined", "withdrawn"],"moodboard_item_type": ["uploaded_image", "external_link"],"moodboard_status": ["draft", "submitted", "archived"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_priority": ["low", "normal", "high", "urgent"],"project_status": ["new_request", "awaiting_information", "accepted", "awaiting_review", "in_progress", "awaiting_client_review", "changes_requested", "awaiting_final_approval", "approved", "completed", "on_hold", "declined", "archived"],"proof_status": ["draft", "awaiting_client_review", "changes_requested", "approved", "archived"],"proof_type": ["artwork", "website_preview"],"request_update_kind": ["info_request", "client_reply", "decision", "moodboard_revision"],"scan_status": ["pending", "clean", "infected", "error"],"version_review_status": ["not_published", "awaiting_review", "changes_requested", "approved"],"website_launch_status": ["not_ready", "ready_for_launch", "launched"]
           }
         }
 } as const

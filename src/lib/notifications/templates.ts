@@ -209,6 +209,11 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         'For your security, files are not attached to emails. Sign in to download them.',
       ], { label: 'Download the final files', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}#final-files` : project });
     }
+    case 'admin_brand_asset_pending':
+      return actionEmail(`New Brand Hub asset to check: ${str(p.title, 'asset')} — ${str(p.organisation_name, 'client')}`, 'A client added to their Brand Hub', [
+        `${str(p.organisation_name, 'A client')} added “${str(p.title, 'an asset')}” to their Brand Hub.`,
+        'It is marked “awaiting Red Cherry check” until you approve it.',
+      ], { label: 'Check the asset', href: p.organisation_id ? `${appUrl}/admin/organisations/${str(p.organisation_id)}/brand` : `${appUrl}/admin` });
     case 'client_website_launched':
       return actionEmail(`Your website is live: ${str(p.package_title, 'Website')} — ${title}`, 'Your website is live', [
         `“${str(p.package_title, 'Your website')}” for the project “${title}” has been launched.`,

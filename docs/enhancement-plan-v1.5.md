@@ -65,7 +65,7 @@ Covers the *Consolidated Enhancement Specification v1.5* (13 approved enhancemen
 | Milestone | Scope | Key acceptance tests |
 |---|---|---|
 | **E1** ✅ | Assessment and plan (this document) | Foundation verified by actual runs |
-| **E2a** | Brand Hub: profiles, assets and versions, colours, typography, messaging, approved creative; client and admin pages; select assets when submitting jobs; promote deliverables | Cross-organisation and restricted-brand isolation; no storage duplication; historical references unchanged after replacement; referenced files cannot be deleted; 50 MB enforced |
+| **E2a ✅** (8 Dec: 12 new API tests + isolation on 8 new tables, 373 total pass; 4 new browser journeys, 47/47 pass) | Brand Hub: profiles, assets and versions, colours, typography, messaging, approved creative; client and admin pages; select assets when submitting jobs; promote deliverables | Cross-organisation and restricted-brand isolation; no storage duplication; historical references unchanged after replacement; referenced files cannot be deleted; 50 MB enforced |
 | **E2b** | Briefing templates: builder (12 field types, help text, order, required), preview, publish, archive, duplicate, category link, versioning; 7 starter templates; current form becomes *General* | Server-side required fields; visual-only briefs skip subjective questions but not factual ones; submitted briefs unchanged after edits; drafts keep answers; no code change needed for a new template |
 | **E2c** | Duplicate job request (client and admin) | Nothing historical copied; references re-validated; cannot reach another organisation's files; explicit submission sends the normal notification |
 | **E3a** | Approval checklists (client and internal), frozen at publish | Required items can't be bypassed by API; responses atomic with the approval; history unchanged after template edits |
@@ -80,12 +80,12 @@ Covers the *Consolidated Enhancement Specification v1.5* (13 approved enhancemen
 | **E4e** | Bulk downloads | File-by-file authorisation; internal files never in client bundles; limits and fallbacks; temporary files cleaned |
 | **E5** | Integration and regression, desktop and phone usability, completion report (§25) | Spec §24 definition of completion, item by item |
 
-## Decisions (my recommendation is used unless you say otherwise)
+## Decisions (F1–F6 agreed 8 Dec 2026)
 | # | Question | Recommendation |
 |---|---|---|
-| **F1** | Where does the earlier **Stage 2b Job Tracker + Xero** fit? | After E4, before the first production launch. v1.5 doesn't depend on it. |
-| **F2** | Multiple brands | Off by default. A brand can optionally be limited to named people in the organisation; everyone else in the organisation sees all brands. |
-| **F3** | Existing job request form | Becomes the editable *General design brief* template; requests already submitted keep their exact original questions and answers. |
-| **F4** | Which approval checklist applies | Each project category can have a default checklist, attached automatically when publishing, and Red Cherry can change it before publishing. Client and internal checklists are separate. |
-| **F5** | Reminder recipients | The proof's chosen reviewers (or everyone on the project); the approval reminder goes to designated approvers only. Default steps: due date, then 3 and 7 days overdue; maximum three. |
-| **F6** | Worker server for PDF previews and large ZIPs | Decide at deployment, alongside the ClamAV server. Until then these run locally, and are reported as *needs worker server* rather than complete. |
+| **F1** ✅ | Where does the earlier **Stage 2b Job Tracker + Xero** fit? | After E4, before the first production launch. v1.5 doesn't depend on it. |
+| **F2** ✅ | Multiple brands | Off by default. A brand can optionally be limited to named people in the organisation; everyone else in the organisation sees all brands. |
+| **F3** ✅ | Existing job request form | Becomes the editable *General design brief* template; requests already submitted keep their exact original questions and answers. |
+| **F4** ✅ | Which approval checklist applies | Each project category can have a default checklist, attached automatically when publishing, and Red Cherry can change it before publishing. Client and internal checklists are separate. |
+| **F5** ✅ | Reminder recipients | The proof's chosen reviewers (or everyone on the project); the approval reminder goes to designated approvers only. Default steps: due date, then 3 and 7 days overdue; maximum three. |
+| **F6** ✅ | Worker server for PDF previews and large ZIPs | Decide at deployment, alongside the ClamAV server. Until then these run locally, and are reported as *needs worker server* rather than complete. |

@@ -18,6 +18,7 @@ export function PortalFrame({ user, children }: { user: CurrentUser; children: R
         { href: '/dashboard', label: 'Dashboard' },
         { href: '/projects', label: 'Projects' },
         { href: '/requests', label: 'Requests' },
+        { href: '/brand', label: 'Brand Hub' },
         { href: '/account', label: 'Account' },
       ];
   return (

@@ -5,6 +5,9 @@ import { PortalFrame } from '@/components/portal-frame';
 import { AttachmentList, BriefSummary, REQUEST_STEPS, Stepper, type RequestStep } from '@/components/requests';
 import { FileUploader } from '@/components/file-uploader';
 import { Card, PageHeader } from '@/components/ui';
+import { BrandAssetPicker } from '@/components/brand-hub-client';
+import { BrandReferences } from '@/components/brand-hub';
+import { loadBrandPickerOptions, loadBrandReferences } from '@/lib/brand';
 import { requireUser } from '@/lib/auth/dal';
 import { loadRequest, missingForSubmit } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
@@ -23,7 +26,11 @@ export default async function EditRequestPage({ params, searchParams }: { params
   if (!r) notFound();
   if (r.request.status !== 'draft') redirect(`/requests/${id}`);
 
-  const { data: categories } = await supabase.from('project_categories').select('id, name').eq('is_active', true).order('sort_order');
+  const [{ data: categories }, brandOptions, brandRefs] = await Promise.all([
+    supabase.from('project_categories').select('id, name').eq('is_active', true).order('sort_order'),
+    loadBrandPickerOptions(supabase, r.request.organisation.id),
+    loadBrandReferences(supabase, { jobRequestId: id }),
+  ]);
   const missing = missingForSubmit(r);
   const path = `/requests/${id}/edit`;
   const maxMb = maxUploadMb();
@@ -45,7 +52,14 @@ export default async function EditRequestPage({ params, searchParams }: { params
               <h2 className="text-base font-semibold">Supporting files</h2>
               <p className="mt-1 text-sm text-ink-soft">Existing logos, brand guidelines, photos, previous artwork, PDFs or anything else that helps. Optional.</p>
             </div>
-            <FileUploader jobRequestId={id} category="request_attachment" maxMb={maxMb} label="Choose files" />
+            <div className="rounded-2xl border border-line bg-paper/50 p-4">
+              <h3 className="mb-1 text-sm font-semibold">From your Brand Hub</h3>
+              <p className="mb-3 text-xs text-ink-soft">Reuse your logos, guidelines and images without uploading them again. The exact version you choose is kept with this request.</p>
+              <BrandAssetPicker target={{ jobRequestId: id }} path={path}
+                options={brandOptions.filter((o) => !brandRefs.some((b) => b.version?.asset?.id === o.id))}
+                selected={brandRefs.map((b) => ({ referenceId: b.id, label: `${b.version?.asset?.title ?? 'Asset'} (v${b.version?.version_number})`, removable: true }))} />
+            </div>
+            <FileUploader jobRequestId={id} category="request_attachment" maxMb={maxMb} label="Choose new files" />
             <AttachmentList files={r.attachments} canRemove currentUserId={user.id} empty="No files added yet." />
             <div className="flex flex-wrap gap-3 border-t border-line pt-6">
               <a href={`/requests/${id}/edit?step=review`} className="rounded-full bg-cherry-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-cherry-800">Continue to review</a>
@@ -56,6 +70,7 @@ export default async function EditRequestPage({ params, searchParams }: { params
         {step === 'review' && (
           <div className="space-y-8">
             <BriefSummary r={r} editLinks />
+            {brandRefs.length > 0 && <section><h3 className="mb-2 text-sm font-semibold">From your Brand Hub</h3><BrandReferences refs={brandRefs} /></section>}
             {r.request.briefing_method !== 'written' && (
               <section>
                 <h3 className="mb-3 font-semibold">Mood board</h3>

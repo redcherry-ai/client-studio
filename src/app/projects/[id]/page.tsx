@@ -15,6 +15,9 @@ import { loadPackages } from '@/lib/proofs';
 import type { BoardItem } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
+import { BrandReferences } from '@/components/brand-hub';
+import { BrandAssetPicker } from '@/components/brand-hub-client';
+import { loadBrandPickerOptions, loadBrandReferences } from '@/lib/brand';
 
 export const metadata: Metadata = { title: 'Project' };
 
@@ -25,6 +28,10 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const p = await loadProject(supabase, id, { admin: false });
   if (!p) notFound();
+  const [brandRefs, brandOptions] = await Promise.all([
+    loadBrandReferences(supabase, { projectId: id, jobRequestId: (p.project.source as { id: string } | null)?.id ?? null }),
+    loadBrandPickerOptions(supabase, p.project.organisation.id),
+  ]);
   const packages = await loadPackages(supabase, id);
   const pr = p.project;
   const closed = CLOSED_STATUSES.includes(pr.status as ProjectStatus);
@@ -42,7 +49,7 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
         description={<span className="inline-flex flex-wrap items-center gap-2"><StatusBadge status={pr.status} />{pr.category && <Badge>{pr.category.name}</Badge>}</span>} />
 
       <nav className="mb-6 flex flex-wrap gap-1 text-sm" aria-label="Sections">
-        {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#activity', 'Activity']].map(([h, l]) => (
+        {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#brand', 'Brand assets'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#activity', 'Activity']].map(([h, l]) => (
           <a key={h} href={h} className="rounded-full px-3 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">{l}</a>))}
       </nav>
 
@@ -60,6 +67,13 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
           <Card id="proofs">
             <CardTitle>Proofs for review</CardTitle>
             <ProofPackageList packages={packages} projectId={id} admin={false} />
+          </Card>
+          <Card id="brand">
+            <CardTitle>Brand assets</CardTitle>
+            <BrandReferences refs={brandRefs} empty="No Brand Hub assets attached yet." />
+            {!closed && <div className="mt-4 border-t border-line pt-4"><BrandAssetPicker target={{ projectId: id }} path={`/projects/${id}`}
+              options={brandOptions.filter((o) => !brandRefs.some((b) => b.version?.asset?.id === o.id))}
+              selected={brandRefs.filter((b) => b.project_id).map((b) => ({ referenceId: b.id, label: `${b.version?.asset?.title ?? 'Asset'} (v${b.version?.version_number})`, removable: false }))} /></div>}
           </Card>
           <Card id="files">
             <CardTitle>Files</CardTitle>

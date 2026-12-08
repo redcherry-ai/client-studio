@@ -38,7 +38,7 @@ describe('email templates', () => {
 describe('Stage 2 event templates', () => {
   const templates = ['admin_new_job_request', 'admin_request_reply', 'client_request_info', 'client_request_accepted', 'client_request_declined',
     'client_project_created', 'client_documents_available', 'admin_client_upload', 'admin_upload_rejected', 'admin_client_message', 'admin_moodboard_changed',
-    'client_proof_ready', 'client_proof_revised', 'admin_changes_requested', 'admin_feedback_comment', 'admin_artwork_approved', 'admin_internal_approval', 'client_approval_confirmed', 'client_website_launched', 'client_final_files_ready'];
+    'client_proof_ready', 'client_proof_revised', 'admin_changes_requested', 'admin_feedback_comment', 'admin_artwork_approved', 'admin_internal_approval', 'client_approval_confirmed', 'client_website_launched', 'client_final_files_ready', 'admin_brand_asset_pending'];
   it.each(templates)('%s names the request/project, links into the portal and escapes HTML', (t) => {
     const e = renderEventEmail(t, { title: '<b>Spring</b> flyer', project_title: '<b>Spring</b> flyer', job_request_id: 'r1', project_id: 'p1', filename: 'x.pdf' }, 'https://studio.example');
     expect(e).not.toBeNull();
