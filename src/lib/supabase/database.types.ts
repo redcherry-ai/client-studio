@@ -901,6 +901,122 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"concept_response_items": {
+                  Row: {
+                    "changes": string | null,"concept_id": string,"dislikes": string | null,"likes": string | null,"organisation_id": string,"preferred": boolean,"rank": number | null,"response_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changes"?: string | null,"concept_id": string,"dislikes"?: string | null,"likes"?: string | null,"organisation_id": string,"preferred"?: boolean,"rank"?: number | null,"response_id": string
+                  }
+                  Update: {
+                    "changes"?: string | null,"concept_id"?: string,"dislikes"?: string | null,"likes"?: string | null,"organisation_id"?: string,"preferred"?: boolean,"rank"?: number | null,"response_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "concept_response_items_concept_id_organisation_id_fkey"
+      columns: ["concept_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "design_concepts"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "concept_response_items_response_id_organisation_id_fkey"
+      columns: ["response_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "concept_responses"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
+                },"concept_responses": {
+                  Row: {
+                    "combination_note": string | null,"created_at": string,"id": string,"idempotency_key": string,"kind": string,"none_suitable": boolean,"organisation_id": string,"project_id": string,"proof_package_id": string,"reason": string | null,"submitted_by": string,"supersedes_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "combination_note"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key": string,"kind": string,"none_suitable"?: boolean,"organisation_id": string,"project_id": string,"proof_package_id": string,"reason"?: string | null,"submitted_by": string,"supersedes_id"?: string | null
+                  }
+                  Update: {
+                    "combination_note"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string,"kind"?: string,"none_suitable"?: boolean,"organisation_id"?: string,"project_id"?: string,"proof_package_id"?: string,"reason"?: string | null,"submitted_by"?: string,"supersedes_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "concept_responses_proof_package_id_organisation_id_fkey"
+      columns: ["proof_package_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "proof_packages"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "concept_responses_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "concept_responses_supersedes_id_fkey"
+      columns: ["supersedes_id"]
+isOneToOne: false
+      referencedRelation: "concept_responses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"design_concept_files": {
+                  Row: {
+                    "concept_id": string,"file_id": string,"organisation_id": string,"original_filename": string | null,"sha256": string | null,"size_bytes": number | null,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "concept_id": string,"file_id": string,"organisation_id": string,"original_filename"?: string | null,"sha256"?: string | null,"size_bytes"?: number | null,"sort_order"?: number
+                  }
+                  Update: {
+                    "concept_id"?: string,"file_id"?: string,"organisation_id"?: string,"original_filename"?: string | null,"sha256"?: string | null,"size_bytes"?: number | null,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "design_concept_files_concept_id_organisation_id_fkey"
+      columns: ["concept_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "design_concepts"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "design_concept_files_file_id_organisation_id_fkey"
+      columns: ["file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
+                },"design_concepts": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"description": string | null,"id": string,"label": string,"organisation_id": string,"project_id": string,"proof_package_id": string,"rationale": string | null,"reference_note": string | null,"sort_order": number,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"label": string,"organisation_id": string,"project_id": string,"proof_package_id": string,"rationale"?: string | null,"reference_note"?: string | null,"sort_order"?: number,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"label"?: string,"organisation_id"?: string,"project_id"?: string,"proof_package_id"?: string,"rationale"?: string | null,"reference_note"?: string | null,"sort_order"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "design_concepts_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "design_concepts_project_id_organisation_id_fkey"
+      columns: ["project_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "design_concepts_proof_package_id_organisation_id_fkey"
+      columns: ["proof_package_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "proof_packages"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
                 },"internal_notes": {
                   Row: {
                     "author_id": string,"body": string,"created_at": string,"id": string,"organisation_id": string,"project_id": string | null
@@ -1663,14 +1779,14 @@ isOneToOne: false
                   ]
                 },"proof_packages": {
                   Row: {
-                    "client_checklist_template_id": string | null,"created_at": string,"created_by": string,"current_version_id": string | null,"description": string | null,"id": string,"internal_checklist_template_id": string | null,"launch_status": Database["public"]['Enums']["website_launch_status"],"launched_at": string | null,"launched_by": string | null,"live_url": string | null,"organisation_id": string,"project_id": string,"proof_type": Database["public"]['Enums']["proof_type"],"ready_for_launch_at": string | null,"ready_for_launch_by": string | null,"staging_credential_secret_id": string | null,"staging_origin": string | null,"status": Database["public"]['Enums']["proof_status"],"title": string,"updated_at": string,"website_name": string | null
+                    "client_checklist_template_id": string | null,"concept_allow_changes": boolean,"concept_allow_multiple": boolean,"concept_allow_none": boolean,"concept_allow_ranking": boolean,"concept_closed_at": string | null,"concept_final_restricted": boolean,"concept_publish_key": string | null,"concept_published_at": string | null,"created_at": string,"created_by": string,"current_version_id": string | null,"description": string | null,"developed_from_concept_id": string | null,"id": string,"internal_checklist_template_id": string | null,"launch_status": Database["public"]['Enums']["website_launch_status"],"launched_at": string | null,"launched_by": string | null,"live_url": string | null,"organisation_id": string,"project_id": string,"proof_type": Database["public"]['Enums']["proof_type"],"ready_for_launch_at": string | null,"ready_for_launch_by": string | null,"selected_response_id": string | null,"staging_credential_secret_id": string | null,"staging_origin": string | null,"status": Database["public"]['Enums']["proof_status"],"title": string,"updated_at": string,"website_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_checklist_template_id"?: string | null,"created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"internal_checklist_template_id"?: string | null,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id": string,"project_id": string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title": string,"updated_at"?: string,"website_name"?: string | null
+                    "client_checklist_template_id"?: string | null,"concept_allow_changes"?: boolean,"concept_allow_multiple"?: boolean,"concept_allow_none"?: boolean,"concept_allow_ranking"?: boolean,"concept_closed_at"?: string | null,"concept_final_restricted"?: boolean,"concept_publish_key"?: string | null,"concept_published_at"?: string | null,"created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"developed_from_concept_id"?: string | null,"id"?: string,"internal_checklist_template_id"?: string | null,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id": string,"project_id": string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"selected_response_id"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title": string,"updated_at"?: string,"website_name"?: string | null
                   }
                   Update: {
-                    "client_checklist_template_id"?: string | null,"created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"internal_checklist_template_id"?: string | null,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id"?: string,"project_id"?: string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title"?: string,"updated_at"?: string,"website_name"?: string | null
+                    "client_checklist_template_id"?: string | null,"concept_allow_changes"?: boolean,"concept_allow_multiple"?: boolean,"concept_allow_none"?: boolean,"concept_allow_ranking"?: boolean,"concept_closed_at"?: string | null,"concept_final_restricted"?: boolean,"concept_publish_key"?: string | null,"concept_published_at"?: string | null,"created_at"?: string,"created_by"?: string,"current_version_id"?: string | null,"description"?: string | null,"developed_from_concept_id"?: string | null,"id"?: string,"internal_checklist_template_id"?: string | null,"launch_status"?: Database["public"]['Enums']["website_launch_status"],"launched_at"?: string | null,"launched_by"?: string | null,"live_url"?: string | null,"organisation_id"?: string,"project_id"?: string,"proof_type"?: Database["public"]['Enums']["proof_type"],"ready_for_launch_at"?: string | null,"ready_for_launch_by"?: string | null,"selected_response_id"?: string | null,"staging_credential_secret_id"?: string | null,"staging_origin"?: string | null,"status"?: Database["public"]['Enums']["proof_status"],"title"?: string,"updated_at"?: string,"website_name"?: string | null
                   }
                   Relationships: [
                     {
@@ -1691,6 +1807,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "artwork_versions"
       referencedColumns: ["id","proof_package_id"]
+    },{
+      foreignKeyName: "proof_packages_developed_from_fk"
+      columns: ["developed_from_concept_id"]
+isOneToOne: false
+      referencedRelation: "design_concepts"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "proof_packages_internal_checklist_template_id_fkey"
       columns: ["internal_checklist_template_id"]
@@ -1714,6 +1836,12 @@ isOneToOne: false
       columns: ["ready_for_launch_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "proof_packages_selected_response_fk"
+      columns: ["selected_response_id"]
+isOneToOne: false
+      referencedRelation: "concept_responses"
       referencedColumns: ["id"]
     }
                   ]
@@ -2074,10 +2202,19 @@ isOneToOne: false
 "create_proof_package":
 { Args: { "p_description"?: string,"p_project_id": string,"p_proof_type"?: Database["public"]['Enums']["proof_type"],"p_staging_origin"?: string,"p_title": string,"p_website_name"?: string }; Returns: {
               "client_checklist_template_id": string | null,
+"concept_allow_changes": boolean,
+"concept_allow_multiple": boolean,
+"concept_allow_none": boolean,
+"concept_allow_ranking": boolean,
+"concept_closed_at": string | null,
+"concept_final_restricted": boolean,
+"concept_publish_key": string | null,
+"concept_published_at": string | null,
 "created_at": string,
 "created_by": string,
 "current_version_id": string | null,
 "description": string | null,
+"developed_from_concept_id": string | null,
 "id": string,
 "internal_checklist_template_id": string | null,
 "launch_status": Database["public"]['Enums']["website_launch_status"],
@@ -2089,6 +2226,7 @@ isOneToOne: false
 "proof_type": Database["public"]['Enums']["proof_type"],
 "ready_for_launch_at": string | null,
 "ready_for_launch_by": string | null,
+"selected_response_id": string | null,
 "staging_credential_secret_id": string | null,
 "staging_origin": string | null,
 "status": Database["public"]['Enums']["proof_status"],
@@ -2145,6 +2283,47 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "job_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"develop_concept":
+{ Args: { "p_concept_id": string,"p_title"?: string }; Returns: {
+              "client_checklist_template_id": string | null,
+"concept_allow_changes": boolean,
+"concept_allow_multiple": boolean,
+"concept_allow_none": boolean,
+"concept_allow_ranking": boolean,
+"concept_closed_at": string | null,
+"concept_final_restricted": boolean,
+"concept_publish_key": string | null,
+"concept_published_at": string | null,
+"created_at": string,
+"created_by": string,
+"current_version_id": string | null,
+"description": string | null,
+"developed_from_concept_id": string | null,
+"id": string,
+"internal_checklist_template_id": string | null,
+"launch_status": Database["public"]['Enums']["website_launch_status"],
+"launched_at": string | null,
+"launched_by": string | null,
+"live_url": string | null,
+"organisation_id": string,
+"project_id": string,
+"proof_type": Database["public"]['Enums']["proof_type"],
+"ready_for_launch_at": string | null,
+"ready_for_launch_by": string | null,
+"selected_response_id": string | null,
+"staging_credential_secret_id": string | null,
+"staging_origin": string | null,
+"status": Database["public"]['Enums']["proof_status"],
+"title": string,
+"updated_at": string,
+"website_name": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "proof_packages"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2320,6 +2499,47 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "brief_templates"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"publish_concept_review":
+{ Args: { "p_idempotency_key": string,"p_message"?: string,"p_package_id": string }; Returns: {
+              "client_checklist_template_id": string | null,
+"concept_allow_changes": boolean,
+"concept_allow_multiple": boolean,
+"concept_allow_none": boolean,
+"concept_allow_ranking": boolean,
+"concept_closed_at": string | null,
+"concept_final_restricted": boolean,
+"concept_publish_key": string | null,
+"concept_published_at": string | null,
+"created_at": string,
+"created_by": string,
+"current_version_id": string | null,
+"description": string | null,
+"developed_from_concept_id": string | null,
+"id": string,
+"internal_checklist_template_id": string | null,
+"launch_status": Database["public"]['Enums']["website_launch_status"],
+"launched_at": string | null,
+"launched_by": string | null,
+"live_url": string | null,
+"organisation_id": string,
+"project_id": string,
+"proof_type": Database["public"]['Enums']["proof_type"],
+"ready_for_launch_at": string | null,
+"ready_for_launch_by": string | null,
+"selected_response_id": string | null,
+"staging_credential_secret_id": string | null,
+"staging_origin": string | null,
+"status": Database["public"]['Enums']["proof_status"],
+"title": string,
+"updated_at": string,
+"website_name": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "proof_packages"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2710,10 +2930,19 @@ isOneToOne: false
 "set_launch_status":
 { Args: { "p_live_url"?: string,"p_package_id": string,"p_status": Database["public"]['Enums']["website_launch_status"] }; Returns: {
               "client_checklist_template_id": string | null,
+"concept_allow_changes": boolean,
+"concept_allow_multiple": boolean,
+"concept_allow_none": boolean,
+"concept_allow_ranking": boolean,
+"concept_closed_at": string | null,
+"concept_final_restricted": boolean,
+"concept_publish_key": string | null,
+"concept_published_at": string | null,
 "created_at": string,
 "created_by": string,
 "current_version_id": string | null,
 "description": string | null,
+"developed_from_concept_id": string | null,
 "id": string,
 "internal_checklist_template_id": string | null,
 "launch_status": Database["public"]['Enums']["website_launch_status"],
@@ -2725,6 +2954,7 @@ isOneToOne: false
 "proof_type": Database["public"]['Enums']["proof_type"],
 "ready_for_launch_at": string | null,
 "ready_for_launch_by": string | null,
+"selected_response_id": string | null,
 "staging_credential_secret_id": string | null,
 "staging_origin": string | null,
 "status": Database["public"]['Enums']["proof_status"],
@@ -2764,6 +2994,27 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "artwork_feedback"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"submit_concept_response":
+{ Args: { "p_combination_note"?: string,"p_idempotency_key": string,"p_items": Json,"p_kind": string,"p_none_suitable"?: boolean,"p_package_id": string,"p_reason"?: string }; Returns: {
+              "combination_note": string | null,
+"created_at": string,
+"id": string,
+"idempotency_key": string,
+"kind": string,
+"none_suitable": boolean,
+"organisation_id": string,
+"project_id": string,
+"proof_package_id": string,
+"reason": string | null,
+"submitted_by": string,
+"supersedes_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "concept_responses"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2813,7 +3064,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","brand_asset_section": "logo"|"guideline"|"imagery"|"approved_creative"|"font"|"other","brand_asset_status": "pending_verification"|"approved"|"archived","brand_message_kind": "tagline"|"description"|"tone"|"key_message"|"preferred_language"|"avoid_terms","brief_field_type": "short_text"|"long_text"|"number"|"date"|"dropdown"|"multiple_choice"|"checkbox"|"url"|"file_upload"|"colour"|"heading"|"explanation","brief_template_status": "draft"|"published"|"archived","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image"|"brand_asset","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived","proof_type": "artwork"|"website_preview","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"
+            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","brand_asset_section": "logo"|"guideline"|"imagery"|"approved_creative"|"font"|"other","brand_asset_status": "pending_verification"|"approved"|"archived","brand_message_kind": "tagline"|"description"|"tone"|"key_message"|"preferred_language"|"avoid_terms","brief_field_type": "short_text"|"long_text"|"number"|"date"|"dropdown"|"multiple_choice"|"checkbox"|"url"|"file_upload"|"colour"|"heading"|"explanation","brief_template_status": "draft"|"published"|"archived","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image"|"brand_asset","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived"|"direction_selected","proof_type": "artwork"|"website_preview"|"concept_selection","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2933,7 +3184,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"approval_type": ["client", "internal", "client_recorded"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"brand_asset_section": ["logo", "guideline", "imagery", "approved_creative", "font", "other"],"brand_asset_status": ["pending_verification", "approved", "archived"],"brand_message_kind": ["tagline", "description", "tone", "key_message", "preferred_language", "avoid_terms"],"brief_field_type": ["short_text", "long_text", "number", "date", "dropdown", "multiple_choice", "checkbox", "url", "file_upload", "colour", "heading", "explanation"],"brief_template_status": ["draft", "published", "archived"],"briefing_method": ["written", "moodboard", "both"],"delivery_status": ["sent", "failed"],"feedback_file_kind": ["annotated_pdf", "supporting"],"feedback_kind": ["comment", "change_request"],"feedback_status": ["submitted", "acknowledged", "in_progress", "resolved", "superseded"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable", "working_file", "client_document", "moodboard_image", "brand_asset"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "awaiting_information", "accepted", "declined", "withdrawn"],"moodboard_item_type": ["uploaded_image", "external_link"],"moodboard_status": ["draft", "submitted", "archived"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_priority": ["low", "normal", "high", "urgent"],"project_status": ["new_request", "awaiting_information", "accepted", "awaiting_review", "in_progress", "awaiting_client_review", "changes_requested", "awaiting_final_approval", "approved", "completed", "on_hold", "declined", "archived"],"proof_status": ["draft", "awaiting_client_review", "changes_requested", "approved", "archived"],"proof_type": ["artwork", "website_preview"],"request_update_kind": ["info_request", "client_reply", "decision", "moodboard_revision"],"scan_status": ["pending", "clean", "infected", "error"],"version_review_status": ["not_published", "awaiting_review", "changes_requested", "approved"],"website_launch_status": ["not_ready", "ready_for_launch", "launched"]
+            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"approval_type": ["client", "internal", "client_recorded"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"brand_asset_section": ["logo", "guideline", "imagery", "approved_creative", "font", "other"],"brand_asset_status": ["pending_verification", "approved", "archived"],"brand_message_kind": ["tagline", "description", "tone", "key_message", "preferred_language", "avoid_terms"],"brief_field_type": ["short_text", "long_text", "number", "date", "dropdown", "multiple_choice", "checkbox", "url", "file_upload", "colour", "heading", "explanation"],"brief_template_status": ["draft", "published", "archived"],"briefing_method": ["written", "moodboard", "both"],"delivery_status": ["sent", "failed"],"feedback_file_kind": ["annotated_pdf", "supporting"],"feedback_kind": ["comment", "change_request"],"feedback_status": ["submitted", "acknowledged", "in_progress", "resolved", "superseded"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable", "working_file", "client_document", "moodboard_image", "brand_asset"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "awaiting_information", "accepted", "declined", "withdrawn"],"moodboard_item_type": ["uploaded_image", "external_link"],"moodboard_status": ["draft", "submitted", "archived"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_priority": ["low", "normal", "high", "urgent"],"project_status": ["new_request", "awaiting_information", "accepted", "awaiting_review", "in_progress", "awaiting_client_review", "changes_requested", "awaiting_final_approval", "approved", "completed", "on_hold", "declined", "archived"],"proof_status": ["draft", "awaiting_client_review", "changes_requested", "approved", "archived", "direction_selected"],"proof_type": ["artwork", "website_preview", "concept_selection"],"request_update_kind": ["info_request", "client_reply", "decision", "moodboard_revision"],"scan_status": ["pending", "clean", "infected", "error"],"version_review_status": ["not_published", "awaiting_review", "changes_requested", "approved"],"website_launch_status": ["not_ready", "ready_for_launch", "launched"]
           }
         }
 } as const

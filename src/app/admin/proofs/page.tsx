@@ -10,7 +10,7 @@ import { createClient } from '@/lib/supabase/server';
 export const metadata: Metadata = { title: 'Proofs' };
 
 type Search = { status?: string; org?: string; type?: string; approval?: string; since?: string; q?: string };
-const ORDER: Record<string, number> = { changes_requested: 0, approved: 1, draft: 2, awaiting_client_review: 3, archived: 4 };
+const ORDER: Record<string, number> = { changes_requested: 0, direction_selected: 0, approved: 1, draft: 2, awaiting_client_review: 3, archived: 4 };
 const LAUNCH: Record<string, string> = { not_ready: 'Not launched', ready_for_launch: 'Ready for launch', launched: 'Launched' };
 
 export default async function AdminProofsPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -22,7 +22,7 @@ export default async function AdminProofsPage({ searchParams }: { searchParams: 
     .neq('status', 'archived');
   if (status && status in PROOF_STATUS_LABELS) q = q.eq('status', status as never);
   if (org) q = q.eq('organisation_id', org);
-  if (type === 'artwork' || type === 'website_preview') q = q.eq('proof_type', type);
+  if (type === 'artwork' || type === 'website_preview' || type === 'concept_selection') q = q.eq('proof_type', type);
   if (['7', '30', '90'].includes(since)) q = q.gte('updated_at', isoDaysAgo(Number(since)));
   const [{ data }, { data: orgs }, { data: approvals }] = await Promise.all([
     q.order('updated_at', { ascending: false }).limit(300),
@@ -40,6 +40,11 @@ export default async function AdminProofsPage({ searchParams }: { searchParams: 
     .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
 
   const next = (p: (typeof rows)[number]) => {
+    if (p.proof_type === 'concept_selection') {
+      if (p.status === 'direction_selected') return 'Develop the chosen concept into a proof';
+      if (p.status === 'changes_requested') return 'None suitable — revise the concepts';
+      return p.status === 'draft' ? 'Add concepts and publish' : 'Waiting on the client';
+    }
     if (p.status === 'changes_requested') return 'Revise and publish a new version';
     if (p.status === 'draft') return 'Finish and publish the first version';
     if (p.status === 'awaiting_client_review') return 'Waiting on the client';
@@ -70,6 +75,7 @@ export default async function AdminProofsPage({ searchParams }: { searchParams: 
             <option value="">Artwork and websites</option>
             <option value="artwork">Artwork proofs</option>
             <option value="website_preview">Website previews</option>
+            <option value="concept_selection">Design concepts</option>
           </SelectField>
           <SelectField label="Approval" name="approval" defaultValue={approval}>
             <option value="">Any</option>
@@ -101,7 +107,8 @@ export default async function AdminProofsPage({ searchParams }: { searchParams: 
                     <td className="px-2 py-3 tabular-nums">{p.current ? `v${p.current.version_number}` : '—'}</td>
                     <td className="px-2 py-3"><span className="flex flex-wrap gap-1"><ProofStatusBadge status={p.status} />
                       {p.current_version_id && internalV.has(p.current_version_id) && <Badge>Red Cherry approved</Badge>}
-                      {p.proof_type === 'website_preview' && <Badge>{p.status === 'approved' ? LAUNCH[p.launch_status] : 'Website'}</Badge>}</span></td>
+                      {p.proof_type === 'website_preview' && <Badge>{p.status === 'approved' ? LAUNCH[p.launch_status] : 'Website'}</Badge>}
+                      {p.proof_type === 'concept_selection' && <Badge>Concepts</Badge>}</span></td>
                     <td className="px-2 py-3 text-ink-soft">{next(p)}</td>
                     <td className="px-2 py-3 text-ink-soft">{formatDateTime(p.updated_at)}</td>
                   </tr>

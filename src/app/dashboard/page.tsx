@@ -80,8 +80,8 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
               {toReview.map((k) => (
                 <li key={k.id} data-testid="proof-to-review"><Link href={`/projects/${k.project_id}/proofs/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
                   <span><span className="block font-medium">{k.title} <span className="font-normal text-ink-soft">· {k.project.title}</span></span>
-                    <span className="text-xs text-warn-700">{k.proof_type === 'website_preview' ? 'Website preview' : 'Proof'} version {k.current?.version_number} is ready for your review{k.current?.requested_review_date ? ` — feedback requested by ${formatDate(k.current.requested_review_date)}` : ''}</span></span>
-                  <Badge tone="attention">{(permissions.data ?? []).some((x) => (x.project_id === null || x.project_id === k.project_id) && (x.proof_package_id === null || x.proof_package_id === k.id)) ? 'Review & approve' : 'Review'}</Badge></Link></li>
+                    <span className="text-xs text-warn-700">{k.proof_type === 'concept_selection' ? 'Design concepts are ready — choose your preferred direction' : <>{k.proof_type === 'website_preview' ? 'Website preview' : 'Proof'} version {k.current?.version_number} is ready for your review{k.current?.requested_review_date ? ` — feedback requested by ${formatDate(k.current.requested_review_date)}` : ''}</>}</span></span>
+                  <Badge tone="attention">{k.proof_type === 'concept_selection' ? 'Choose a direction' : (permissions.data ?? []).some((x) => (x.project_id === null || x.project_id === k.project_id) && (x.proof_package_id === null || x.proof_package_id === k.id)) ? 'Review & approve' : 'Review'}</Badge></Link></li>
               ))}
               {infoNeeded.map((r) => (
                 <li key={r.id}><Link href={`/requests/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">

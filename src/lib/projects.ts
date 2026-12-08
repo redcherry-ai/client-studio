@@ -84,6 +84,15 @@ export function activityText(eventType: string, metadata: unknown): string | nul
       const label = { acknowledged: 'acknowledged', in_progress: 'in progress', resolved: 'resolved' }[to] ?? to;
       return `Feedback on “${String(md(metadata, 'package_title') ?? '')}” marked ${label}`;
     }
+    case 'concepts.published': return `Design concepts “${String(md(metadata, 'package_title') ?? '')}” published (${String(md(metadata, 'concepts') ?? '')} concepts)`;
+    case 'concepts.preference':
+    case 'concepts.selected': {
+      const picked = (md(metadata, 'preferred') as string[] | undefined) ?? [];
+      const final = eventType === 'concepts.selected';
+      if (md(metadata, 'none_suitable')) return final ? 'Final decision: none of the concepts are suitable' : 'Concept feedback: none suitable';
+      return `${final ? 'Direction selected' : 'Concept preference'}: Concept ${picked.join(', ')}${md(metadata, 'replaces') ? ' (changed)' : ''}`;
+    }
+    case 'concepts.developed': return `Concept ${String(md(metadata, 'concept_label') ?? '')} developed into an artwork proof`;
     case 'feedback.amended': return 'The client added to their feedback';
     case 'artwork.approved': {
       const t = md(metadata, 'package_title');

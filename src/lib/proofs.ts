@@ -8,6 +8,7 @@ export const PROOF_STATUS_LABELS = {
   draft: 'Draft (not visible to the client)',
   awaiting_client_review: 'Awaiting client review',
   changes_requested: 'Changes requested',
+  direction_selected: 'Direction selected',
   approved: 'Approved',
   archived: 'Archived',
 } as const;
@@ -31,8 +32,9 @@ export type Version = {
 };
 export type ProofPackage = {
   id: string; project_id: string; organisation_id: string; title: string; description: string | null; status: keyof typeof PROOF_STATUS_LABELS;
-  proof_type: 'artwork' | 'website_preview'; website_name: string | null; staging_origin: string | null; staging_credential_secret_id?: string | null;
+  proof_type: 'artwork' | 'website_preview' | 'concept_selection'; website_name: string | null; staging_origin: string | null; staging_credential_secret_id?: string | null;
   client_checklist_template_id?: string | null; internal_checklist_template_id?: string | null;
+  developed_from?: { label: string; title: string; proof_package_id: string } | null;
   launch_status?: 'not_ready' | 'ready_for_launch' | 'launched'; live_url?: string | null;
   current_version_id: string | null; created_at: string; updated_at: string; versions: Version[];
 };
@@ -56,7 +58,7 @@ export async function loadPackages(supabase: Supabase, projectId: string): Promi
 export async function loadPackage(supabase: Supabase, packageId: string): Promise<ProofPackage | null> {
   if (!/^[0-9a-f-]{36}$/i.test(packageId)) return null;
   const { data } = await supabase.from('proof_packages')
-    .select(`id, project_id, organisation_id, title, description, status, proof_type, website_name, staging_origin, staging_credential_secret_id, launch_status, live_url, current_version_id, client_checklist_template_id, internal_checklist_template_id, created_at, updated_at, versions:artwork_versions!artwork_versions_package_org_fk(${VERSION_COLUMNS})`)
+    .select(`id, project_id, organisation_id, title, description, status, proof_type, website_name, staging_origin, staging_credential_secret_id, launch_status, live_url, current_version_id, client_checklist_template_id, internal_checklist_template_id, developed_from:design_concepts!proof_packages_developed_from_fk(label, title, proof_package_id), created_at, updated_at, versions:artwork_versions!artwork_versions_package_org_fk(${VERSION_COLUMNS})`)
     .eq('id', packageId).maybeSingle();
   return data ? sortVersions(data as unknown as ProofPackage) : null;
 }

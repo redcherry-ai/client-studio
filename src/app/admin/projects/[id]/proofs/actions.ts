@@ -21,7 +21,7 @@ const text = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const packageSchema = z.object({
   title: z.string().trim().min(2, 'Give the proof a title (at least 2 characters).').max(200),
   description: z.string().trim().max(5000),
-  proof_type: z.enum(['artwork', 'website_preview']),
+  proof_type: z.enum(['artwork', 'website_preview', 'concept_selection']),
   website_name: z.string().trim().max(200),
   staging_origin: z.string().trim().max(2000),
 });

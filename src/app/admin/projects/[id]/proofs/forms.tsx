@@ -25,8 +25,9 @@ export function NewPackageForm({ projectId }: { projectId: string }) {
       <SelectField label="What are you sending for review?" name="proof_type" value={type} onChange={(e) => setType(e.target.value)}>
         <option value="artwork">Artwork proof (PDF / images)</option>
         <option value="website_preview">Website preview (staging link)</option>
+        <option value="concept_selection">Design concepts (client chooses a direction)</option>
       </SelectField>
-      <Field id="proof-title" label="Title" name="title" required maxLength={200} defaultValue={v.title} hint={type === 'artwork' ? 'e.g. Business card, Menu board' : 'e.g. New website'} />
+      <Field id="proof-title" label="Title" name="title" required maxLength={200} defaultValue={v.title} hint={type === 'artwork' ? 'e.g. Business card, Menu board' : type === 'concept_selection' ? 'e.g. Label design concepts' : 'e.g. New website'} />
       <div>
         <label htmlFor="pkg-description" className="mb-1.5 block text-sm font-medium">Description <span className="font-normal text-ink-faint">(optional)</span></label>
         <textarea id="pkg-description" name="description" rows={2} maxLength={5000} defaultValue={v.description} className={inputStyles} />
@@ -40,7 +41,7 @@ export function NewPackageForm({ projectId }: { projectId: string }) {
       )}
       <FormMessage state={state} />
       <SubmitButton pendingLabel="Creating…">Create proof</SubmitButton>
-      <p className="text-xs text-ink-faint">Nothing is visible to the client until you publish a version.</p>
+      <p className="text-xs text-ink-faint">Nothing is visible to the client until you publish{type === 'concept_selection' ? ' the concepts' : ' a version'}.</p>
     </form>
   );
 }

@@ -23,9 +23,9 @@ export function ProofPackageList({ packages, projectId, admin }: { packages: Pro
         const body = (
           <>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{p.title} <span className="font-normal text-ink-faint">· {p.proof_type === 'website_preview' ? 'Website preview' : 'Artwork'}</span></p>
+              <p className="truncate text-sm font-medium">{p.title} <span className="font-normal text-ink-faint">· {p.proof_type === 'website_preview' ? 'Website preview' : p.proof_type === 'concept_selection' ? 'Design concepts' : 'Artwork'}</span></p>
               <p className="text-xs text-ink-faint">
-                {current ? `Version ${current.version_number} · published ${formatDate(current.published_at)}` : 'Not published yet'}
+                {p.proof_type === 'concept_selection' ? (p.status === 'draft' ? 'Not published yet' : p.status === 'direction_selected' ? 'Direction chosen' : 'Choose your preferred direction') : current ? `Version ${current.version_number} · published ${formatDate(current.published_at)}` : 'Not published yet'}
                 {draft && ` · draft of version ${Math.max(0, ...p.versions.map((v) => v.version_number ?? 0)) + 1} in progress`}
               </p>
             </div>
@@ -36,7 +36,7 @@ export function ProofPackageList({ packages, projectId, admin }: { packages: Pro
           <li key={p.id} data-testid="proof-package">
             {admin
               ? <Link href={`/admin/projects/${projectId}/proofs/${p.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-paper/60">{body}</Link>
-              : <Link href={`/projects/${projectId}/proofs/${p.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-paper/60">{body}<span className="text-sm font-medium text-cherry-700">{p.status === 'awaiting_client_review' ? 'Review →' : 'Open →'}</span></Link>}
+              : <Link href={`/projects/${projectId}/proofs/${p.id}`} className="flex flex-wrap items-center gap-3 p-3 hover:bg-paper/60">{body}<span className="text-sm font-medium text-cherry-700">{p.status === 'awaiting_client_review' ? (p.proof_type === 'concept_selection' ? 'Choose →' : 'Review →') : 'Open →'}</span></Link>}
           </li>
         );
       })}

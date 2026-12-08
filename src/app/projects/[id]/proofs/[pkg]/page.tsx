@@ -11,18 +11,21 @@ import { loadChecklistVersion } from '@/lib/checklists';
 import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage } from '@/lib/proofs';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
+import { ClientConceptView } from './concept-view';
 import { AmendmentForm, ApprovePanel, FeedbackForm, StagingLogin } from '../forms';
 
 export const metadata: Metadata = { title: 'Review' };
 
-export default async function ReviewPage({ params, searchParams }: { params: Promise<{ id: string; pkg: string }>; searchParams: Promise<{ approved?: string }> }) {
+export default async function ReviewPage({ params, searchParams }: { params: Promise<{ id: string; pkg: string }>; searchParams: Promise<{ approved?: string; sent?: string }> }) {
   const user = await requireUser();
   const { id, pkg: pkgId } = await params;
   if (user.isAdmin) redirect(`/admin/projects/${id}/proofs/${pkgId}`);
-  const justApproved = (await searchParams).approved === '1';
+  const sp = await searchParams;
+  const justApproved = sp.approved === '1';
   const supabase = await createClient();
   const pkg = await loadPackage(supabase, pkgId); // RLS: drafts and other organisations' proofs are invisible
   if (!pkg || pkg.project_id !== id) notFound();
+  if (pkg.proof_type === 'concept_selection') return <ClientConceptView supabase={supabase} user={user} pkg={pkg} sent={sp.sent} />;
   const website = pkg.proof_type === 'website_preview';
 
   const [{ data: project }, feedback, { data: pages }, approvals, declaration, { data: perms }, finalFiles] = await Promise.all([
@@ -51,6 +54,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
       <PageHeader eyebrow={`${project.organisation.name} · ${project.reference} · ${website ? 'Website preview' : 'Artwork proof'}`} title={pkg.title}
         description={<span className="inline-flex flex-wrap items-center gap-2"><ProofStatusBadge status={pkg.status} />
           {current && <span className="text-sm text-ink-soft">Version {current.version_number} · published {formatDateTime(current.published_at)}</span>}</span>} />
+      {pkg.developed_from && <p className="-mt-4 mb-4 text-sm text-ink-soft">Developed from <Link href={`/projects/${id}/proofs/${pkg.developed_from.proof_package_id}`} className="text-cherry-700 hover:underline">your selected direction: Concept {pkg.developed_from.label} — {pkg.developed_from.title}</Link></p>}
       {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">

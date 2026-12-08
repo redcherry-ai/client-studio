@@ -14,6 +14,7 @@ import { BriefAnswersView } from '@/components/brief-answers';
 import type { BriefField } from '@/lib/brief';
 import { createClient } from '@/lib/supabase/server';
 import { archiveWebsitePageAction, discardDraftAction, revokeApproverAction, startDraftAction } from '../actions';
+import { AdminConceptMain } from './concept-main';
 import {
   DraftDetailsForm, DraftFiles, FeedbackStatusButtons, FinalFilesForm, GrantApproverForm, InternalApprovalForm, LaunchChecklist, ProofChecklistsForm, LaunchStatusForm, RecordApprovalForm, PublishForm, ReviewersForm, StagingCredentialsForm, WebsitePageForm,
 } from '../forms';
@@ -25,11 +26,12 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const { id, pkg: pkgId } = await params;
   const sp = await searchParams;
   const published = Number(sp.published) || null;
-  const done = sp.done === 'recorded' ? 'Client approval recorded. The client has been sent a confirmation.' : sp.done === 'internal' ? 'Red Cherry approval recorded.' : sp.done === 'final' ? 'Final files sent. The client team has been emailed.' : null;
+  const done = sp.done === 'recorded' ? 'Client approval recorded. The client has been sent a confirmation.' : sp.done === 'internal' ? 'Red Cherry approval recorded.' : sp.done === 'final' ? 'Final files sent. The client team has been emailed.' : sp.done === 'concepts' ? 'Concepts published. The client team has been emailed.' : null;
   const supabase = await createClient();
   const pkg = await loadPackage(supabase, pkgId);
   if (!pkg || pkg.project_id !== id) notFound();
   const website = pkg.proof_type === 'website_preview';
+  const concept = pkg.proof_type === 'concept_selection';
 
   const feedbackP = loadFeedback(supabase, pkgId);
   const approvalsP = loadApprovals(supabase, pkgId);
@@ -96,15 +98,17 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   return (
     <>
       <p className="mb-4 text-sm"><Link href={`/admin/projects/${id}#proofs`} className="text-ink-soft hover:text-cherry-800">← {project.title}</Link></p>
-      <PageHeader eyebrow={`${project.organisation.name} · ${project.reference} · ${website ? 'Website preview' : 'Artwork proof'}`} title={pkg.title}
+      <PageHeader eyebrow={`${project.organisation.name} · ${project.reference} · ${website ? 'Website preview' : concept ? 'Design concepts' : 'Artwork proof'}`} title={pkg.title}
         description={<span className="inline-flex flex-wrap items-center gap-2"><ProofStatusBadge status={pkg.status} />
           {website && pkg.website_name && <Badge>{pkg.website_name}</Badge>}
           {website && pkg.staging_origin && <span className="text-sm text-ink-soft">Staging: {pkg.staging_origin}</span>}</span>} />
       {done && <div className="mb-6"><Notice tone="success">{done}</Notice></div>}
       {published && <div className="mb-6"><Notice tone="success">Version {published} published. The client has been emailed.</Notice></div>}
+      {pkg.developed_from && <p className="-mt-4 mb-4 text-sm text-ink-soft">Developed from <Link href={`/admin/projects/${id}/proofs/${pkg.developed_from.proof_package_id}`} className="text-cherry-700 hover:underline">Concept {pkg.developed_from.label} — {pkg.developed_from.title}</Link></p>}
       {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        {concept ? <AdminConceptMain supabase={supabase} projectId={id} pkgId={pkgId} /> : (
         <div className="space-y-6">
           <Card id="draft" className="border-cherry-700/20">
             <CardTitle action={draft && <form action={discardDraftAction.bind(null, id, pkgId, draft.id)}><button className={`${buttonStyles.ghost} px-2 py-1 text-xs`}>Discard draft</button></form>}>
@@ -180,6 +184,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
             <VersionHistory versions={pkg.versions} website={website} admin />
           </Card>
         </div>
+        )}
 
         <div className="space-y-6">
           <BriefCard projectId={id} source={project.source as unknown as SourceRequest | null} board={project.board as unknown as Board | null} />
@@ -188,8 +193,9 @@ export default async function AdminProofPage({ params, searchParams }: { params:
             <ReviewersForm projectId={id} pkgId={pkgId} orgId={pkg.organisation_id} people={people} selected={(reviewers ?? []).map((r) => r.user_id)} />
           </Card>
           <Card>
-            <CardTitle>Who can approve</CardTitle>
-            {approvers.length === 0 && <p className="text-sm text-ink-soft">No one at {project.organisation.name} can approve this yet.</p>}
+            <CardTitle>{concept ? 'Designated approvers' : 'Who can approve'}</CardTitle>
+            {concept && <p className="mb-2 text-xs text-ink-faint">They can make the final concept selection when it is restricted to approvers. This is not artwork approval.</p>}
+            {approvers.length === 0 && <p className="text-sm text-ink-soft">No one at {project.organisation.name} {concept ? 'is a designated approver' : 'can approve this'} yet.</p>}
             <ul className="space-y-1 text-sm">
               {approvers.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-2" data-testid="approver">

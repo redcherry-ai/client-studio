@@ -135,3 +135,19 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
 * `record_artwork_approval` (approvals received by email or phone) carries no client checklist, because the client did not complete one in the portal.
 * RLS: clients can read only the **client** checklist version frozen on a published version they can see, and the responses to non-internal approvals in their own organisation. Internal checklists and their answers are Red Cherry-only.
 * Checklists support, and do not replace, technical preflight, regulatory compliance assessment or professional quality assurance; this is stated wherever they appear.
+
+## Enhancement E3b — design concept selection (migrations 032–033)
+* New proof type `concept_selection` and proof status `direction_selected` (enum values added in their own migration, 032).
+* `design_concepts` (auto-labelled A, B, C…; title, description, rationale, brief / mood board reference) and `design_concept_files` (proof-category files from the same project). Administrators only until published.
+* Package settings on `proof_packages`: `concept_allow_multiple`, `concept_allow_ranking`, `concept_allow_changes`, `concept_allow_none`, `concept_final_restricted` (final selection by designated approvers only, or by anyone on the project).
+* `publish_concept_review(package, key, message)`: needs at least two concepts, each with released files. It snapshots filenames and checksums, makes the files visible to the client, emails the reviewers (or the project's client team) with `client_concepts_ready`, and freezes the concepts, their files and the settings (guard triggers, even for the service role).
+* `submit_concept_response(package, kind 'preference'|'final', items, key, none_suitable, reason, combination_note)`:
+  * Validates against the settings: one or several choices, distinct ranks, change requests, "none suitable".
+  * The final selection follows the designated-approver rule.
+  * Responses (`concept_responses` / `concept_response_items`) are append-only. A new response points to the same person's previous one of the same kind (`supersedes_id`); nothing is overwritten.
+  * A final selection sets `selected_response_id` and the status `direction_selected` (or `changes_requested` when none are suitable).
+  * Red Cherry is emailed immediately (`admin_concept_response`).
+  * Administrators cannot respond on a client's behalf.
+* **Never an approval:** the check `concept_never_approved` and triggers on `artwork_versions` / `artwork_approvals` refuse versions and approvals in a concept package.
+* `develop_concept(concept)` (administrators) creates a normal artwork package with `developed_from_concept_id`, and a draft version 1 holding the concept's files. It is idempotent. It sets `concept_closed_at`, after which no further selections are accepted.
+* RLS: project members see a published review's concepts, files and every response, so reviewers can compare notes. Other organisations see nothing.

@@ -214,6 +214,30 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         `${str(p.organisation_name, 'A client')} added “${str(p.title, 'an asset')}” to their Brand Hub.`,
         'It is marked “awaiting Red Cherry check” until you approve it.',
       ], { label: 'Check the asset', href: p.organisation_id ? `${appUrl}/admin/organisations/${str(p.organisation_id)}/brand` : `${appUrl}/admin` });
+    case 'client_concepts_ready': {
+      const pkg = str(p.package_title, 'Design concepts');
+      return actionEmail(`Design concepts ready for you — ${pkg} (${title})`, 'Your design concepts are ready', [
+        `Red Cherry has prepared ${num(p.concepts) || 'several'} design concepts for “${pkg}” on the project “${title}”.`,
+        str(p.message) ? `Message from Red Cherry: ${str(p.message)}` : '',
+        'Sign in to compare them and tell us which creative direction you prefer. This is not final approval for production.',
+      ], { label: 'Compare the concepts', href: p.proof_package_id ? `${project}/proofs/${str(p.proof_package_id)}` : `${project}#proofs` });
+    }
+    case 'admin_concept_response': {
+      const pkg = str(p.package_title, 'design concepts');
+      const final = p.kind === 'final';
+      const none = p.none_suitable === true;
+      const what = none ? 'none of the concepts are suitable' : str(p.preferred, 'a concept');
+      return actionEmail(
+        `${final ? (none ? 'No concept selected' : 'Direction selected') : 'Concept feedback'}${p.changed ? ' (changed)' : ''} — ${title}: ${pkg}`,
+        final ? (none ? 'The client found none of the concepts suitable' : 'The client selected a creative direction') : 'New concept feedback',
+        [
+          `${str(p.author_name, 'A client')}${p.organisation_name ? ` (${str(p.organisation_name)})` : ''} ${final ? 'made the final selection' : 'shared a preference'} on “${pkg}” for the project “${title}”: ${what}.`,
+          p.changed ? 'This replaces their earlier response; both are kept in the history.' : '',
+          num(p.comments) ? `Comments included: ${num(p.comments)}` : '',
+        ],
+        { label: 'Read the response', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#responses` : adminProject },
+      );
+    }
     case 'client_website_launched':
       return actionEmail(`Your website is live: ${str(p.package_title, 'Website')} — ${title}`, 'Your website is live', [
         `“${str(p.package_title, 'Your website')}” for the project “${title}” has been launched.`,
