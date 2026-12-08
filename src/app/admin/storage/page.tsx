@@ -62,7 +62,7 @@ export default async function StoragePage() {
                   <li key={o.organisation_id ?? 'none'} className="text-sm">
                     <div className="mb-1 flex justify-between gap-3">
                       <span className="truncate">{o.organisation_id ? <Link className="hover:text-cherry-800" href={`/admin/organisations/${o.organisation_id}`}>{o.name}</Link> : 'Not linked to a client'}</span>
-                      <span className="shrink-0 tabular-nums text-ink-soft">{formatBytes(o.bytes)} · {o.objects} files</span>
+                      <span className="shrink-0 tabular-nums text-ink-soft">{formatBytes(o.bytes)} · {o.objects} {o.objects === 1 ? 'file' : 'files'}</span>
                     </div>
                     <Meter value={o.bytes} max={biggestOrg} label={`${o.name ?? 'Not linked'} storage`} />
                   </li>
@@ -78,7 +78,7 @@ export default async function StoragePage() {
                 <li key={c.category} className="text-sm">
                   <div className="mb-1 flex justify-between gap-3">
                     <span>{STORAGE_CATEGORY_LABELS[c.category] ?? c.category}</span>
-                    <span className="shrink-0 tabular-nums text-ink-soft">{formatBytes(c.bytes)} · {c.objects} files</span>
+                    <span className="shrink-0 tabular-nums text-ink-soft">{formatBytes(c.bytes)} · {c.objects} {c.objects === 1 ? 'file' : 'files'}</span>
                   </div>
                   <Meter value={c.bytes} max={biggestCat} label={`${STORAGE_CATEGORY_LABELS[c.category] ?? c.category} storage`} />
                 </li>
