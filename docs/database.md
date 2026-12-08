@@ -115,3 +115,12 @@ Functions: `create_brand_upload_slot`, `add_brand_asset`, `add_brand_asset_versi
 Request **essentials** (name, category, deliverables, use, deadline, briefing method, written description, mood board) stay fixed columns. The former optional creative-direction questions are now the editable *General design brief* template (decision F3); drafts that already had those answers keep them.
 
 Functions: `publish_brief_template`, `duplicate_brief_template`, `set_brief_template_archived` (admin); `set_request_brief_template`, `save_brief_answers`, `get_brief_missing` (client); `submit_job_request` and `request_snapshot` extended. Eight starter templates are seeded and published.
+
+## Enhancement E2c — duplicate job requests (migration 030)
+| Table / change | Purpose | Notable rules |
+|---|---|---|
+| `job_requests.duplicated_from_request_id`, `duplicated_from_project_id`, `review_keys` | Where a repeat draft came from, and which copied answers to re-check (deliverables, dates, numbers) | set only by `duplicate_job_request` |
+| `job_request_file_references` | Earlier supporting files reused by a new request (no copy of the stored file) | visible to the new request's people; removable while a draft; such files cannot be deleted |
+| `projects.repeat_of_project_id` | A repeat project started by Red Cherry | set only by `repeat_project` |
+
+Functions: `duplicate_job_request(source request or project, copy mood board?, reuse files?, idempotency key)` — organisation managers only; new **draft**; copies category, essentials and template answers (re-validated against the latest template), the current versions of Brand Hub assets still visible and not archived, optionally the mood board (same image files) and supporting files (by reference). Never copies status, deadlines, approvals, notes, prices, notifications or permissions. `remove_request_file_reference`; `repeat_project` (admin). `clean_brief_answer`, `guard_file_in_use` and `request_snapshot` extended.

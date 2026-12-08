@@ -13,16 +13,18 @@ import { loadRequest, missingForSubmit } from '@/lib/requests';
 import { loadRequestBrief } from '@/lib/brief';
 import { BriefQuestions, TemplateChooser } from '@/components/brief-questions';
 import { BriefAnswersView } from '@/components/brief-answers';
+import { ReusedFiles } from '@/components/duplicate';
+import { Notice } from '@/components/ui';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { BriefForm, DetailsForm, SubmitPanel } from '../../forms';
 
 export const metadata: Metadata = { title: 'Edit job request' };
 
-export default async function EditRequestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ step?: string }> }) {
+export default async function EditRequestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ step?: string; copied?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  const { step: rawStep } = await searchParams;
+  const { step: rawStep, copied } = await searchParams;
   const step = (REQUEST_STEPS.some((s) => s.key === rawStep) ? rawStep : 'details') as RequestStep;
   const supabase = await createClient();
   const r = await loadRequest(supabase, id);
@@ -49,9 +51,15 @@ export default async function EditRequestPage({ params, searchParams }: { params
   return (
     <PortalFrame user={user}>
       <PageHeader eyebrow={`Draft · ${r.request.organisation.name}`} title={r.request.title} />
+      {(r.request.duplicated_from_request_id || r.request.duplicated_from_project_id) && (
+        <div className="mb-6" data-testid="copied-notice"><Notice tone={copied ? 'success' : 'info'}>
+          <p className="font-medium">{copied ? 'Your new draft is ready.' : 'This draft is a copy.'} {r.copiedFrom && <>It is based on “{r.copiedFrom.title}”.</>}</p>
+          <p className="mt-1">Please check dates, quantities and anything else that has changed — items to check are marked “Please check”. Nothing is sent to Red Cherry until you submit.</p>
+        </Notice></div>
+      )}
       <Stepper requestId={id} current={step} missing={new Set(missing.map((m) => m.step))} />
       <Card className="max-w-5xl">
-        {step === 'details' && <DetailsForm requestId={id} initial={r.request} categories={categories ?? []} />}
+        {step === 'details' && <DetailsForm requestId={id} initial={r.request} categories={categories ?? []} checkDeliverables={(r.request.review_keys ?? []).includes('deliverables')} />}
         {step === 'questions' && (
           <div className="space-y-6">
             <div>
@@ -63,7 +71,7 @@ export default async function EditRequestPage({ params, searchParams }: { params
             )}
             {brief.fields.length > 0 ? (
               <BriefQuestions key={brief.versionId ?? 'none'} fields={brief.fields} initial={brief.answers} method={r.request.briefing_method}
-                requestId={id} attachments={r.attachments} maxMb={maxMb} />
+                requestId={id} attachments={[...r.attachments, ...r.reusedFiles]} maxMb={maxMb} reviewKeys={r.request.review_keys ?? []} />
             ) : (
               <div className="space-y-4">
                 <p className="text-sm text-ink-soft">{(brief.options?.length ?? 0) > 1 ? 'Choose the kind of job above to see its questions.' : 'There are no extra questions for this type of work.'}</p>
@@ -86,6 +94,7 @@ export default async function EditRequestPage({ params, searchParams }: { params
                 options={brandOptions.filter((o) => !brandRefs.some((b) => b.version?.asset?.id === o.id))}
                 selected={brandRefs.map((b) => ({ referenceId: b.id, label: `${b.version?.asset?.title ?? 'Asset'} (v${b.version?.version_number})`, removable: true }))} />
             </div>
+            {r.reusedFiles.length > 0 && <div><h3 className="mb-2 text-sm font-semibold">Reused from the earlier request</h3><ReusedFiles requestId={id} files={r.reusedFiles} canRemove /></div>}
             <FileUploader jobRequestId={id} category="request_attachment" maxMb={maxMb} label="Choose new files" />
             <AttachmentList files={r.attachments} canRemove currentUserId={user.id} empty="No files added yet." />
             <div className="flex flex-wrap gap-3 border-t border-line pt-6">

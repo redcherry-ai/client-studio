@@ -11,6 +11,8 @@ import { formatDateTime } from '@/lib/labels';
 import { loadRequest } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
+import { randomUUID } from 'node:crypto';
+import { RequestSimilarWork, ReusedFiles } from '@/components/duplicate';
 import { BrandReferences } from '@/components/brand-hub';
 import { loadBrandReferences } from '@/lib/brand';
 import { loadRequestBrief } from '@/lib/brief';
@@ -35,6 +37,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
   const open = ['submitted', 'under_review', 'awaiting_information'].includes(q.status);
   const canAdd = open && (q.submitted_by === user.id || user.memberships.some((m) => m.organisation.id === q.organisation_id && m.role === 'client_manager'));
   const path = `/requests/${id}`;
+  const isManager = user.memberships.some((m) => m.organisation.id === q.organisation_id && m.role === 'client_manager');
   const maxMb = maxUploadMb();
 
   return (
@@ -50,7 +53,11 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
       {replied && <div className="mb-6"><Notice tone="success">Thanks — your reply has been sent to Red Cherry and added to the request history.</Notice></div>}
       <PageHeader eyebrow={`Job request · ${q.organisation.name}`} title={q.title}
         description={<span className="inline-flex flex-wrap items-center gap-2"><RequestStatusBadge status={q.status} /> Sent {formatDateTime(q.submitted_at)}</span>}
-        actions={q.project_id && <ButtonLink href={`/projects/${q.project_id}`}>Open the project</ButtonLink>} />
+        actions={<div className="flex flex-wrap items-start gap-2">
+          {q.project_id && <ButtonLink href={`/projects/${q.project_id}`}>Open the project</ButtonLink>}
+          {isManager && <RequestSimilarWork source={{ requestId: id }} idempotencyKey={randomUUID()} hasMoodboard={!!r.board} hasFiles={r.attachments.length + r.reusedFiles.length > 0} />}
+        </div>} />
+      {r.copiedFrom && <p className="-mt-4 mb-6 text-sm text-ink-soft">Based on an earlier {r.copiedFrom.kind}: <a className="text-cherry-700 hover:underline" href={r.copiedFrom.kind === 'request' ? `/requests/${r.copiedFrom.id}` : `/projects/${r.copiedFrom.id}`}>{r.copiedFrom.title}</a></p>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
@@ -72,7 +79,8 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
           )}
           <Card>
             <CardTitle>Supporting files</CardTitle>
-            <AttachmentList files={r.attachments} empty="No supporting files." />
+            <AttachmentList files={r.attachments} empty={r.reusedFiles.length ? '' : 'No supporting files.'} />
+            <ReusedFiles requestId={id} files={r.reusedFiles} canRemove={false} />
             {brandRefs.length > 0 && <div className="mt-4 border-t border-line pt-4"><h3 className="mb-2 text-sm font-semibold">From the Brand Hub</h3><BrandReferences refs={brandRefs} /></div>}
             {canAdd && <div className="mt-4"><FileUploader jobRequestId={id} category="request_attachment" maxMb={maxMb} label="Add more files" /></div>}
           </Card>

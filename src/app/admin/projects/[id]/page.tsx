@@ -15,6 +15,7 @@ import type { BoardItem } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { BrandReferences } from '@/components/brand-hub';
+import { RepeatProjectForm } from '@/components/duplicate';
 import { BrandAssetPicker } from '@/components/brand-hub-client';
 import { loadBrandPickerOptions, loadBrandReferences } from '@/lib/brand';
 import { addProjectMemberAction, removeProjectMemberAction, setProjectStatusAction } from '@/app/projects/actions';
@@ -52,6 +53,7 @@ export default async function AdminProjectPage({ params, searchParams }: { param
     <>
       <p className="mb-4 text-sm"><Link href="/admin/projects" className="text-ink-soft hover:text-cherry-800">← All projects</Link></p>
       {(accepted || created) && <div className="mb-6"><Notice tone="success">{accepted ? 'Job accepted. The project has been created and the client has been emailed.' : 'Project created. The client’s managers have been emailed.'}</Notice></div>}
+      {(pr as { repeat_of_project_id?: string | null }).repeat_of_project_id && <p className="mb-2 text-sm text-ink-soft">Repeat of <a className="text-cherry-700 hover:underline" href={`/admin/projects/${(pr as { repeat_of_project_id: string }).repeat_of_project_id}`}>an earlier project</a></p>}
       <PageHeader eyebrow={`${pr.organisation.name} · ${pr.reference}`} title={pr.title}
         description={<span className="inline-flex flex-wrap items-center gap-2"><StatusBadge status={pr.status} />
           <Badge>{PRIORITY_LABELS[pr.priority as keyof typeof PRIORITY_LABELS]} priority</Badge>
@@ -59,6 +61,7 @@ export default async function AdminProjectPage({ params, searchParams }: { param
           {pr.agreed_completion_date && <span className="text-sm text-ink-soft">Due {formatDate(pr.agreed_completion_date)}</span>}</span>}
         actions={<div className="flex flex-wrap gap-2">
           {pr.source && <ButtonLink variant="secondary" href={`/admin/requests/${pr.source.id}`}>Original request</ButtonLink>}
+          <RepeatProjectForm projectId={id} title={pr.title} />
           <form action={setProjectStatusAction.bind(null, id, pr.status === 'archived' ? 'in_progress' : 'archived')}>
             <button className={buttonStyles.secondary}>{pr.status === 'archived' ? 'Reopen project' : 'Archive project'}</button>
           </form>

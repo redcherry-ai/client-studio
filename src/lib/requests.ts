@@ -26,7 +26,7 @@ export async function loadRequest(supabase: Supabase, id: string) {
     .eq('id', id).maybeSingle();
   if (!request) return null;
 
-  const [files, board, updates] = await Promise.all([
+  const [files, board, updates, reused, source] = await Promise.all([
     supabase.from('project_files')
       .select('id, original_filename, size_bytes, status, scan_status, category, created_at, uploaded_by')
       .eq('job_request_id', id).neq('status', 'deleted').order('created_at'),
@@ -36,6 +36,12 @@ export async function loadRequest(supabase: Supabase, id: string) {
     supabase.from('job_request_updates')
       .select('id, kind, body, created_at, author:profiles(full_name, email, is_admin)')
       .eq('job_request_id', id).order('created_at'),
+    supabase.from('job_request_file_references').select('file:project_files(id, original_filename, size_bytes, status)').eq('job_request_id', id),
+    request.duplicated_from_request_id
+      ? supabase.from('job_requests').select('id, title').eq('id', request.duplicated_from_request_id).maybeSingle()
+      : request.duplicated_from_project_id
+        ? supabase.from('projects').select('id, title').eq('id', request.duplicated_from_project_id).maybeSingle()
+        : Promise.resolve({ data: null }),
   ]);
 
   const items = ((board.data?.items ?? []) as unknown as BoardItem[]).sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
@@ -44,6 +50,10 @@ export async function loadRequest(supabase: Supabase, id: string) {
     attachments: ((files.data ?? []) as RequestFile[]).filter((f) => f.category !== 'moodboard_image'),
     board: board.data ? ({ ...(board.data as unknown as Board), items }) : null,
     updates: updates.data ?? [],
+    /** Files reused from an earlier request ("request similar work"), by reference. */
+    reusedFiles: (reused.data ?? []).map((r) => r.file).filter(Boolean) as unknown as Array<{ id: string; original_filename: string; size_bytes: number; status: string }>,
+    /** Where a repeat request was copied from (null if the person can no longer see it). */
+    copiedFrom: source.data ? { ...(source.data as { id: string; title: string }), kind: request.duplicated_from_request_id ? 'request' as const : 'project' as const } : null,
   };
 }
 

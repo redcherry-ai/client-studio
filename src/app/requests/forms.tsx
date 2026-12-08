@@ -23,8 +23,10 @@ function TextArea({ label, name, defaultValue, hint, error, rows = 3, required, 
 }
 
 /** Step A — Project information (creates the draft when there is no id yet). */
-export function DetailsForm({ requestId, initial, categories, organisations }: {
+export function DetailsForm({ requestId, initial, categories, organisations, checkDeliverables }: {
   requestId?: string; initial?: Details; categories: Category[]; organisations?: Array<{ id: string; name: string }>;
+  /** A copied request: ask the client to re-check quantities. */
+  checkDeliverables?: boolean;
 }) {
   const action = requestId ? saveDetailsAction.bind(null, requestId) : createRequestAction;
   const [state, formAction] = useActionState<ActionState, FormData>(action, null);
@@ -41,7 +43,7 @@ export function DetailsForm({ requestId, initial, categories, organisations }: {
         {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </SelectField>
       <TextArea label="What do you need us to deliver?" name="deliverables" required defaultValue={v.deliverables} maxLength={10000}
-        hint="e.g. A5 double-sided flyer as a print-ready PDF, plus a square version for Instagram." error={e.deliverables} />
+        hint={checkDeliverables ? 'Please check — copied from the earlier request. Are the items and quantities still right?' : 'e.g. A5 double-sided flyer as a print-ready PDF, plus a square version for Instagram.'} error={e.deliverables} />
       <TextArea label="How will the artwork be used?" name="intended_use" required defaultValue={v.intended_use} maxLength={2000}
         hint="e.g. Printed and handed out in store; shared on our social media." error={e.intended_use} rows={2} />
       <Field label="Preferred completion date" name="preferred_deadline" type="date" defaultValue={v.preferred_deadline ?? ''}

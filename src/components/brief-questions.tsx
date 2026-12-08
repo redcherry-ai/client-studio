@@ -10,9 +10,9 @@ import { buttonStyles, cn, inputStyles } from './ui';
 type Field = { key: string; type: string; label: string; help_text?: string | null; required: boolean; visual_optional: boolean; options: string[] };
 
 /** Renders template questions. With no requestId it is a read-only preview (template editor). */
-export function BriefQuestions({ fields, initial, method, requestId, attachments = [], maxMb = 50 }: {
+export function BriefQuestions({ fields, initial, method, requestId, attachments = [], maxMb = 50, reviewKeys = [] }: {
   fields: Field[]; initial: Record<string, unknown>; method: 'written' | 'moodboard' | 'both'; requestId?: string;
-  attachments?: Array<{ id: string; original_filename: string }>; maxMb?: number;
+  attachments?: Array<{ id: string; original_filename: string }>; maxMb?: number; reviewKeys?: string[];
 }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, unknown>>(initial);
@@ -39,6 +39,7 @@ export function BriefQuestions({ fields, initial, method, requestId, attachments
           <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
             {f.label}{required ? ' *' : ''}
             {f.required && f.visual_optional && visualOnly && <span className="ml-1 font-normal text-ink-faint">(optional for a mood-board brief)</span>}
+            {reviewKeys.includes(f.key) && <span className="ml-2 rounded-full bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn-700">Please check — copied from the earlier request</span>}
           </label>
         );
         const help = f.help_text ? <p className="mt-1 text-xs text-ink-faint">{f.help_text}</p> : null;

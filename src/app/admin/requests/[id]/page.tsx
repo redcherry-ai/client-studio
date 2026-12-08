@@ -12,6 +12,7 @@ import { createClient } from '@/lib/supabase/server';
 import { BrandReferences } from '@/components/brand-hub';
 import { loadBrandReferences } from '@/lib/brand';
 import { loadRequestBrief } from '@/lib/brief';
+import { ReusedFiles } from '@/components/duplicate';
 import { BriefAnswersView } from '@/components/brief-answers';
 import { markUnderReviewAction } from '../actions';
 import { AcceptForm, DeclineForm, InfoForm } from '../forms';
@@ -39,6 +40,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
         description={<span className="inline-flex flex-wrap items-center gap-2"><RequestStatusBadge status={q.status} />
           Submitted {formatDateTime(q.submitted_at)} by {requester?.full_name ?? requester?.email}</span>}
         actions={q.project_id && <ButtonLink href={`/admin/projects/${q.project_id}`}>Open project</ButtonLink>} />
+      {r.copiedFrom && <p className="-mt-4 mb-6 text-sm text-ink-soft">Repeat of an earlier {r.copiedFrom.kind}: <a className="text-cherry-700 hover:underline" href={r.copiedFrom.kind === 'request' ? `/admin/requests/${r.copiedFrom.id}` : `/admin/projects/${r.copiedFrom.id}`}>{r.copiedFrom.title}</a></p>}
 
       {revised && <div className="mb-6"><Notice>The client updated their mood board on {formatDateTime(revised)}. Changes are highlighted below.</Notice></div>}
 
@@ -66,7 +68,8 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
           )}
           <Card id="files">
             <CardTitle>Supporting files</CardTitle>
-            <AttachmentList files={r.attachments} empty="The client did not attach any files." />
+            <AttachmentList files={r.attachments} empty={r.reusedFiles.length ? '' : 'The client did not attach any files.'} />
+            <ReusedFiles requestId={id} files={r.reusedFiles} canRemove={false} />
             {brandRefs.length > 0 && <div className="mt-4 border-t border-line pt-4"><h3 className="mb-2 text-sm font-semibold">From the Brand Hub</h3><BrandReferences refs={brandRefs} /></div>}
           </Card>
           <Card>

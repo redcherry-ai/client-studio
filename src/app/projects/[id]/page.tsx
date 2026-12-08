@@ -16,6 +16,8 @@ import type { BoardItem } from '@/lib/requests';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { BrandReferences } from '@/components/brand-hub';
+import { RequestSimilarWork } from '@/components/duplicate';
+import { randomUUID } from 'node:crypto';
 import { BrandAssetPicker } from '@/components/brand-hub-client';
 import { loadBrandPickerOptions, loadBrandReferences } from '@/lib/brand';
 
@@ -46,7 +48,9 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
       <p className="mb-4 text-sm"><Link href="/projects" className="text-ink-soft hover:text-cherry-800">← All projects</Link></p>
       {action && <div className="mb-6"><Notice>{action}.</Notice></div>}
       <PageHeader eyebrow={`${pr.organisation.name} · ${pr.reference}`} title={pr.title}
-        description={<span className="inline-flex flex-wrap items-center gap-2"><StatusBadge status={pr.status} />{pr.category && <Badge>{pr.category.name}</Badge>}</span>} />
+        description={<span className="inline-flex flex-wrap items-center gap-2"><StatusBadge status={pr.status} />{pr.category && <Badge>{pr.category.name}</Badge>}</span>}
+        actions={user.memberships.some((m) => m.organisation.id === pr.organisation.id && m.role === 'client_manager') &&
+          <RequestSimilarWork source={{ projectId: id }} idempotencyKey={randomUUID()} hasMoodboard={!!p.board} hasFiles={false} />} />
 
       <nav className="mb-6 flex flex-wrap gap-1 text-sm" aria-label="Sections">
         {[['#overview', 'Overview'], ['#proofs', 'Proofs'], ['#brand', 'Brand assets'], ['#files', 'Files'], ...(p.board ? [['#moodboard', 'Mood board']] : []), ['#discussion', 'Discussion'], ['#activity', 'Activity']].map(([h, l]) => (

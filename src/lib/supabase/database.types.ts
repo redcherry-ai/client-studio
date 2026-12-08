@@ -873,6 +873,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"job_request_file_references": {
+                  Row: {
+                    "added_by": string | null,"created_at": string,"file_id": string,"job_request_id": string,"organisation_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"created_at"?: string,"file_id": string,"job_request_id": string,"organisation_id": string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"created_at"?: string,"file_id"?: string,"job_request_id"?: string,"organisation_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_request_file_references_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_request_file_references_file_id_organisation_id_fkey"
+      columns: ["file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "job_request_file_references_job_request_id_fkey"
+      columns: ["job_request_id"]
+isOneToOne: false
+      referencedRelation: "job_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"job_request_updates": {
                   Row: {
                     "body": string | null,"created_at": string,"created_by": string | null,"id": string,"job_request_id": string,"kind": Database["public"]['Enums']["request_update_kind"],"metadata": NonNullable<Json>,"organisation_id": string
@@ -901,14 +933,14 @@ isOneToOne: false
                   ]
                 },"job_requests": {
                   Row: {
-                    "additional_notes": string | null,"avoid_colours": string | null,"brief_template_version_id": string | null,"briefing_method": Database["public"]['Enums']["briefing_method"],"category_id": string | null,"created_at": string,"decided_at": string | null,"decision_note": string | null,"deliverables": string | null,"description": string | null,"desired_feeling": string | null,"dislikes": string | null,"id": string,"idempotency_key": string,"intended_use": string | null,"organisation_id": string,"preferred_colours": string | null,"preferred_deadline": string | null,"project_id": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["job_request_status"],"style_keywords": string | null,"submitted_at": string | null,"submitted_by": string,"submitted_snapshot": Json | null,"title": string,"typography_aesthetic": string | null,"updated_at": string,"work_type": string | null
+                    "additional_notes": string | null,"avoid_colours": string | null,"brief_template_version_id": string | null,"briefing_method": Database["public"]['Enums']["briefing_method"],"category_id": string | null,"created_at": string,"decided_at": string | null,"decision_note": string | null,"deliverables": string | null,"description": string | null,"desired_feeling": string | null,"dislikes": string | null,"duplicated_from_project_id": string | null,"duplicated_from_request_id": string | null,"id": string,"idempotency_key": string,"intended_use": string | null,"organisation_id": string,"preferred_colours": string | null,"preferred_deadline": string | null,"project_id": string | null,"review_keys": (string)[],"reviewed_by": string | null,"status": Database["public"]['Enums']["job_request_status"],"style_keywords": string | null,"submitted_at": string | null,"submitted_by": string,"submitted_snapshot": Json | null,"title": string,"typography_aesthetic": string | null,"updated_at": string,"work_type": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"brief_template_version_id"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"id"?: string,"idempotency_key": string,"intended_use"?: string | null,"organisation_id": string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title": string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
+                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"brief_template_version_id"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"duplicated_from_project_id"?: string | null,"duplicated_from_request_id"?: string | null,"id"?: string,"idempotency_key": string,"intended_use"?: string | null,"organisation_id": string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"review_keys"?: (string)[],"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title": string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
                   }
                   Update: {
-                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"brief_template_version_id"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"id"?: string,"idempotency_key"?: string,"intended_use"?: string | null,"organisation_id"?: string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title"?: string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
+                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"brief_template_version_id"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"duplicated_from_project_id"?: string | null,"duplicated_from_request_id"?: string | null,"id"?: string,"idempotency_key"?: string,"intended_use"?: string | null,"organisation_id"?: string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"review_keys"?: (string)[],"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title"?: string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
                   }
                   Relationships: [
                     {
@@ -922,6 +954,18 @@ isOneToOne: false
       columns: ["category_id"]
 isOneToOne: false
       referencedRelation: "project_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_requests_duplicated_from_project_id_fkey"
+      columns: ["duplicated_from_project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_requests_duplicated_from_request_id_fkey"
+      columns: ["duplicated_from_request_id"]
+isOneToOne: false
+      referencedRelation: "job_requests"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "job_requests_organisation_id_fkey"
@@ -1395,14 +1439,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "agreed_completion_date": string | null,"archived_at": string | null,"assigned_admin_id": string | null,"category_id": string | null,"client_signoff_required": boolean,"created_at": string,"created_by": string | null,"creative_brief": string | null,"description": string | null,"id": string,"last_activity_at": string,"organisation_id": string,"priority": Database["public"]['Enums']["project_priority"],"reference": string,"requested_completion_date": string | null,"source_job_request_id": string | null,"status": Database["public"]['Enums']["project_status"],"title": string,"updated_at": string
+                    "agreed_completion_date": string | null,"archived_at": string | null,"assigned_admin_id": string | null,"category_id": string | null,"client_signoff_required": boolean,"created_at": string,"created_by": string | null,"creative_brief": string | null,"description": string | null,"id": string,"last_activity_at": string,"organisation_id": string,"priority": Database["public"]['Enums']["project_priority"],"reference": string,"repeat_of_project_id": string | null,"requested_completion_date": string | null,"source_job_request_id": string | null,"status": Database["public"]['Enums']["project_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agreed_completion_date"?: string | null,"archived_at"?: string | null,"assigned_admin_id"?: string | null,"category_id"?: string | null,"client_signoff_required"?: boolean,"created_at"?: string,"created_by"?: string | null,"creative_brief"?: string | null,"description"?: string | null,"id"?: string,"last_activity_at"?: string,"organisation_id": string,"priority"?: Database["public"]['Enums']["project_priority"],"reference"?: string,"requested_completion_date"?: string | null,"source_job_request_id"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"title": string,"updated_at"?: string
+                    "agreed_completion_date"?: string | null,"archived_at"?: string | null,"assigned_admin_id"?: string | null,"category_id"?: string | null,"client_signoff_required"?: boolean,"created_at"?: string,"created_by"?: string | null,"creative_brief"?: string | null,"description"?: string | null,"id"?: string,"last_activity_at"?: string,"organisation_id": string,"priority"?: Database["public"]['Enums']["project_priority"],"reference"?: string,"repeat_of_project_id"?: string | null,"requested_completion_date"?: string | null,"source_job_request_id"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "agreed_completion_date"?: string | null,"archived_at"?: string | null,"assigned_admin_id"?: string | null,"category_id"?: string | null,"client_signoff_required"?: boolean,"created_at"?: string,"created_by"?: string | null,"creative_brief"?: string | null,"description"?: string | null,"id"?: string,"last_activity_at"?: string,"organisation_id"?: string,"priority"?: Database["public"]['Enums']["project_priority"],"reference"?: string,"requested_completion_date"?: string | null,"source_job_request_id"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"title"?: string,"updated_at"?: string
+                    "agreed_completion_date"?: string | null,"archived_at"?: string | null,"assigned_admin_id"?: string | null,"category_id"?: string | null,"client_signoff_required"?: boolean,"created_at"?: string,"created_by"?: string | null,"creative_brief"?: string | null,"description"?: string | null,"id"?: string,"last_activity_at"?: string,"organisation_id"?: string,"priority"?: Database["public"]['Enums']["project_priority"],"reference"?: string,"repeat_of_project_id"?: string | null,"requested_completion_date"?: string | null,"source_job_request_id"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1428,6 +1472,12 @@ isOneToOne: false
       columns: ["organisation_id"]
 isOneToOne: false
       referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_repeat_of_project_id_fkey"
+      columns: ["repeat_of_project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "projects_source_request_fk"
@@ -1654,6 +1704,8 @@ isOneToOne: false
 "description": string | null,
 "desired_feeling": string | null,
 "dislikes": string | null,
+"duplicated_from_project_id": string | null,
+"duplicated_from_request_id": string | null,
 "id": string,
 "idempotency_key": string,
 "intended_use": string | null,
@@ -1661,6 +1713,7 @@ isOneToOne: false
 "preferred_colours": string | null,
 "preferred_deadline": string | null,
 "project_id": string | null,
+"review_keys": (string)[],
 "reviewed_by": string | null,
 "status": Database["public"]['Enums']["job_request_status"],
 "style_keywords": string | null,
@@ -1918,6 +1971,8 @@ isOneToOne: false
 "description": string | null,
 "desired_feeling": string | null,
 "dislikes": string | null,
+"duplicated_from_project_id": string | null,
+"duplicated_from_request_id": string | null,
 "id": string,
 "idempotency_key": string,
 "intended_use": string | null,
@@ -1925,6 +1980,7 @@ isOneToOne: false
 "preferred_colours": string | null,
 "preferred_deadline": string | null,
 "project_id": string | null,
+"review_keys": (string)[],
 "reviewed_by": string | null,
 "status": Database["public"]['Enums']["job_request_status"],
 "style_keywords": string | null,
@@ -1960,6 +2016,47 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "brief_templates"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"duplicate_job_request":
+{ Args: { "p_copy_files"?: boolean,"p_copy_moodboard"?: boolean,"p_idempotency_key"?: string,"p_source_project_id"?: string,"p_source_request_id"?: string }; Returns: {
+              "additional_notes": string | null,
+"avoid_colours": string | null,
+"brief_template_version_id": string | null,
+"briefing_method": Database["public"]['Enums']["briefing_method"],
+"category_id": string | null,
+"created_at": string,
+"decided_at": string | null,
+"decision_note": string | null,
+"deliverables": string | null,
+"description": string | null,
+"desired_feeling": string | null,
+"dislikes": string | null,
+"duplicated_from_project_id": string | null,
+"duplicated_from_request_id": string | null,
+"id": string,
+"idempotency_key": string,
+"intended_use": string | null,
+"organisation_id": string,
+"preferred_colours": string | null,
+"preferred_deadline": string | null,
+"project_id": string | null,
+"review_keys": (string)[],
+"reviewed_by": string | null,
+"status": Database["public"]['Enums']["job_request_status"],
+"style_keywords": string | null,
+"submitted_at": string | null,
+"submitted_by": string,
+"submitted_snapshot": Json | null,
+"title": string,
+"typography_aesthetic": string | null,
+"updated_at": string,
+"work_type": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "job_requests"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2158,12 +2255,44 @@ isOneToOne: false
               "bucket": string,"object_path": string
             }[]
                            },
+"remove_request_file_reference":
+{ Args: { "p_file_id": string,"p_job_request_id": string }; Returns: undefined
+                           },
 "remove_version_file":
 { Args: { "p_file_id": string,"p_version_id": string }; Returns: undefined
                            },
 "reorder_moodboard_items":
 { Args: { "p_item_ids": (string)[],"p_moodboard_id": string }; Returns: undefined
                            },
+"repeat_project":
+{ Args: { "p_project_id": string,"p_title": string }; Returns: {
+              "agreed_completion_date": string | null,
+"archived_at": string | null,
+"assigned_admin_id": string | null,
+"category_id": string | null,
+"client_signoff_required": boolean,
+"created_at": string,
+"created_by": string | null,
+"creative_brief": string | null,
+"description": string | null,
+"id": string,
+"last_activity_at": string,
+"organisation_id": string,
+"priority": Database["public"]['Enums']["project_priority"],
+"reference": string,
+"repeat_of_project_id": string | null,
+"requested_completion_date": string | null,
+"source_job_request_id": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"title": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "request_more_information":
 { Args: { "p_job_request_id": string,"p_message": string }; Returns: {
               "additional_notes": string | null,
@@ -2178,6 +2307,8 @@ isOneToOne: false
 "description": string | null,
 "desired_feeling": string | null,
 "dislikes": string | null,
+"duplicated_from_project_id": string | null,
+"duplicated_from_request_id": string | null,
 "id": string,
 "idempotency_key": string,
 "intended_use": string | null,
@@ -2185,6 +2316,7 @@ isOneToOne: false
 "preferred_colours": string | null,
 "preferred_deadline": string | null,
 "project_id": string | null,
+"review_keys": (string)[],
 "reviewed_by": string | null,
 "status": Database["public"]['Enums']["job_request_status"],
 "style_keywords": string | null,
@@ -2457,6 +2589,8 @@ isOneToOne: false
 "description": string | null,
 "desired_feeling": string | null,
 "dislikes": string | null,
+"duplicated_from_project_id": string | null,
+"duplicated_from_request_id": string | null,
 "id": string,
 "idempotency_key": string,
 "intended_use": string | null,
@@ -2464,6 +2598,7 @@ isOneToOne: false
 "preferred_colours": string | null,
 "preferred_deadline": string | null,
 "project_id": string | null,
+"review_keys": (string)[],
 "reviewed_by": string | null,
 "status": Database["public"]['Enums']["job_request_status"],
 "style_keywords": string | null,
