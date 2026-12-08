@@ -151,3 +151,17 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
 * **Never an approval:** the check `concept_never_approved` and triggers on `artwork_versions` / `artwork_approvals` refuse versions and approvals in a concept package.
 * `develop_concept(concept)` (administrators) creates a normal artwork package with `developed_from_concept_id`, and a draft version 1 holding the concept's files. It is idempotent. It sets `concept_closed_at`, after which no further selections are accepted.
 * RLS: project members see a published review's concepts, files and every response, so reviewers can compare notes. Other organisations see nothing.
+
+## Enhancement E3c — website feedback device and browser details (migration 034)
+* **Clean page links:** `private.clean_page_url(text)` removes query parameters that could carry secrets or personal details (tokens, sessions, passwords, signatures, codes, keys, email, phone…) and tracking parameters (`utm_*`, `gclid`, `fbclid`…). It keeps a `#fragment` only when it looks like an anchor. `submit_artwork_feedback` cleans every page link before storing it. The migration cleaned existing links once, and the check `feedback_item_url_clean` keeps them clean.
+* `feedback_item_diagnostics`: one row per set of details for a website feedback item.
+  * Columns: `same_device` (yes / no / unknown), `device_type` (desktop, laptop, tablet, phone, other), `browser`, `os` (up to 100 characters each), viewport width and height (both or neither), and `steps` (up to 4000 characters).
+  * `sources` records where each value came from: `studio` (captured by Client Studio from the browser in use), `client` (typed or changed by the client), or `preview` (reserved for a future preview-site widget; **not implemented**).
+  * Nothing else is collected: no raw User-Agent string, IP address, browsing history, screen recording or device identifier.
+  * Append-only. RLS: administrators, plus members who can access the project. Other organisations see nothing. Clients can only read; all writes go through functions.
+* `submit_artwork_feedback` accepts an optional `diagnostics` object per website item. The server action decides the sources: device, browser and OS count as `studio` only when the client said the problem was on the device in use **and** the value matches what the request's own User-Agent says. Window size counts as `studio` only when it was captured and not edited. Anything else is `client`.
+* `correct_feedback_diagnostics(item, diagnostics)`: the feedback's author or a client manager of the organisation (not administrators) adds a corrected set.
+  * A changed value is labelled `client`; an unchanged value keeps its source. The new row points to the old one (`supersedes_id`), and both are shown.
+  * Refused for closed projects.
+  * Logs `feedback.diagnostics_corrected` and emails Red Cherry immediately (`admin_diagnostics_corrected`).
+* Screenshots continue to use the existing private feedback files (signed downloads only).

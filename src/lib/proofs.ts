@@ -1,5 +1,6 @@
 import 'server-only';
 import { checklistError, type ChecklistResponse } from '@/lib/checklists';
+import type { DeviceType, Source } from '@/lib/diagnostics';
 import type { createClient } from '@/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -96,10 +97,17 @@ export type FeedbackFile = {
   file_id: string; kind: 'annotated_pdf' | 'supporting'; feedback_item_id: string | null;
   file: { original_filename: string; size_bytes: number; status: string } | null;
 };
+/** Device and browser details for a website feedback item, newest first (corrections never overwrite). */
+export type Diagnostics = {
+  id: string; same_device: boolean | null; device_type: DeviceType | null; browser: string | null; os: string | null;
+  viewport_width: number | null; viewport_height: number | null; steps: string | null; sources: Partial<Record<'device_type' | 'browser' | 'os' | 'viewport', Source>>;
+  created_at: string; supersedes_id: string | null; recorder: { full_name: string | null; email: string } | null;
+};
+
 export type Feedback = {
   id: string; artwork_version_id: string; author_id: string; kind: 'comment' | 'change_request'; body: string | null; status: keyof typeof FEEDBACK_STATUS_LABELS;
   created_at: string; author: { full_name: string | null; email: string } | null;
-  items: Array<{ id: string; description: string; page_url: string | null; is_general: boolean; status: keyof typeof FEEDBACK_STATUS_LABELS; sort_order: number; page: { title: string; path: string } | null }>;
+  items: Array<{ id: string; description: string; page_url: string | null; is_general: boolean; status: keyof typeof FEEDBACK_STATUS_LABELS; sort_order: number; page: { title: string; path: string } | null; diagnostics: Diagnostics[] }>;
   files: FeedbackFile[];
   amendments: Array<{ id: string; body: string; created_at: string }>;
 };
@@ -107,11 +115,12 @@ export type Feedback = {
 /** All feedback on a package, as the current user (RLS: project members and Red Cherry only). */
 export async function loadFeedback(supabase: Supabase, packageId: string): Promise<Feedback[]> {
   const { data } = await supabase.from('artwork_feedback')
-    .select('id, artwork_version_id, author_id, kind, body, status, created_at, author:profiles!artwork_feedback_author_id_fkey(full_name, email), items:artwork_feedback_items(id, description, page_url, is_general, status, sort_order, page:website_pages(title, path)), files:artwork_feedback_files(file_id, kind, feedback_item_id, file:project_files(original_filename, size_bytes, status)), amendments:artwork_feedback_amendments(id, body, created_at)')
+    .select('id, artwork_version_id, author_id, kind, body, status, created_at, author:profiles!artwork_feedback_author_id_fkey(full_name, email), items:artwork_feedback_items(id, description, page_url, is_general, status, sort_order, page:website_pages(title, path), diagnostics:feedback_item_diagnostics(id, same_device, device_type, browser, os, viewport_width, viewport_height, steps, sources, created_at, supersedes_id, recorder:profiles!feedback_item_diagnostics_recorded_by_fkey(full_name, email))), files:artwork_feedback_files(file_id, kind, feedback_item_id, file:project_files(original_filename, size_bytes, status)), amendments:artwork_feedback_amendments(id, body, created_at)')
     .eq('proof_package_id', packageId).order('created_at', { ascending: false });
   return ((data ?? []) as unknown as Feedback[]).map((f) => ({
     ...f,
-    items: [...(f.items ?? [])].sort((a, b) => a.sort_order - b.sort_order),
+    items: [...(f.items ?? [])].sort((a, b) => a.sort_order - b.sort_order)
+      .map((i) => ({ ...i, diagnostics: [...(i.diagnostics ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)) })),
     amendments: [...(f.amendments ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at)),
   }));
 }

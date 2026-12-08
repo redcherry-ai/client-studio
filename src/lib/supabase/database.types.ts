@@ -1017,6 +1017,38 @@ isOneToOne: false
       referencedColumns: ["id","organisation_id"]
     }
                   ]
+                },"feedback_item_diagnostics": {
+                  Row: {
+                    "browser": string | null,"created_at": string,"device_type": string | null,"feedback_item_id": string,"id": string,"organisation_id": string,"os": string | null,"recorded_by": string,"same_device": boolean | null,"sources": NonNullable<Json>,"steps": string | null,"supersedes_id": string | null,"viewport_height": number | null,"viewport_width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "browser"?: string | null,"created_at"?: string,"device_type"?: string | null,"feedback_item_id": string,"id"?: string,"organisation_id": string,"os"?: string | null,"recorded_by": string,"same_device"?: boolean | null,"sources"?: NonNullable<Json>,"steps"?: string | null,"supersedes_id"?: string | null,"viewport_height"?: number | null,"viewport_width"?: number | null
+                  }
+                  Update: {
+                    "browser"?: string | null,"created_at"?: string,"device_type"?: string | null,"feedback_item_id"?: string,"id"?: string,"organisation_id"?: string,"os"?: string | null,"recorded_by"?: string,"same_device"?: boolean | null,"sources"?: NonNullable<Json>,"steps"?: string | null,"supersedes_id"?: string | null,"viewport_height"?: number | null,"viewport_width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedback_item_diagnostics_feedback_item_id_organisation_id_fkey"
+      columns: ["feedback_item_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "artwork_feedback_items"
+      referencedColumns: ["id","organisation_id"]
+    },{
+      foreignKeyName: "feedback_item_diagnostics_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feedback_item_diagnostics_supersedes_id_fkey"
+      columns: ["supersedes_id"]
+isOneToOne: false
+      referencedRelation: "feedback_item_diagnostics"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"internal_notes": {
                   Row: {
                     "author_id": string,"body": string,"created_at": string,"id": string,"organisation_id": string,"project_id": string | null
@@ -2191,6 +2223,29 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "project_files"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"correct_feedback_diagnostics":
+{ Args: { "p_diagnostics": Json,"p_item_id": string }; Returns: {
+              "browser": string | null,
+"created_at": string,
+"device_type": string | null,
+"feedback_item_id": string,
+"id": string,
+"organisation_id": string,
+"os": string | null,
+"recorded_by": string,
+"same_device": boolean | null,
+"sources": NonNullable<Json>,
+"steps": string | null,
+"supersedes_id": string | null,
+"viewport_height": number | null,
+"viewport_width": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "feedback_item_diagnostics"
         isOneToOne: true
         isSetofReturn: false
       } },

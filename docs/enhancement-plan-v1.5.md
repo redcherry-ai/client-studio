@@ -45,7 +45,7 @@ Covers the *Consolidated Enhancement Specification v1.5* (13 approved enhancemen
   * Both stay, with distinct names.
 * **Reminders:** I asked about these after Milestone 6; v1.5 §12 answers it, and they're planned in E4d.
 * **Stage 2b (Job Tracker + Xero):** this was planned earlier and isn't covered by v1.5. See decision **F1**.
-* **Stored page links:** v1.5 §9 asks for sensitive query parameters to be removed from stored page URLs. Stage 3 currently stores the URL as entered, so E3c will clean new and existing items.
+* **Stored page links:** v1.5 §9 asks for sensitive query parameters to be removed from stored page URLs. E3c now cleans new items on save and cleaned existing items once in its migration (a database check keeps them clean).
 
 ## Infrastructure notes (no paid service is added without your approval)
 1. **Scheduling:**
@@ -70,7 +70,7 @@ Covers the *Consolidated Enhancement Specification v1.5* (13 approved enhancemen
 | **E2c ✅** (9 Dec: 8 new API tests, 390 total pass; 3 new browser journeys, 53/53 pass) | Duplicate job request (client and admin) | Nothing historical copied; references re-validated; cannot reach another organisation's files; explicit submission sends the normal notification |
 | **E3a ✅** (9 Dec: 18 new API tests, 408 total pass; 2 new browser journeys, 55/55 pass) | Approval checklists (client and internal), frozen at publish | Required items can't be bypassed by API; responses atomic with the approval; history unchanged after template edits |
 | **E3b ✅** (9 Dec: 10 new API tests + 2 email-template tests, 420 total pass; 3 new browser journeys, 58/58 pass) | Concept selection | Selection can never become approval (database check); history append-only; admin notified immediately; selected concept becomes a normal proof |
-| **E3c** | Website feedback diagnostics | Source of each value recorded; client can correct; URLs sanitised; nothing unrelated collected |
+| **E3c ✅** (10 Dec: 6 new API tests + 6 browser-detail parser tests + 1 email-template test, 433 total pass; 1 new browser journey, 59/59 pass) | Website feedback diagnostics | Source of each value recorded; client can correct; URLs sanitised; nothing unrelated collected |
 | **E3d** | Version comparison and "what changed" notes; image previews now; PDF page previews via the worker | Only permitted versions; private previews; unsupported formats fall back to downloads |
 | **E3e** | Approval certificates (PDF) | Matches the record exactly, including checklist and deployment ref; client and internal clearly titled; historical certificates remain; unauthorised downloads refused |
 | **E4a** | Action Centre + administrator sidebar; client *Your actions* | Counts correct and organisation-scoped; items resolve from business records; reading ≠ completing |

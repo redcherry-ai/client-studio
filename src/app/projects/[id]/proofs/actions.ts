@@ -1,15 +1,43 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import type { ActionState } from '@/components/form';
 import { requireUser } from '@/lib/auth/dal';
 import { kickOutbox } from '@/lib/notifications/kick';
+import { parseUserAgent, type Captured } from '@/lib/diagnostics';
 import { readChecklist } from '@/lib/checklists';
 import { approvalError, feedbackError } from '@/lib/proofs';
 import { createClient } from '@/lib/supabase/server';
 import { uuid } from '@/lib/validation';
+
+const diagnosticsSchema = z.object({
+  same_device: z.boolean().nullable().optional(),
+  device_type: z.enum(['desktop', 'laptop', 'tablet', 'phone', 'other']).nullable().optional(),
+  browser: z.string().trim().max(100).nullable().optional(),
+  os: z.string().trim().max(100).nullable().optional(),
+  viewport_width: z.number().int().min(1).max(20000).nullable().optional(),
+  viewport_height: z.number().int().min(1).max(20000).nullable().optional(),
+  viewport_captured: z.boolean().optional(),
+  steps: z.string().trim().max(4000).nullable().optional(),
+});
+type DiagnosticsInput = z.infer<typeof diagnosticsSchema>;
+
+/**
+ * Labels each value with its source. Device, browser and OS count as "captured from Client Studio" only when the
+ * client said the problem was on this device AND the value matches what THIS request's User-Agent says.
+ */
+function withSources(d: DiagnosticsInput, captured: Captured) {
+  const fromStudio = (k: 'device_type' | 'browser' | 'os') => d.same_device === true && !!d[k] && d[k] === captured[k];
+  const sources: Record<string, 'studio' | 'client'> = {};
+  for (const k of ['device_type', 'browser', 'os'] as const) if (d[k]) sources[k] = fromStudio(k) ? 'studio' : 'client';
+  if (d.viewport_width && d.viewport_height) sources.viewport = d.same_device === true && d.viewport_captured ? 'studio' : 'client';
+  const { viewport_captured: _ignored, ...rest } = d;
+  void _ignored;
+  return { ...rest, sources };
+}
 
 const feedbackSchema = z.object({
   kind: z.enum(['comment', 'change_request']),
@@ -19,6 +47,7 @@ const feedbackSchema = z.object({
     page_url: z.string().max(2000).optional(),
     general: z.boolean().optional(),
     description: z.string().trim().min(1, 'Describe the change for every page item.').max(10000),
+    diagnostics: diagnosticsSchema.optional(),
   })).max(50),
   files: z.array(z.object({ file_id: uuid, kind: z.enum(['annotated_pdf', 'supporting']), item_index: z.number().int().min(1).max(50).optional() })).max(30),
   idempotencyKey: uuid,
@@ -39,9 +68,11 @@ export async function submitFeedbackAction(projectId: string, pkgId: string, ver
   const parsed = feedbackSchema.safeParse(input);
   if (!parsed.success) return { message: parsed.error.issues[0].message.startsWith('Describe') ? parsed.error.issues[0].message : 'Please check your feedback and try again.' };
   const v = parsed.data;
+  const captured = parseUserAgent((await headers()).get('user-agent'));
+  const items = v.items.map((i) => (i.diagnostics ? { ...i, diagnostics: withSources(i.diagnostics, captured) } : i));
   const supabase = await createClient();
   const { error } = await supabase.rpc('submit_artwork_feedback', {
-    p_version_id: versionId, p_kind: v.kind, p_body: v.body, p_items: v.items, p_files: v.files, p_idempotency_key: v.idempotencyKey,
+    p_version_id: versionId, p_kind: v.kind, p_body: v.body, p_items: items as never, p_files: v.files, p_idempotency_key: v.idempotencyKey,
   });
   if (error) return { message: feedbackError(error.message) };
   kickOutbox();
@@ -89,4 +120,21 @@ export async function approveAction(projectId: string, pkgId: string, versionId:
   kickOutbox();
   refresh(projectId, pkgId);
   redirect(`/projects/${projectId}/proofs/${pkgId}?approved=1#approval`);
+}
+
+/** The client corrects or adds device details for a website feedback item. The database labels changed values as client-supplied. */
+export async function correctDiagnosticsAction(projectId: string, pkgId: string, itemId: string, input: DiagnosticsInput): Promise<ActionState> {
+  const user = await requireUser();
+  if (user.isAdmin) return { message: 'Device details are supplied by the client.' };
+  if (![projectId, pkgId, itemId].every((x) => uuid.safeParse(x).success)) return { message: 'Invalid request.' };
+  const parsed = diagnosticsSchema.safeParse(input);
+  if (!parsed.success) return { message: 'Please check the details and try again.' };
+  const { viewport_captured: _ignored, ...d } = parsed.data;
+  void _ignored;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('correct_feedback_diagnostics', { p_item_id: itemId, p_diagnostics: d as never });
+  if (error) return { message: error.message === 'diagnostics_empty' ? 'Add at least one detail.' : feedbackError(error.message) };
+  kickOutbox();
+  refresh(projectId, pkgId);
+  return { ok: true };
 }

@@ -12,6 +12,9 @@ import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { ClientConceptView } from './concept-view';
+import { CorrectDiagnostics } from '../diagnostics-fields';
+import { parseUserAgent } from '@/lib/diagnostics';
+import { headers } from 'next/headers';
 import { AmendmentForm, ApprovePanel, FeedbackForm, StagingLogin } from '../forms';
 
 export const metadata: Metadata = { title: 'Review' };
@@ -29,7 +32,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   const website = pkg.proof_type === 'website_preview';
 
   const [{ data: project }, feedback, { data: pages }, approvals, declaration, { data: perms }, finalFiles] = await Promise.all([
-    supabase.from('projects').select('id, title, reference, status, organisation:organisations!inner(name)').eq('id', id).single(),
+    supabase.from('projects').select('id, title, reference, status, organisation:organisations!inner(id, name)').eq('id', id).single(),
     loadFeedback(supabase, pkgId),
     website ? supabase.from('website_pages').select('id, title, path').eq('proof_package_id', pkgId).is('archived_at', null).order('sort_order')
       : Promise.resolve({ data: [] as { id: string; title: string; path: string }[] }),
@@ -46,6 +49,8 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   const canApprove = (perms ?? []).some((p) => (p.project_id === null || p.project_id === id) && (p.proof_package_id === null || p.proof_package_id === pkgId));
   const signedOff = current ? approvals.some((a) => a.artwork_version_id === current.id && a.approval_type !== 'internal') : false;
   const blocked = current ? feedback.some((f) => f.artwork_version_id === current.id && f.kind === 'change_request' && ['submitted', 'acknowledged', 'in_progress'].includes(f.status)) : false;
+  const isManager = user.memberships.some((m) => m.role === 'client_manager' && m.organisation.id === project.organisation.id);
+  const captured = website ? parseUserAgent((await headers()).get('user-agent')) : undefined;
   const myOpen = (f: { status: string }) => !['resolved', 'superseded'].includes(f.status);
 
   return (
@@ -100,7 +105,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
             <CardTitle>{open ? 'Your feedback' : 'Feedback'}</CardTitle>
             {current && open ? (
               <FeedbackForm projectId={id} pkgId={pkgId} versionId={current.id} versionNumber={current.version_number ?? 1} website={website}
-                pages={pages ?? []} stagingOrigin={pkg.staging_origin} maxMb={maxUploadMb()} />
+                pages={pages ?? []} stagingOrigin={pkg.staging_origin} maxMb={maxUploadMb()} captured={captured} />
             ) : (
               <Notice>{pkg.status === 'approved' ? 'This has been approved. Thank you!' : closedProject ? 'This project is closed.' : 'Feedback is not open for this proof.'}</Notice>
             )}
@@ -110,7 +115,9 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
             <CardTitle>Feedback so far</CardTitle>
             <FeedbackList feedback={feedback} versions={pkg.versions}
               amend={(f) => (f.author_id === user.id && myOpen(f)
-                ? <AmendmentForm projectId={id} pkgId={pkgId} feedbackId={f.id} /> : null)} />
+                ? <AmendmentForm projectId={id} pkgId={pkgId} feedbackId={f.id} /> : null)}
+              itemExtra={website && !closedProject ? (i, f) => ((f.author_id === user.id || isManager) && !i.is_general
+                ? <CorrectDiagnostics projectId={id} pkgId={pkgId} itemId={i.id} current={i.diagnostics?.[0] ?? null} /> : null) : undefined} />
           </Card>
         </div>
 

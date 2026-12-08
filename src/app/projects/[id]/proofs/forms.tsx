@@ -9,21 +9,24 @@ import { FileIcon } from '@/components/file-icon';
 import { FileUploader } from '@/components/file-uploader';
 import { FormMessage, SubmitButton, type ActionState } from '@/components/form';
 import { Notice, buttonStyles, cn, inputStyles } from '@/components/ui';
+import type { Captured } from '@/lib/diagnostics';
+import { DiagnosticsFields, diagPayload, emptyDiag, type DiagState } from './diagnostics-fields';
 import { addAmendmentAction, approveAction, revealStagingAction, submitFeedbackAction } from './actions';
 
 type Attachment = { id: string; name: string; kind: 'annotated_pdf' | 'supporting'; itemKey?: string };
-type Item = { key: string; target: string; url: string; description: string };
+type Item = { key: string; target: string; url: string; description: string; diag: DiagState };
 type Page = { id: string; title: string; path: string };
 
 const newKey = () => crypto.randomUUID();
 
-export function FeedbackForm({ projectId, pkgId, versionId, versionNumber, website, pages, stagingOrigin, maxMb }: {
+export function FeedbackForm({ projectId, pkgId, versionId, versionNumber, website, pages, stagingOrigin, maxMb, captured }: {
   projectId: string; pkgId: string; versionId: string; versionNumber: number; website: boolean; pages: Page[]; stagingOrigin: string | null; maxMb: number;
+  captured?: Captured;
 }) {
   const router = useRouter();
   const [kind, setKind] = useState<'change_request' | 'comment'>('change_request');
   const [body, setBody] = useState('');
-  const [items, setItems] = useState<Item[]>(website ? [{ key: newKey(), target: pages[0] ? `page:${pages[0].id}` : 'general', url: '', description: '' }] : []);
+  const [items, setItems] = useState<Item[]>(website ? [{ key: newKey(), target: pages[0] ? `page:${pages[0].id}` : 'general', url: '', description: '', diag: emptyDiag() }] : []);
   const [files, setFiles] = useState<Attachment[]>([]);
   const [idempotencyKey, setIdempotencyKey] = useState(newKey);
   const [state, setState] = useState<ActionState>(null);
@@ -45,6 +48,7 @@ export function FeedbackForm({ projectId, pkgId, versionId, versionNumber, websi
       items: usedItems.map((i) => ({
         description: i.description.trim(),
         ...(i.target.startsWith('page:') ? { page_id: i.target.slice(5) } : i.target === 'url' ? { page_url: i.url.trim() } : { general: true }),
+        ...(diagPayload(i.diag) ? { diagnostics: diagPayload(i.diag) } : {}),
       })),
       files: files.map((f) => {
         const idx = f.itemKey ? usedItems.findIndex((i) => i.key === f.itemKey) : -1;
@@ -56,7 +60,7 @@ export function FeedbackForm({ projectId, pkgId, versionId, versionNumber, websi
       setState(r);
       if (r?.ok) {
         setBody(''); setFiles([]); setIdempotencyKey(newKey()); setFormKey((k) => k + 1);
-        setItems(website ? [{ key: newKey(), target: pages[0] ? `page:${pages[0].id}` : 'general', url: '', description: '' }] : []);
+        setItems(website ? [{ key: newKey(), target: pages[0] ? `page:${pages[0].id}` : 'general', url: '', description: '', diag: emptyDiag() }] : []);
         router.refresh();
       }
     });
@@ -124,10 +128,12 @@ export function FeedbackForm({ projectId, pkgId, versionId, versionNumber, websi
               {fileList(files.filter((f) => f.itemKey === it.key))}
               <FileUploader projectId={projectId} category="feedback" maxMb={maxMb} imagesOnly testId={`uploader-item-${n + 1}`} label="Add a screenshot"
                 hint="JPG, PNG or WEBP. Screenshots are private to your team and Red Cherry." onUploaded={attach('supporting', it.key)} />
+              <DiagnosticsFields idp={`diag-${n + 1}`} d={it.diag} onChange={(diag) => patchItem(it.key, { diag })}
+                captured={captured ?? { device_type: null, browser: null, os: null }} />
             </div>
           ))}
           <button type="button" className={buttonStyles.secondary}
-            onClick={() => setItems((all) => [...all, { key: newKey(), target: pages[0] ? `page:${pages[0].id}` : 'general', url: '', description: '' }])}>
+            onClick={() => setItems((all) => [...all, { key: newKey(), target: pages[0] ? `page:${pages[0].id}` : 'general', url: '', description: '', diag: emptyDiag() }])}>
             Add another page item
           </button>
         </div>

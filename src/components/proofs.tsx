@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ChecklistAnswers } from './checklist';
+import { DiagnosticsView } from './diagnostics';
 import { FileIcon } from './file-icon';
 import { Badge } from './ui';
 import { formatBytes, formatDate, formatDateTime } from '@/lib/labels';
@@ -123,8 +124,8 @@ function AttachmentLinks({ files }: { files: FeedbackFile[] }) {
 }
 
 /** Feedback, newest first, labelled with the version it was given on. Never editable; additions are shown beneath. */
-export function FeedbackList({ feedback, versions, amend, controls, itemControls }: {
-  feedback: Feedback[]; versions: Version[]; amend?: (f: Feedback) => ReactNode;
+export function FeedbackList({ feedback, versions, amend, controls, itemControls, itemExtra }: {
+  feedback: Feedback[]; versions: Version[]; amend?: (f: Feedback) => ReactNode; itemExtra?: (item: Feedback['items'][number], f: Feedback) => ReactNode;
   controls?: (f: Feedback) => ReactNode; itemControls?: (item: Feedback['items'][number], f: Feedback) => ReactNode;
 }) {
   if (feedback.length === 0) return <p className="text-sm text-ink-soft">No feedback yet.</p>;
@@ -149,8 +150,10 @@ export function FeedbackList({ feedback, versions, amend, controls, itemControls
                     {i.status !== f.status && <span className="ml-2 font-normal">· {FEEDBACK_STATUS_LABELS[i.status]}</span>}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap">{i.description}</p>
-                  {itemControls && <div className="mt-2">{itemControls(i, f)}</div>}
                   <AttachmentLinks files={f.files.filter((x) => x.feedback_item_id === i.id)} />
+                  <DiagnosticsView list={i.diagnostics ?? []} />
+                  {itemExtra && itemExtra(i, f)}
+                  {itemControls && <div className="mt-2">{itemControls(i, f)}</div>}
                 </li>
               ))}
             </ol>

@@ -238,6 +238,13 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         { label: 'Read the response', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#responses` : adminProject },
       );
     }
+    case 'admin_diagnostics_corrected': {
+      const pkg = str(p.package_title, 'the website preview');
+      return actionEmail(`Device details updated — ${title}: ${pkg}`, 'The client updated device details', [
+        `${str(p.author_name, 'A client')} corrected the device and browser details on a feedback item for “${pkg}” on the project “${title}”.`,
+        'The original details are kept alongside the correction.',
+      ], { label: 'See the feedback', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#feedback` : adminProject });
+    }
     case 'client_website_launched':
       return actionEmail(`Your website is live: ${str(p.package_title, 'Website')} — ${title}`, 'Your website is live', [
         `“${str(p.package_title, 'Your website')}” for the project “${title}” has been launched.`,
