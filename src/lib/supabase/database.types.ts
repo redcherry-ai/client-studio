@@ -1467,6 +1467,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"onboarding_template_items": {
+                  Row: {
+                    "brand_section": Database["public"]['Enums']["brand_asset_section"] | null,"help_text": string | null,"id": string,"kind": string,"required": boolean,"sort_order": number,"template_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_section"?: Database["public"]['Enums']["brand_asset_section"] | null,"help_text"?: string | null,"id"?: string,"kind"?: string,"required"?: boolean,"sort_order"?: number,"template_id": string,"title": string
+                  }
+                  Update: {
+                    "brand_section"?: Database["public"]['Enums']["brand_asset_section"] | null,"help_text"?: string | null,"id"?: string,"kind"?: string,"required"?: boolean,"sort_order"?: number,"template_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_template_items_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"onboarding_templates": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"organisation_memberships": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deactivated_at": string | null,"deactivated_by": string | null,"id": string,"organisation_id": string,"role": Database["public"]['Enums']["org_role"],"status": Database["public"]['Enums']["account_status"],"updated_at": string,"user_id": string
@@ -1503,6 +1543,70 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"organisation_onboarding": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"completed_at": string | null,"id": string,"name": string,"organisation_id": string,"template_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"completed_at"?: string | null,"id"?: string,"name": string,"organisation_id": string,"template_id"?: string | null
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"completed_at"?: string | null,"id"?: string,"name"?: string,"organisation_id"?: string,"template_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organisation_onboarding_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organisation_onboarding_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organisation_onboarding_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organisation_onboarding_tasks": {
+                  Row: {
+                    "brand_asset_id": string | null,"brand_section": Database["public"]['Enums']["brand_asset_section"] | null,"completed_at": string | null,"completed_by": string | null,"help_text": string | null,"id": string,"kind": string,"note": string | null,"onboarding_id": string,"organisation_id": string,"required": boolean,"sort_order": number,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_asset_id"?: string | null,"brand_section"?: Database["public"]['Enums']["brand_asset_section"] | null,"completed_at"?: string | null,"completed_by"?: string | null,"help_text"?: string | null,"id"?: string,"kind": string,"note"?: string | null,"onboarding_id": string,"organisation_id": string,"required": boolean,"sort_order"?: number,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "brand_asset_id"?: string | null,"brand_section"?: Database["public"]['Enums']["brand_asset_section"] | null,"completed_at"?: string | null,"completed_by"?: string | null,"help_text"?: string | null,"id"?: string,"kind"?: string,"note"?: string | null,"onboarding_id"?: string,"organisation_id"?: string,"required"?: boolean,"sort_order"?: number,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organisation_onboarding_tasks_brand_asset_id_fkey"
+      columns: ["brand_asset_id"]
+isOneToOne: false
+      referencedRelation: "brand_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organisation_onboarding_tasks_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organisation_onboarding_tasks_onboarding_id_organisation_i_fkey"
+      columns: ["onboarding_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation_onboarding"
+      referencedColumns: ["id","organisation_id"]
     }
                   ]
                 },"organisations": {
@@ -2182,6 +2286,22 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "artwork_approvals"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"assign_onboarding":
+{ Args: { "p_organisation_id": string,"p_template_id": string }; Returns: {
+              "assigned_at": string,
+"assigned_by": string | null,
+"completed_at": string | null,
+"id": string,
+"name": string,
+"organisation_id": string,
+"template_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organisation_onboarding"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -3201,7 +3321,30 @@ isOneToOne: false
       } },
 "submit_moodboard_changes":
 { Args: { "p_moodboard_id": string,"p_summary"?: string }; Returns: string
-                           }
+                           },
+"update_onboarding_task":
+{ Args: { "p_brand_asset_id"?: string,"p_note"?: string,"p_status": string,"p_task_id": string }; Returns: {
+              "brand_asset_id": string | null,
+"brand_section": Database["public"]['Enums']["brand_asset_section"] | null,
+"completed_at": string | null,
+"completed_by": string | null,
+"help_text": string | null,
+"id": string,
+"kind": string,
+"note": string | null,
+"onboarding_id": string,
+"organisation_id": string,
+"required": boolean,
+"sort_order": number,
+"status": string,
+"title": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organisation_onboarding_tasks"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","brand_asset_section": "logo"|"guideline"|"imagery"|"approved_creative"|"font"|"other","brand_asset_status": "pending_verification"|"approved"|"archived","brand_message_kind": "tagline"|"description"|"tone"|"key_message"|"preferred_language"|"avoid_terms","brief_field_type": "short_text"|"long_text"|"number"|"date"|"dropdown"|"multiple_choice"|"checkbox"|"url"|"file_upload"|"colour"|"heading"|"explanation","brief_template_status": "draft"|"published"|"archived","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image"|"brand_asset","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived"|"direction_selected","proof_type": "artwork"|"website_preview"|"concept_selection","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"

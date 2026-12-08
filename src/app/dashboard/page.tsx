@@ -27,7 +27,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
   // Every query runs AS THIS USER: RLS limits results to their organisation(s)
   // and, for contributors, their assigned projects — including all counts.
   const supabase = await createClient();
-  const [projects, files, messages, permissions, requests, proofs, approvedPkgs] = await Promise.all([
+  const [projects, files, messages, permissions, requests, proofs, approvedPkgs, onboarding] = await Promise.all([
     supabase.from('projects').select('id, reference, title, status, agreed_completion_date, requested_completion_date, last_activity_at, category:project_categories(name)')
       .order('last_activity_at', { ascending: false }),
     supabase.from('project_files').select('id, original_filename, size_bytes, released_at, category, project:projects!inner(id, title)')
@@ -42,7 +42,9 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
       .eq('status', 'awaiting_client_review').order('updated_at', { ascending: false }),
     supabase.from('proof_packages').select('id, title, proof_type, project_id, launch_status, project:projects!inner(title), current:artwork_versions!proof_packages_current_version_fk(version_number), finals:package_final_files(file_id)')
       .eq('status', 'approved').order('updated_at', { ascending: false }).limit(8),
+    supabase.from('organisation_onboarding_tasks').select('id, required, onboarding:organisation_onboarding!inner(name, completed_at)').eq('status', 'open').is('onboarding.completed_at', null),
   ]);
+  const openTasks = onboarding.data ?? [];
   const toReview = proofs.data ?? [];
 
   const all = projects.data ?? [];
@@ -75,7 +77,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardTitle>Your actions</CardTitle>
-          {attention.length + infoNeeded.length + toReview.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (
+          {attention.length + infoNeeded.length + toReview.length + openTasks.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (
             <ul className="divide-y divide-line">
               {toReview.map((k) => (
                 <li key={k.id} data-testid="proof-to-review"><Link href={`/projects/${k.project_id}/proofs/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
@@ -83,6 +85,12 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
                     <span className="text-xs text-warn-700">{k.proof_type === 'concept_selection' ? 'Design concepts are ready — choose your preferred direction' : <>{k.proof_type === 'website_preview' ? 'Website preview' : 'Proof'} version {k.current?.version_number} is ready for your review{k.current?.requested_review_date ? ` — feedback requested by ${formatDate(k.current.requested_review_date)}` : ''}</>}</span></span>
                   <Badge tone="attention">{k.proof_type === 'concept_selection' ? 'Choose a direction' : (permissions.data ?? []).some((x) => (x.project_id === null || x.project_id === k.project_id) && (x.proof_package_id === null || x.proof_package_id === k.id)) ? 'Review & approve' : 'Review'}</Badge></Link></li>
               ))}
+              {openTasks.length > 0 && (
+                <li data-testid="onboarding-action"><Link href="/onboarding" className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
+                  <span><span className="block font-medium">Getting started with Red Cherry</span>
+                    <span className="text-xs text-ink-soft">{openTasks.length} item{openTasks.length === 1 ? '' : 's'} left — optional, and never holds up your requests</span></span>
+                  <Badge tone="muted">Set up</Badge></Link></li>
+              )}
               {infoNeeded.map((r) => (
                 <li key={r.id}><Link href={`/requests/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-cherry-800">
                   <span><span className="block font-medium">{r.title}</span><span className="text-xs text-warn-700">Red Cherry needs more information about this request</span></span>

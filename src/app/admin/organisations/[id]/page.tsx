@@ -11,6 +11,10 @@ import {
   setAccountStatusAction, setMembershipStatusAction,
 } from '../../actions';
 import { EditOrganisationForm, GrantApproverForm, InviteForm } from '../../forms';
+import { OnboardingTasks } from '@/components/onboarding';
+import { loadOnboarding, progress } from '@/lib/onboarding';
+import { maxUploadMb } from '@/lib/uploads';
+import { AssignOnboardingForm } from '../../onboarding/forms';
 
 export const metadata: Metadata = { title: 'Client organisation' };
 
@@ -23,6 +27,12 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
   const { data: org } = await supabase.from('organisations').select('id, name, slug, status, created_at').eq('id', id).maybeSingle();
   if (!org) notFound();
 
+  const [onboarding, { data: obTemplates }, { data: brandProfile }] = await Promise.all([
+    loadOnboarding(supabase, id),
+    supabase.from('onboarding_templates').select('id, name').is('archived_at', null).order('name'),
+    supabase.from('brand_profiles').select('id').eq('organisation_id', id).is('archived_at', null).order('is_default', { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const openOnboarding = onboarding.find((o) => !o.completed_at) ?? null;
   const [members, invitations, permissions, projects] = await Promise.all([
     supabase.from('organisation_memberships')
       .select('id, role, status, created_at, user:profiles!organisation_memberships_user_id_fkey!inner(id, email, full_name, status)')
@@ -151,6 +161,17 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
                 ))}
               </ul>
             )}
+          </Card>
+
+          <Card id="onboarding" data-testid="admin-onboarding">
+            <CardTitle action={onboarding[0] ? <span className="text-sm text-ink-soft">{progress(onboarding[0]).done} of {progress(onboarding[0]).total} done</span> : undefined}>Getting-started checklist</CardTitle>
+            {onboarding.length === 0 ? <p className="text-sm text-ink-soft">No checklist given yet. It is optional and never blocks job requests.</p> : (
+              <>
+                <p className="mb-2 text-sm text-ink-soft">{onboarding[0].name}{onboarding[0].completed_at ? ` · completed ${formatDateTime(onboarding[0].completed_at)}` : ''}. You can tick items on the client’s behalf (for example after a phone call).</p>
+                <OnboardingTasks tasks={onboarding[0].tasks} canEdit profileId={brandProfile?.id ?? null} maxMb={maxUploadMb()} />
+              </>
+            )}
+            {!openOnboarding && <div className="mt-4"><AssignOnboardingForm orgId={org.id} templates={obTemplates ?? []} /></div>}
           </Card>
 
           <Card>

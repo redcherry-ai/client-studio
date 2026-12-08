@@ -51,6 +51,14 @@ describe('Stage 2 event templates', () => {
     expect(e!.text).toContain('Mood board: 3 inspiration items');
     expect(e!.text).toContain('Written brief + mood board');
   });
+  it.each(['client_onboarding_assigned', 'admin_onboarding_completed'])('%s names the client and checklist, links into the portal and escapes HTML', (t) => {
+    const e = renderEventEmail(t, { organisation_name: '<b>Spring</b> Co', checklist_name: '<i>Welcome</i>', organisation_id: 'o1', tasks: 3 }, 'https://studio.example');
+    expect(e).not.toBeNull();
+    expect(e!.text).toMatch(/https:\/\/studio\.example\/(onboarding|admin\/organisations\/o1#onboarding)/);
+    expect(e!.text).toContain('Spring');
+    expect(e!.html).not.toContain('<b>Spring</b>');
+    expect(e!.html).not.toContain('<i>Welcome</i>');
+  });
   it('unknown templates fall back to the generic email', () => expect(renderEventEmail('nope', {}, 'https://s')).toBeNull());
   it('proof emails say which version, never attach artwork, and link to the proofs section', () => {
     const e = renderEventEmail('client_proof_revised', { project_title: 'Café signage', project_id: 'p1', package_title: 'Menu board', version_number: 3, proof_type: 'artwork' }, 'https://s');

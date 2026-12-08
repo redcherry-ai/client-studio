@@ -245,6 +245,16 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         'The original details are kept alongside the correction.',
       ], { label: 'See the feedback', href: p.proof_package_id ? `${adminProject}/proofs/${str(p.proof_package_id)}#feedback` : adminProject });
     }
+    case 'client_onboarding_assigned':
+      return actionEmail(`Getting started with Red Cherry — ${str(p.checklist_name, 'a few set-up steps')}`, 'A few things to help us get started', [
+        `Red Cherry has added a short getting-started checklist for ${str(p.organisation_name, 'your organisation')}${num(p.tasks) ? ` (${num(p.tasks)} items)` : ''}.`,
+        'Things like your logo and who approves work help us get your first jobs right. Nothing on the list stops you sending job requests, and it is not a legal agreement.',
+      ], { label: 'Open the checklist', href: `${appUrl}/onboarding` });
+    case 'admin_onboarding_completed':
+      return actionEmail(`Onboarding complete — ${str(p.organisation_name, 'a client')}`, 'A client finished their getting-started checklist', [
+        `${str(p.organisation_name, 'A client')} has completed “${str(p.checklist_name, 'their checklist')}”.`,
+        'Any notes they added are on the client page, and new uploads are in their Brand Hub awaiting your check.',
+      ], { label: 'Open the client', href: p.organisation_id ? `${appUrl}/admin/organisations/${str(p.organisation_id)}#onboarding` : `${appUrl}/admin/organisations` });
     case 'client_website_launched':
       return actionEmail(`Your website is live: ${str(p.package_title, 'Website')} — ${title}`, 'Your website is live', [
         `“${str(p.package_title, 'Your website')}” for the project “${title}” has been launched.`,

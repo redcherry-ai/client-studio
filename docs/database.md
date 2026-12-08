@@ -208,3 +208,21 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * Writes go only through `mark_actions_seen(keys)` (administrators only; keys are validated; at most 500 per call). RLS lets each administrator read only their own markers, and clients see none.
 * The administrator menu is now a sidebar in six groups (Today, Clients, Work, Reviews, Set-up, System). On phones and tablets it becomes a collapsible menu.
 * Clients: the dashboard's attention list is now titled **Your actions**. It covers proofs to review or approve, concept choices and requests needing information. It runs as the client, so RLS limits it to their own organisation and projects.
+
+## Enhancement E4b — onboarding checklists (migration 038)
+* Administrators build reusable **checklist templates** (`onboarding_templates`, `onboarding_template_items`).
+  * Each item is a task, an upload or a confirmation, and is marked required or optional.
+  * Every upload item names the Brand Hub section its file goes into.
+  * Templates are visible only to administrators (RLS). Templates are seeded with one starter: "New client welcome".
+* `assign_onboarding(org, template)` (administrators only) copies the template's items into `organisation_onboarding` and `organisation_onboarding_tasks`.
+  * Later edits to the template don't change a list already given to a client.
+  * An organisation can have only one open list at a time.
+  * If the list has upload items and the client has no brand profile, a default profile is created.
+  * The client's active managers are emailed (`client_onboarding_assigned`).
+* Members of the organisation can read their own list (RLS). Only its managers, or an administrator, can change it, and only through `update_onboarding_task`.
+  * A task can be done, open again, or marked not applicable. Only optional tasks can be marked not applicable.
+  * An upload task can be marked done only with a file that is in the client's own Brand Hub (`invalid_brand_asset`, `upload_required`). The portal's upload button adds the file through `add_brand_asset`, so it gets the usual scan, private storage and Red Cherry check.
+  * When every task is done or not applicable, the list is marked complete and administrators are emailed once (`admin_onboarding_completed`). Reopening a task clears completion.
+  * Every change is logged as `onboarding.*` in `activity_events`.
+* The checklist never blocks job requests or projects: no other function reads it.
+* Clients see the list at **Getting started** (`/onboarding`), and in *Your actions* while tasks are open. Administrators manage templates at `/admin/onboarding`, and give out and follow each client's list on the client's page.
