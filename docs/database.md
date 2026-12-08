@@ -165,3 +165,23 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * Refused for closed projects.
   * Logs `feedback.diagnostics_corrected` and emails Red Cherry immediately (`admin_diagnostics_corrected`).
 * Screenshots continue to use the existing private feedback files (signed downloads only).
+
+## Enhancement E3d — version comparison and PDF page previews (migration 035)
+* `artwork_versions.change_summary` ("what changed in this version", up to 2000 characters).
+  * Red Cherry writes it on the draft with `set_version_change_summary` (administrators only, drafts only).
+  * Once published it is frozen with the rest of the version (`guard_artwork_version`, even for the service role).
+  * Clients see it only on published versions, because RLS already hides drafts.
+* **Compare versions** (`/projects/:id/proofs/:pkg/compare`, and the admin equivalent):
+  * Two versions side by side on desktop; on phones, one at a time with a switch.
+  * The page lists only versions the viewer can see: published, superseded or withdrawn for clients, plus the draft for Red Cherry.
+  * Images and PDF pages are previewed; other formats show "No preview for this file type" with a download link.
+* `file_previews` (one row per file: status `pending` / `processing` / `ready` / `failed` / `unsupported`, attempts, page count) and `file_preview_pages` (one row per rendered page and its storage path):
+  * **Visibility:** a row is visible exactly when its underlying `project_files` row is visible to the caller. The policies check through `project_files` RLS, so a proof hidden until publishing has hidden previews too, and other organisations see nothing.
+  * **Writes:** clients and administrators can only read. Writes come from the worker through `claim_files_for_preview` and `record_file_preview`, which run as the service role only.
+* **Rendering (scan worker):**
+  * After each scan pass, the worker queues released proof PDFs and renders their first pages (`PREVIEW_MAX_PAGES`, default 20; 0 turns it off). It uses poppler-utils (`pdfinfo`, `pdftoppm`), and the longest side of each page is 1400 px.
+  * Pages are stored as PNG in the private `project-files` bucket under `previews/<file id>/`.
+  * Files that aren't really PDFs are marked `unsupported`. Failures are retried up to 3 times and then marked `failed`.
+  * Existing proof PDFs are picked up automatically.
+* **Serving:** `/api/files/:id/preview?page=N` checks the file as the user (RLS) and redirects to a 5-minute signed link. Clients never read storage directly.
+* **Deployment note:** the worker image now installs `poppler-utils`, and page previews run wherever the scan worker runs. The production worker host is not provisioned yet (infrastructure note 2), so PDF previews have been tested locally only. The updated worker image has not been rebuilt here; that happens at deployment. While a PDF has no preview yet, the page says so and offers the download.

@@ -130,7 +130,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
           )}
           <Card id="versions">
             <CardTitle>All versions</CardTitle>
-            <VersionHistory versions={pkg.versions} website={website} admin={false} />
+            <VersionHistory versions={pkg.versions} website={website} admin={false} compareHref={`/projects/${id}/proofs/${pkgId}/compare`} />
           </Card>
         </div>
       </div>

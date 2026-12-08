@@ -25,7 +25,7 @@ export type VersionFile = {
   file: { original_filename: string; size_bytes: number; status: string; scan_status: string } | null;
 };
 export type Version = {
-  id: string; version_number: number | null; status: string; review_status: keyof typeof REVIEW_STATUS_LABELS; notes: string | null;
+  id: string; version_number: number | null; status: string; review_status: keyof typeof REVIEW_STATUS_LABELS; notes: string | null; change_summary: string | null;
   requested_review_date: string | null; preview_url: string | null; deployment_ref: string | null; source_revision: string | null;
   published_at: string | null; created_at: string; files: VersionFile[];
   client_checklist_version_id: string | null; internal_checklist_version_id: string | null;
@@ -40,7 +40,7 @@ export type ProofPackage = {
   current_version_id: string | null; created_at: string; updated_at: string; versions: Version[];
 };
 
-const VERSION_COLUMNS = 'id, version_number, status, client_checklist_version_id, internal_checklist_version_id, review_status, notes, requested_review_date, preview_url, deployment_ref, source_revision, published_at, created_at, publisher:profiles!artwork_versions_published_by_fkey(full_name, email), files:artwork_version_files(file_id, file_role, sort_order, original_filename, size_bytes, sha256, file:project_files(original_filename, size_bytes, status, scan_status))';
+const VERSION_COLUMNS = 'id, version_number, status, client_checklist_version_id, internal_checklist_version_id, review_status, notes, change_summary, requested_review_date, preview_url, deployment_ref, source_revision, published_at, created_at, publisher:profiles!artwork_versions_published_by_fkey(full_name, email), files:artwork_version_files(file_id, file_role, sort_order, original_filename, size_bytes, sha256, file:project_files(original_filename, size_bytes, status, scan_status))';
 
 function sortVersions(p: ProofPackage): ProofPackage {
   p.versions = [...(p.versions ?? [])].sort((a, b) => (b.version_number ?? 1e9) - (a.version_number ?? 1e9));
@@ -208,4 +208,19 @@ export function finalFilesError(code: string | undefined): string {
     case 'project_closed': return 'This project is closed.';
     default: return 'The files could not be sent. Please try again.';
   }
+}
+
+export type FilePreview = { status: 'pending' | 'processing' | 'ready' | 'failed' | 'unsupported'; page_count: number | null; pages: number[] };
+
+/** PDF page previews for the given files, as visible to the caller (RLS follows the file). */
+export async function loadPreviews(supabase: Supabase, fileIds: string[]): Promise<Map<string, FilePreview>> {
+  const map = new Map<string, FilePreview>();
+  if (fileIds.length === 0) return map;
+  const [{ data: prev }, { data: pages }] = await Promise.all([
+    supabase.from('file_previews').select('file_id, status, page_count').in('file_id', fileIds),
+    supabase.from('file_preview_pages').select('file_id, page_number').in('file_id', fileIds).order('page_number'),
+  ]);
+  for (const p of prev ?? []) map.set(p.file_id, { status: p.status as FilePreview['status'], page_count: p.page_count, pages: [] });
+  for (const p of pages ?? []) map.get(p.file_id)?.pages.push(p.page_number);
+  return map;
 }

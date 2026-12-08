@@ -121,7 +121,10 @@ export default async function AdminProofPage({ params, searchParams }: { params:
               </form>
             ) : (
               <div className="space-y-6">
-                <DraftDetailsForm projectId={id} pkgId={pkgId} website={website} initial={draft} />
+                <DraftDetailsForm projectId={id} pkgId={pkgId} website={website} initial={draft} earlier={currentOf(pkg)?.version_number ?? null} />
+                {currentOf(pkg) && (
+                  <p className="text-sm"><Link href={`/admin/projects/${id}/proofs/${pkgId}/compare?a=${currentOf(pkg)!.id}&b=${draft.id}`} className="font-medium text-cherry-700 hover:underline">Compare this draft with version {currentOf(pkg)!.version_number} →</Link></p>
+                )}
                 <div>
                   <h3 className="mb-2 text-sm font-semibold">{website ? 'Screenshots and supporting files (optional)' : 'Files'}</h3>
                   <DraftFiles projectId={id} pkgId={pkgId} versionId={draft.id} website={website} files={draftFiles} maxMb={maxMb} />
@@ -181,7 +184,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
 
           <Card id="history">
             <CardTitle>Version history</CardTitle>
-            <VersionHistory versions={pkg.versions} website={website} admin />
+            <VersionHistory versions={pkg.versions} website={website} admin compareHref={`/admin/projects/${id}/proofs/${pkgId}/compare`} />
           </Card>
         </div>
         )}

@@ -48,6 +48,12 @@ export function ProofPackageList({ packages, projectId, admin }: { packages: Pro
 export function VersionDetails({ v, website }: { v: Version; website: boolean }) {
   return (
     <div className="space-y-2">
+      {v.change_summary && (
+        <div className="rounded-xl border border-line bg-surface p-3 text-sm" data-testid="change-summary">
+          <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-ink-faint">What changed in this version</p>
+          <p className="whitespace-pre-wrap">{v.change_summary}</p>
+        </div>
+      )}
       {v.notes && <p className="whitespace-pre-wrap rounded-xl bg-paper/60 p-3 text-sm">{v.notes}</p>}
       {v.requested_review_date && v.status === 'published' && <p className="text-xs text-ink-soft">Feedback requested by {formatDate(v.requested_review_date)}</p>}
       {website && v.preview_url && (
@@ -72,10 +78,14 @@ export function VersionDetails({ v, website }: { v: Version; website: boolean })
 }
 
 /** Published versions, newest first. Every version stays available for reference. */
-export function VersionHistory({ versions, website, admin }: { versions: Version[]; website: boolean; admin: boolean }) {
+export function VersionHistory({ versions, website, admin, compareHref }: { versions: Version[]; website: boolean; admin: boolean; compareHref?: string }) {
   const published = versions.filter((v) => v.status !== 'draft');
   if (published.length === 0) return <p className="text-sm text-ink-soft">No versions published yet.</p>;
   return (
+    <>
+    {compareHref && published.length > 1 && (
+      <p className="mb-3"><a href={compareHref} className="text-sm font-medium text-cherry-700 hover:underline">Compare versions side by side →</a></p>
+    )}
     <ol className="space-y-4">
       {published.map((v) => (
         <li key={v.id} className="rounded-xl border border-line bg-surface p-4" data-testid="version">
@@ -99,6 +109,7 @@ export function VersionHistory({ versions, website, admin }: { versions: Version
         </li>
       ))}
     </ol>
+    </>
   );
 }
 

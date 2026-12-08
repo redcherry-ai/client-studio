@@ -543,14 +543,14 @@ isOneToOne: false
                   ]
                 },"artwork_versions": {
                   Row: {
-                    "client_checklist_version_id": string | null,"created_at": string,"created_by": string,"deployment_ref": string | null,"file_id": string | null,"id": string,"internal_checklist_version_id": string | null,"notes": string | null,"organisation_id": string,"preview_url": string | null,"project_id": string,"proof_package_id": string,"publish_key": string | null,"published_at": string | null,"published_by": string | null,"requested_review_date": string | null,"review_status": Database["public"]['Enums']["version_review_status"],"source_revision": string | null,"status": Database["public"]['Enums']["artwork_version_status"],"superseded_at": string | null,"version_number": number | null
+                    "change_summary": string | null,"client_checklist_version_id": string | null,"created_at": string,"created_by": string,"deployment_ref": string | null,"file_id": string | null,"id": string,"internal_checklist_version_id": string | null,"notes": string | null,"organisation_id": string,"preview_url": string | null,"project_id": string,"proof_package_id": string,"publish_key": string | null,"published_at": string | null,"published_by": string | null,"requested_review_date": string | null,"review_status": Database["public"]['Enums']["version_review_status"],"source_revision": string | null,"status": Database["public"]['Enums']["artwork_version_status"],"superseded_at": string | null,"version_number": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_checklist_version_id"?: string | null,"created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"internal_checklist_version_id"?: string | null,"notes"?: string | null,"organisation_id": string,"preview_url"?: string | null,"project_id": string,"proof_package_id": string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
+                    "change_summary"?: string | null,"client_checklist_version_id"?: string | null,"created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"internal_checklist_version_id"?: string | null,"notes"?: string | null,"organisation_id": string,"preview_url"?: string | null,"project_id": string,"proof_package_id": string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
                   }
                   Update: {
-                    "client_checklist_version_id"?: string | null,"created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"internal_checklist_version_id"?: string | null,"notes"?: string | null,"organisation_id"?: string,"preview_url"?: string | null,"project_id"?: string,"proof_package_id"?: string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
+                    "change_summary"?: string | null,"client_checklist_version_id"?: string | null,"created_at"?: string,"created_by"?: string,"deployment_ref"?: string | null,"file_id"?: string | null,"id"?: string,"internal_checklist_version_id"?: string | null,"notes"?: string | null,"organisation_id"?: string,"preview_url"?: string | null,"project_id"?: string,"proof_package_id"?: string,"publish_key"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"requested_review_date"?: string | null,"review_status"?: Database["public"]['Enums']["version_review_status"],"source_revision"?: string | null,"status"?: Database["public"]['Enums']["artwork_version_status"],"superseded_at"?: string | null,"version_number"?: number | null
                   }
                   Relationships: [
                     {
@@ -1047,6 +1047,52 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "feedback_item_diagnostics"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"file_preview_pages": {
+                  Row: {
+                    "created_at": string,"file_id": string,"height": number | null,"object_path": string,"organisation_id": string,"page_number": number,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_id": string,"height"?: number | null,"object_path": string,"organisation_id": string,"page_number": number,"width"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"file_id"?: string,"height"?: number | null,"object_path"?: string,"organisation_id"?: string,"page_number"?: number,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "file_preview_pages_file_id_fkey"
+      columns: ["file_id"]
+isOneToOne: false
+      referencedRelation: "file_previews"
+      referencedColumns: ["file_id"]
+    },{
+      foreignKeyName: "file_preview_pages_file_id_organisation_id_fkey"
+      columns: ["file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
+    }
+                  ]
+                },"file_previews": {
+                  Row: {
+                    "attempts": number,"claimed_at": string | null,"detail": string | null,"file_id": string,"organisation_id": string,"page_count": number | null,"pages_rendered": number,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"claimed_at"?: string | null,"detail"?: string | null,"file_id": string,"organisation_id": string,"page_count"?: number | null,"pages_rendered"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"claimed_at"?: string | null,"detail"?: string | null,"file_id"?: string,"organisation_id"?: string,"page_count"?: number | null,"pages_rendered"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "file_previews_file_id_organisation_id_fkey"
+      columns: ["file_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "project_files"
+      referencedColumns: ["id","organisation_id"]
     }
                   ]
                 },"internal_notes": {
@@ -2119,6 +2165,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"claim_files_for_preview":
+{ Args: { "p_limit"?: number }; Returns: {
+              "file_id": string,"object_path": string,"organisation_id": string,"original_filename": string
+            }[]
+                           },
 "claim_files_for_scan":
 { Args: { "p_limit"?: number }; Returns: {
               "brand_profile_id": string | null,
@@ -2511,7 +2562,8 @@ isOneToOne: false
       } },
 "publish_artwork_version":
 { Args: { "p_idempotency_key": string,"p_version_id": string }; Returns: {
-              "client_checklist_version_id": string | null,
+              "change_summary": string | null,
+"client_checklist_version_id": string | null,
 "created_at": string,
 "created_by": string,
 "deployment_ref": string | null,
@@ -2639,6 +2691,9 @@ isOneToOne: false
       } },
 "record_file_download":
 { Args: { "p_file_id": string }; Returns: boolean
+                           },
+"record_file_preview":
+{ Args: { "p_detail"?: string,"p_file_id": string,"p_page_count"?: number,"p_pages"?: Json,"p_status": string }; Returns: undefined
                            },
 "record_scan_result":
 { Args: { "p_detail"?: string,"p_file_id": string,"p_result": string,"p_sha256"?: string,"p_size_bytes"?: number }; Returns: {
@@ -2795,7 +2850,8 @@ isOneToOne: false
                            },
 "save_draft_version":
 { Args: { "p_deployment_ref"?: string,"p_notes"?: string,"p_package_id": string,"p_preview_url"?: string,"p_requested_review_date"?: string,"p_source_revision"?: string }; Returns: {
-              "client_checklist_version_id": string | null,
+              "change_summary": string | null,
+"client_checklist_version_id": string | null,
 "created_at": string,
 "created_by": string,
 "deployment_ref": string | null,
@@ -3028,6 +3084,9 @@ isOneToOne: false
                            },
 "set_staging_credentials":
 { Args: { "p_package_id": string,"p_password": string,"p_username": string }; Returns: undefined
+                           },
+"set_version_change_summary":
+{ Args: { "p_summary": string,"p_version_id": string }; Returns: undefined
                            },
 "submit_artwork_feedback":
 { Args: { "p_body": string,"p_files"?: Json,"p_idempotency_key"?: string,"p_items"?: Json,"p_kind": Database["public"]['Enums']["feedback_kind"],"p_version_id": string }; Returns: {

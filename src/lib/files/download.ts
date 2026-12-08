@@ -58,3 +58,19 @@ export async function authorisePreview(userClient: SupabaseClient, adminClient: 
   if (error || !data) return { ok: false, reason: 'not_found' };
   return { ok: true, url: data.signedUrl, filename: file.original_filename };
 }
+
+/**
+ * A rendered page of a released proof PDF (E3d). Access is checked as the user:
+ * the page row is only visible when the underlying file is (RLS), and the PNG
+ * was produced by the worker, never uploaded by a person.
+ */
+export async function authorisePdfPage(userClient: SupabaseClient, adminClient: SupabaseClient, fileId: string, page: number): Promise<DownloadDecision> {
+  const file = await releasedFile(userClient, fileId);
+  if ('ok' in file) return file;
+  if (!Number.isInteger(page) || page < 1 || page > 1000) return { ok: false, reason: 'not_found' };
+  const { data: row } = await userClient.from('file_preview_pages').select('object_path').eq('file_id', file.id).eq('page_number', page).maybeSingle();
+  if (!row) return { ok: false, reason: 'not_previewable' };
+  const { data, error } = await adminClient.storage.from('project-files').createSignedUrl(row.object_path, PREVIEW_URL_TTL_SECONDS);
+  if (error || !data) return { ok: false, reason: 'not_found' };
+  return { ok: true, url: data.signedUrl, filename: `${file.original_filename} page ${page}` };
+}

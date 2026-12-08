@@ -5,13 +5,17 @@
  *   node --experimental-strip-types workers/scan-worker.ts            # loop
  *   node --experimental-strip-types workers/scan-worker.ts --once     # single pass
  *
- * Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, CLAMD_HOST (127.0.0.1), CLAMD_PORT (3310), SCAN_INTERVAL_MS (10000)
+ * Also renders private page previews of released proof PDFs (needs poppler-utils: pdfinfo, pdftoppm).
+ *
+ * Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, CLAMD_HOST (127.0.0.1), CLAMD_PORT (3310), SCAN_INTERVAL_MS (10000),
+ *      PREVIEW_MAX_PAGES (20; 0 turns page previews off)
  *      APP_URL + OUTBOX_DISPATCH_SECRET (optional): after releasing or rejecting files, ask the
  *      app to send the resulting emails straight away instead of waiting for the schedule.
  */
 import { createClient } from '@supabase/supabase-js';
 import { clamdScanner } from '../src/lib/scanning/clamd.ts';
 import { cleanupAbandonedUploads, processScanQueue } from '../src/lib/scanning/worker.ts';
+import { popplerRenderer, processPreviewQueue } from '../src/lib/scanning/previews.ts';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
@@ -23,6 +27,7 @@ const admin = createClient(url, key, { auth: { persistSession: false, autoRefres
 const scanner = clamdScanner(process.env.CLAMD_HOST ?? '127.0.0.1', Number(process.env.CLAMD_PORT ?? 3310));
 const interval = Number(process.env.SCAN_INTERVAL_MS ?? 10_000);
 const once = process.argv.includes('--once');
+const previewPages = Number(process.env.PREVIEW_MAX_PAGES ?? 20);
 
 async function kickEmail() {
   const app = process.env.APP_URL;
@@ -56,6 +61,13 @@ async function tick() {
     if (s.claimed < 5) break;
   }
   if (notify) await kickEmail();
+  if (previewPages > 0) {
+    for (;;) {
+      const p = await processPreviewQueue(admin, popplerRenderer, 3, previewPages);
+      if (p.claimed) console.log(`[preview] ${JSON.stringify(p)}`);
+      if (p.claimed < 3) break;
+    }
+  }
   return total;
 }
 

@@ -47,16 +47,21 @@ export async function createPackageAction(projectId: string, _prev: ActionState,
 export async function saveDraftAction(projectId: string, pkgId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   if (!ids(projectId, pkgId)) return { message: 'Invalid request.' };
-  const values = Object.fromEntries(['notes', 'requested_review_date', 'preview_url', 'deployment_ref', 'source_revision'].map((k) => [k, text(formData, k)]));
+  const values = Object.fromEntries(['notes', 'change_summary', 'requested_review_date', 'preview_url', 'deployment_ref', 'source_revision'].map((k) => [k, text(formData, k)]));
+  if (values.change_summary.length > 2000) return { message: 'Please keep the summary of changes under 2,000 characters.', values };
   if (values.notes.length > 10000) return { message: 'Please keep notes under 10,000 characters.', values };
   if (values.requested_review_date && !z.iso.date().safeParse(values.requested_review_date).success) return { message: 'Choose a valid date.', values };
   if (values.deployment_ref.length > 200 || values.source_revision.length > 200) return { message: 'References must be under 200 characters.', values };
   const supabase = await createClient();
-  const { error } = await supabase.rpc('save_draft_version', {
+  const { data: saved, error } = await supabase.rpc('save_draft_version', {
     p_package_id: pkgId, p_notes: values.notes || undefined, p_requested_review_date: values.requested_review_date || undefined,
     p_preview_url: values.preview_url || undefined, p_deployment_ref: values.deployment_ref || undefined, p_source_revision: values.source_revision || undefined,
   });
   if (error) return { message: publishError(error.message), values };
+  if (formData.has('change_summary')) {
+    const { error: sumError } = await supabase.rpc('set_version_change_summary', { p_version_id: (saved as { id: string }).id, p_summary: values.change_summary });
+    if (sumError) return { message: publishError(sumError.message), values };
+  }
   refresh(projectId, pkgId);
   return { ok: true, message: 'Draft saved. The client cannot see it until you publish.' };
 }

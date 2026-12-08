@@ -46,9 +46,9 @@ export function NewPackageForm({ projectId }: { projectId: string }) {
   );
 }
 
-export function DraftDetailsForm({ projectId, pkgId, website, initial }: {
-  projectId: string; pkgId: string; website: boolean;
-  initial: { notes: string | null; requested_review_date: string | null; preview_url: string | null; deployment_ref: string | null; source_revision: string | null };
+export function DraftDetailsForm({ projectId, pkgId, website, initial, earlier }: {
+  projectId: string; pkgId: string; website: boolean; earlier?: number | null;
+  initial: { change_summary: string | null; notes: string | null; requested_review_date: string | null; preview_url: string | null; deployment_ref: string | null; source_revision: string | null };
 }) {
   const [state, action] = useActionState<ActionState, FormData>(saveDraftAction.bind(null, projectId, pkgId), null);
   const v = { ...Object.fromEntries(Object.entries(initial).map(([k, x]) => [k, x ?? ''])), ...(state?.values ?? {}) } as Record<string, string>;
@@ -64,6 +64,13 @@ export function DraftDetailsForm({ projectId, pkgId, website, initial }: {
           </div>
         </>
       )}
+      {earlier ? (
+        <div>
+          <label htmlFor="draft-change-summary" className="mb-1.5 block text-sm font-medium">What changed since version {earlier} <span className="font-normal text-ink-faint">(shown to the client when comparing versions)</span></label>
+          <textarea id="draft-change-summary" name="change_summary" rows={3} maxLength={2000} defaultValue={v.change_summary}
+            placeholder="e.g. Larger date, new hero photo, logo moved to the top left" className={inputStyles} />
+        </div>
+      ) : null}
       <div>
         <label htmlFor="draft-notes" className="mb-1.5 block text-sm font-medium">Notes for the client <span className="font-normal text-ink-faint">(shown with this version)</span></label>
         <textarea id="draft-notes" name="notes" rows={3} maxLength={10000} defaultValue={v.notes} className={inputStyles} />
