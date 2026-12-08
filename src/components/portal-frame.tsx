@@ -10,7 +10,7 @@ export const ADMIN_NAV: NavSection[] = [
   { heading: 'Work', links: [{ href: '/admin/requests', label: 'Job requests' }, { href: '/admin/projects', label: 'Projects' }] },
   { heading: 'Reviews', links: [{ href: '/admin/proofs', label: 'Proofs' }, { href: '/admin/feedback', label: 'Feedback' }] },
   { heading: 'Set-up', links: [{ href: '/admin/templates', label: 'Briefing templates' }, { href: '/admin/checklists', label: 'Approval checklists' }, { href: '/admin/onboarding', label: 'Onboarding checklists' }] },
-  { heading: 'System', links: [{ href: '/admin/notifications', label: 'Emails' }, { href: '/admin/activity', label: 'Audit log' }] },
+  { heading: 'System', links: [{ href: '/admin/notifications', label: 'Emails' }, { href: '/admin/activity', label: 'Audit log' }, { href: '/admin/storage', label: 'Storage' }] },
 ];
 
 const CLIENT_NAV = [

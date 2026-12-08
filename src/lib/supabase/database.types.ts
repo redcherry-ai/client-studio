@@ -77,14 +77,14 @@ isOneToOne: false
                   ]
                 },"app_settings": {
                   Row: {
-                    "id": boolean,"max_upload_bytes": number,"updated_at": string,"updated_by": string | null
+                    "id": boolean,"max_upload_bytes": number,"storage_allowance_bytes": number,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: boolean,"max_upload_bytes"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "id"?: boolean,"max_upload_bytes"?: number,"storage_allowance_bytes"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "id"?: boolean,"max_upload_bytes"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "id"?: boolean,"max_upload_bytes"?: number,"storage_allowance_bytes"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -2047,6 +2047,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"storage_alerts": {
+                  Row: {
+                    "allowance_bytes": number,"id": string,"raised_at": string,"threshold": number,"usage_bytes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowance_bytes": number,"id"?: string,"raised_at"?: string,"threshold": number,"usage_bytes": number
+                  }
+                  Update: {
+                    "allowance_bytes"?: number,"id"?: string,"raised_at"?: string,"threshold"?: number,"usage_bytes"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"storage_snapshots": {
+                  Row: {
+                    "allowance_bytes": number,"by_category": NonNullable<Json>,"by_organisation": NonNullable<Json>,"measured_at": string,"object_count": number,"taken_on": string,"total_bytes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowance_bytes": number,"by_category"?: NonNullable<Json>,"by_organisation"?: NonNullable<Json>,"measured_at"?: string,"object_count": number,"taken_on": string,"total_bytes": number
+                  }
+                  Update: {
+                    "allowance_bytes"?: number,"by_category"?: NonNullable<Json>,"by_organisation"?: NonNullable<Json>,"measured_at"?: string,"object_count"?: number,"taken_on"?: string,"total_bytes"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"website_launch_checks": {
                   Row: {
                     "done_at": string | null,"done_by": string | null,"id": string,"is_done": boolean,"label": string,"notes": string | null,"organisation_id": string,"proof_package_id": string,"sort_order": number
@@ -2211,6 +2239,9 @@ isOneToOne: false
       } },
 "add_version_file":
 { Args: { "p_file_id": string,"p_role"?: string,"p_version_id": string }; Returns: undefined
+                           },
+"admin_storage_usage":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "allowed_upload_extensions_check":
 { Args: { "p_filenames": (string)[] }; Returns: {
@@ -3231,8 +3262,16 @@ isOneToOne: false
 "set_staging_credentials":
 { Args: { "p_package_id": string,"p_password": string,"p_username": string }; Returns: undefined
                            },
+"set_storage_allowance":
+{ Args: { "p_bytes": number }; Returns: undefined
+                           },
 "set_version_change_summary":
 { Args: { "p_summary": string,"p_version_id": string }; Returns: undefined
+                           },
+"storage_cleanup_candidates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bucket": string,"bytes": number,"file_id": string,"filename": string,"object_path": string,"organisation_id": string,"organisation_name": string,"reason": string,"since": string
+            }[]
                            },
 "submit_artwork_feedback":
 { Args: { "p_body": string,"p_files"?: Json,"p_idempotency_key"?: string,"p_items"?: Json,"p_kind": Database["public"]['Enums']["feedback_kind"],"p_version_id": string }; Returns: {
@@ -3321,6 +3360,9 @@ isOneToOne: false
       } },
 "submit_moodboard_changes":
 { Args: { "p_moodboard_id": string,"p_summary"?: string }; Returns: string
+                           },
+"take_storage_snapshot":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "update_onboarding_task":
 { Args: { "p_brand_asset_id"?: string,"p_note"?: string,"p_status": string,"p_task_id": string }; Returns: {

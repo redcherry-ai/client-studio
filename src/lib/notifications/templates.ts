@@ -250,6 +250,11 @@ export function renderEventEmail(template: string, p: Payload, appUrl: string): 
         `Red Cherry has added a short getting-started checklist for ${str(p.organisation_name, 'your organisation')}${num(p.tasks) ? ` (${num(p.tasks)} items)` : ''}.`,
         'Things like your logo and who approves work help us get your first jobs right. Nothing on the list stops you sending job requests, and it is not a legal agreement.',
       ], { label: 'Open the checklist', href: `${appUrl}/onboarding` });
+    case 'admin_storage_warning':
+      return actionEmail(`Storage at ${num(p.threshold)}% of the allowance`, 'File storage is filling up', [
+        `The portal is using ${num(p.percent)}% of its storage allowance and has passed the ${num(p.threshold)}% warning level.`,
+        'This warning is sent once per level. The storage page shows which clients and projects use the most, and a read-only list of things that could be tidied up. Nothing is deleted automatically.',
+      ], { label: 'Open storage', href: `${appUrl}/admin/storage` });
     case 'admin_onboarding_completed':
       return actionEmail(`Onboarding complete — ${str(p.organisation_name, 'a client')}`, 'A client finished their getting-started checklist', [
         `${str(p.organisation_name, 'A client')} has completed “${str(p.checklist_name, 'their checklist')}”.`,

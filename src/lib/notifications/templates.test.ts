@@ -59,6 +59,13 @@ describe('Stage 2 event templates', () => {
     expect(e!.html).not.toContain('<b>Spring</b>');
     expect(e!.html).not.toContain('<i>Welcome</i>');
   });
+  it('storage warning says the level, links to the storage page and promises nothing is deleted', () => {
+    const e = renderEventEmail('admin_storage_warning', { threshold: 85, percent: 86.2 }, 'https://s');
+    expect(e!.subject).toBe('Storage at 85% of the allowance');
+    expect(e!.text).toContain('86.2%');
+    expect(e!.text).toContain('https://s/admin/storage');
+    expect(e!.text).toContain('Nothing is deleted automatically');
+  });
   it('unknown templates fall back to the generic email', () => expect(renderEventEmail('nope', {}, 'https://s')).toBeNull());
   it('proof emails say which version, never attach artwork, and link to the proofs section', () => {
     const e = renderEventEmail('client_proof_revised', { project_title: 'Café signage', project_id: 'p1', package_title: 'Menu board', version_number: 3, proof_type: 'artwork' }, 'https://s');

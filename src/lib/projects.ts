@@ -95,6 +95,8 @@ export function activityText(eventType: string, metadata: unknown): string | nul
     case 'concepts.developed': return `Concept ${String(md(metadata, 'concept_label') ?? '')} developed into an artwork proof`;
     case 'feedback.diagnostics_corrected': return `Device details corrected on feedback for “${String(md(metadata, 'package_title') ?? '')}”`;
     case 'approval.certificate_downloaded': return `Approval certificate downloaded (version ${String(md(metadata, 'version_number') ?? '')})`;
+    case 'storage.threshold_reached': return `Storage passed the ${String(md(metadata, 'threshold') ?? '')}% warning level`;
+    case 'storage.allowance_changed': return 'Storage allowance changed';
     case 'onboarding.assigned': return `Getting-started checklist added: “${String(md(metadata, 'name') ?? '')}”`;
     case 'onboarding.completed': return `Getting-started checklist completed: “${String(md(metadata, 'name') ?? '')}”`;
     case 'onboarding.task_done': return `Onboarding item done: ${String(md(metadata, 'title') ?? '')}`;

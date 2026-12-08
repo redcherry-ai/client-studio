@@ -226,3 +226,27 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * Every change is logged as `onboarding.*` in `activity_events`.
 * The checklist never blocks job requests or projects: no other function reads it.
 * Clients see the list at **Getting started** (`/onboarding`), and in *Your actions* while tasks are open. Administrators manage templates at `/admin/onboarding`, and give out and follow each client's list on the client's page.
+
+## Enhancement E4c — storage dashboard and warnings (migration 039)
+* **Source of the figures:** the storage service's own object table (`storage.objects`, the size actually stored), matched to `project_files` and to `file_preview_pages`.
+  * Each stored object is counted once. A file reused in another request (`job_request_file_references`), a version or the Brand Hub points at the same object, so it is not counted again.
+  * PDF page previews are counted as their own category. Objects with no portal record are shown as "unlinked".
+  * The page also shows the total of the portal's own file records, for comparison.
+* `admin_storage_usage()` (administrators only) returns:
+  * the total and object count;
+  * usage by client, by type of file, and for the 50 largest projects;
+  * the warnings currently raised;
+  * 30 days of history.
+* `storage_cleanup_candidates()` (administrators only) is **read-only**. It lists:
+  * unlinked objects older than a day;
+  * uploads started more than a day ago and never finished;
+  * rejected or removed files whose bytes are still stored.
+
+  A file is never listed if it is approval evidence (`artwork_approval_files`, `artwork_approvals.evidence_file_id`), part of an artwork version, a delivered final file or a Brand Hub file. **Nothing is deleted automatically**, and the page has no delete button.
+* **Allowance:** `app_settings.storage_allowance_bytes` (default 100 GB, the Supabase Pro allowance). Administrators change it with `set_storage_allowance` (1 GB to 100 TB; logged). Changing it does not change the Supabase plan.
+* **Daily snapshot and warnings:** `take_storage_snapshot()` runs from `pg_cron` every day at 14:15 UTC (02:15 New Zealand standard time). It can also be called by the service role, and by no one else.
+  * It writes one `storage_snapshots` row per New Zealand day.
+  * It raises the 70 / 85 / 95 % warnings in `storage_alerts`. Each warning is emailed to administrators once (`admin_storage_warning`). When several levels are crossed at once, a single email covers the highest one.
+  * A warning is cleared when usage falls back below its level, so it can be sent again only after a new rise.
+  * Snapshots and warnings are readable only by administrators (RLS).
+* Emails queued by the scheduled job go out on the next outbox dispatch, which needs the scheduled dispatcher in production (see `docs/deployment.md`).
