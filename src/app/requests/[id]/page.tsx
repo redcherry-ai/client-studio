@@ -13,6 +13,8 @@ import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { BrandReferences } from '@/components/brand-hub';
 import { loadBrandReferences } from '@/lib/brand';
+import { loadRequestBrief } from '@/lib/brief';
+import { BriefAnswersView } from '@/components/brief-answers';
 import { ReplyForm } from '../forms';
 
 export const metadata: Metadata = { title: 'Job request' };
@@ -25,6 +27,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
   const supabase = await createClient();
   const r = await loadRequest(supabase, id);
   const brandRefs = r ? await loadBrandReferences(supabase, { jobRequestId: r.request.id }) : [];
+  const brief = r ? await loadRequestBrief(supabase, r.request) : { templateName: null, fields: [], answers: {} };
   if (!r) notFound();
   if (r.request.status === 'draft') redirect(`/requests/${id}/edit?step=review`);
 
@@ -58,7 +61,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
               <div className="mt-4"><ReplyForm requestId={id} prompt="Your reply" /></div>
             </Card>
           )}
-          <Card><BriefSummary r={r} /></Card>
+          <Card><BriefSummary r={r} />{brief.templateName && <div className="mt-6 border-t border-line pt-6"><BriefAnswersView templateName={brief.templateName} fields={brief.fields} answers={brief.answers} files={r.attachments} /></div>}</Card>
           {r.board && (
             <Card id="moodboard">
               <CardTitle>Mood board</CardTitle>

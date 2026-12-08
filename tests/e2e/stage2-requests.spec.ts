@@ -19,6 +19,10 @@ async function startRequest(page: Page, title: string) {
   await page.getByLabel(/What do you need us to deliver/).fill('A5 flyer as a print-ready PDF');
   await page.getByLabel(/How will the artwork be used/).fill('Handed out in store');
   await page.getByRole('button', { name: 'Save draft and continue' }).click();
+  // v1.5 E2b: "About this job" (template questions) comes next; Print Design offers a choice of templates.
+  await expect(page).toHaveURL(/\/requests\/[0-9a-f-]+\/edit\?step=questions/);
+  await expect(page.getByTestId('template-chooser')).toBeVisible();
+  await page.getByRole('link', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/requests\/[0-9a-f-]+\/edit\?step=brief/);
   return page.url().match(/requests\/([0-9a-f-]+)/)![1];
 }

@@ -16,7 +16,7 @@ beforeAll(async () => {
   w = await buildWorld();
   brandA = (await service.from('brand_profiles').select('id').eq('organisation_id', w.orgA.id).eq('is_default', true).single()).data!.id;
   brandB = (await service.from('brand_profiles').select('id').eq('organisation_id', w.orgB.id).eq('is_default', true).single()).data!.id;
-  categoryId = (await service.from('project_categories').select('id').limit(1).single()).data!.id;
+  categoryId = (await service.from('project_categories').select('id').eq('name', 'Other').single()).data!.id; // no template of its own → General (no required questions)
 });
 
 /** Upload through the real slot function, then simulate the scan releasing it. */

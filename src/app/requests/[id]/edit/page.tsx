@@ -10,6 +10,9 @@ import { BrandReferences } from '@/components/brand-hub';
 import { loadBrandPickerOptions, loadBrandReferences } from '@/lib/brand';
 import { requireUser } from '@/lib/auth/dal';
 import { loadRequest, missingForSubmit } from '@/lib/requests';
+import { loadRequestBrief } from '@/lib/brief';
+import { BriefQuestions, TemplateChooser } from '@/components/brief-questions';
+import { BriefAnswersView } from '@/components/brief-answers';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { BriefForm, DetailsForm, SubmitPanel } from '../../forms';
@@ -31,7 +34,11 @@ export default async function EditRequestPage({ params, searchParams }: { params
     loadBrandPickerOptions(supabase, r.request.organisation.id),
     loadBrandReferences(supabase, { jobRequestId: id }),
   ]);
-  const missing = missingForSubmit(r);
+  const [brief, { data: briefMissing }] = await Promise.all([
+    loadRequestBrief(supabase, r.request),
+    supabase.rpc('get_brief_missing', { p_job_request_id: id }),
+  ]);
+  const missing = missingForSubmit(r, (briefMissing as string[] | null) ?? []);
   const path = `/requests/${id}/edit`;
   const maxMb = maxUploadMb();
   const board = (
@@ -45,6 +52,26 @@ export default async function EditRequestPage({ params, searchParams }: { params
       <Stepper requestId={id} current={step} missing={new Set(missing.map((m) => m.step))} />
       <Card className="max-w-5xl">
         {step === 'details' && <DetailsForm requestId={id} initial={r.request} categories={categories ?? []} />}
+        {step === 'questions' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-base font-semibold">About this job</h2>
+              <p className="mt-1 text-sm text-ink-soft">A few questions for this type of work. Questions marked * are needed before you submit.</p>
+            </div>
+            {(brief.options?.length ?? 0) > 1 && (
+              <TemplateChooser requestId={id} current={brief.templateId} options={(brief.options ?? []).map((o) => ({ id: o.id, name: o.name, description: o.description }))} />
+            )}
+            {brief.fields.length > 0 ? (
+              <BriefQuestions key={brief.versionId ?? 'none'} fields={brief.fields} initial={brief.answers} method={r.request.briefing_method}
+                requestId={id} attachments={r.attachments} maxMb={maxMb} />
+            ) : (
+              <div className="space-y-4">
+                <p className="text-sm text-ink-soft">{(brief.options?.length ?? 0) > 1 ? 'Choose the kind of job above to see its questions.' : 'There are no extra questions for this type of work.'}</p>
+                <a href={`/requests/${id}/edit?step=brief`} className="inline-block rounded-full bg-cherry-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-cherry-800">Continue</a>
+              </div>
+            )}
+          </div>
+        )}
         {step === 'brief' && <BriefForm requestId={id} initial={r.request} moodboard={board} />}
         {step === 'files' && (
           <div className="space-y-6">
@@ -70,6 +97,7 @@ export default async function EditRequestPage({ params, searchParams }: { params
         {step === 'review' && (
           <div className="space-y-8">
             <BriefSummary r={r} editLinks />
+            <BriefAnswersView templateName={brief.templateName} fields={brief.fields} answers={brief.answers} files={r.attachments} editHref={`/requests/${id}/edit?step=questions`} />
             {brandRefs.length > 0 && <section><h3 className="mb-2 text-sm font-semibold">From your Brand Hub</h3><BrandReferences refs={brandRefs} /></section>}
             {r.request.briefing_method !== 'written' && (
               <section>

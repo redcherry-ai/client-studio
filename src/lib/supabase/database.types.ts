@@ -667,6 +667,104 @@ isOneToOne: false
       referencedColumns: ["id","organisation_id"]
     }
                   ]
+                },"brief_template_categories": {
+                  Row: {
+                    "category_id": string,"template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": string,"template_id": string
+                  }
+                  Update: {
+                    "category_id"?: string,"template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brief_template_categories_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "project_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brief_template_categories_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "brief_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brief_template_fields": {
+                  Row: {
+                    "help_text": string | null,"id": string,"key": string,"label": string,"options": NonNullable<Json>,"required": boolean,"sort_order": number,"template_id": string,"type": Database["public"]['Enums']["brief_field_type"],"visual_optional": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "help_text"?: string | null,"id"?: string,"key": string,"label": string,"options"?: NonNullable<Json>,"required"?: boolean,"sort_order"?: number,"template_id": string,"type": Database["public"]['Enums']["brief_field_type"],"visual_optional"?: boolean
+                  }
+                  Update: {
+                    "help_text"?: string | null,"id"?: string,"key"?: string,"label"?: string,"options"?: NonNullable<Json>,"required"?: boolean,"sort_order"?: number,"template_id"?: string,"type"?: Database["public"]['Enums']["brief_field_type"],"visual_optional"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brief_template_fields_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "brief_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brief_template_versions": {
+                  Row: {
+                    "fields": NonNullable<Json>,"id": string,"name": string,"published_at": string,"published_by": string | null,"template_id": string,"version_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "fields": NonNullable<Json>,"id"?: string,"name": string,"published_at"?: string,"published_by"?: string | null,"template_id": string,"version_number": number
+                  }
+                  Update: {
+                    "fields"?: NonNullable<Json>,"id"?: string,"name"?: string,"published_at"?: string,"published_by"?: string | null,"template_id"?: string,"version_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brief_template_versions_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brief_template_versions_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "brief_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brief_templates": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"current_version_id": string | null,"description": string | null,"id": string,"is_fallback": boolean,"name": string,"status": Database["public"]['Enums']["brief_template_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"is_fallback"?: boolean,"name": string,"status"?: Database["public"]['Enums']["brief_template_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"is_fallback"?: boolean,"name"?: string,"status"?: Database["public"]['Enums']["brief_template_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brief_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brief_templates_current_fk"
+      columns: ["current_version_id"]
+isOneToOne: false
+      referencedRelation: "brief_template_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"internal_notes": {
                   Row: {
                     "author_id": string,"body": string,"created_at": string,"id": string,"organisation_id": string,"project_id": string | null
@@ -737,6 +835,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"job_request_brief_responses": {
+                  Row: {
+                    "answers": NonNullable<Json>,"job_request_id": string,"organisation_id": string,"template_version_id": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"job_request_id": string,"organisation_id": string,"template_version_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"job_request_id"?: string,"organisation_id"?: string,"template_version_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_request_brief_responses_job_request_id_fkey"
+      columns: ["job_request_id"]
+isOneToOne: true
+      referencedRelation: "job_requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_request_brief_responses_organisation_id_fkey"
+      columns: ["organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_request_brief_responses_template_version_id_fkey"
+      columns: ["template_version_id"]
+isOneToOne: false
+      referencedRelation: "brief_template_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_request_brief_responses_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"job_request_updates": {
                   Row: {
                     "body": string | null,"created_at": string,"created_by": string | null,"id": string,"job_request_id": string,"kind": Database["public"]['Enums']["request_update_kind"],"metadata": NonNullable<Json>,"organisation_id": string
@@ -765,17 +901,23 @@ isOneToOne: false
                   ]
                 },"job_requests": {
                   Row: {
-                    "additional_notes": string | null,"avoid_colours": string | null,"briefing_method": Database["public"]['Enums']["briefing_method"],"category_id": string | null,"created_at": string,"decided_at": string | null,"decision_note": string | null,"deliverables": string | null,"description": string | null,"desired_feeling": string | null,"dislikes": string | null,"id": string,"idempotency_key": string,"intended_use": string | null,"organisation_id": string,"preferred_colours": string | null,"preferred_deadline": string | null,"project_id": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["job_request_status"],"style_keywords": string | null,"submitted_at": string | null,"submitted_by": string,"submitted_snapshot": Json | null,"title": string,"typography_aesthetic": string | null,"updated_at": string,"work_type": string | null
+                    "additional_notes": string | null,"avoid_colours": string | null,"brief_template_version_id": string | null,"briefing_method": Database["public"]['Enums']["briefing_method"],"category_id": string | null,"created_at": string,"decided_at": string | null,"decision_note": string | null,"deliverables": string | null,"description": string | null,"desired_feeling": string | null,"dislikes": string | null,"id": string,"idempotency_key": string,"intended_use": string | null,"organisation_id": string,"preferred_colours": string | null,"preferred_deadline": string | null,"project_id": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["job_request_status"],"style_keywords": string | null,"submitted_at": string | null,"submitted_by": string,"submitted_snapshot": Json | null,"title": string,"typography_aesthetic": string | null,"updated_at": string,"work_type": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"id"?: string,"idempotency_key": string,"intended_use"?: string | null,"organisation_id": string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title": string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
+                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"brief_template_version_id"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"id"?: string,"idempotency_key": string,"intended_use"?: string | null,"organisation_id": string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title": string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
                   }
                   Update: {
-                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"id"?: string,"idempotency_key"?: string,"intended_use"?: string | null,"organisation_id"?: string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title"?: string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
+                    "additional_notes"?: string | null,"avoid_colours"?: string | null,"brief_template_version_id"?: string | null,"briefing_method"?: Database["public"]['Enums']["briefing_method"],"category_id"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decision_note"?: string | null,"deliverables"?: string | null,"description"?: string | null,"desired_feeling"?: string | null,"dislikes"?: string | null,"id"?: string,"idempotency_key"?: string,"intended_use"?: string | null,"organisation_id"?: string,"preferred_colours"?: string | null,"preferred_deadline"?: string | null,"project_id"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["job_request_status"],"style_keywords"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string,"submitted_snapshot"?: Json | null,"title"?: string,"typography_aesthetic"?: string | null,"updated_at"?: string,"work_type"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "job_requests_brief_template_version_id_fkey"
+      columns: ["brief_template_version_id"]
+isOneToOne: false
+      referencedRelation: "brief_template_versions"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "job_requests_category_id_fkey"
       columns: ["category_id"]
 isOneToOne: false
@@ -1502,6 +1644,7 @@ isOneToOne: false
 { Args: { "p_job_request_id": string,"p_message": string }; Returns: {
               "additional_notes": string | null,
 "avoid_colours": string | null,
+"brief_template_version_id": string | null,
 "briefing_method": Database["public"]['Enums']["briefing_method"],
 "category_id": string | null,
 "created_at": string,
@@ -1765,6 +1908,7 @@ isOneToOne: false
 { Args: { "p_job_request_id": string,"p_note"?: string }; Returns: {
               "additional_notes": string | null,
 "avoid_colours": string | null,
+"brief_template_version_id": string | null,
 "briefing_method": Database["public"]['Enums']["briefing_method"],
 "category_id": string | null,
 "created_at": string,
@@ -1800,6 +1944,27 @@ isOneToOne: false
       } },
 "discard_draft_version":
 { Args: { "p_version_id": string }; Returns: undefined
+                           },
+"duplicate_brief_template":
+{ Args: { "p_name": string,"p_template_id": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"is_fallback": boolean,
+"name": string,
+"status": Database["public"]['Enums']["brief_template_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brief_templates"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"get_brief_missing":
+{ Args: { "p_job_request_id": string }; Returns: (string)[]
                            },
 "get_invitation_by_token":
 { Args: { "p_token": string }; Returns: {
@@ -1870,6 +2035,24 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "artwork_versions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"publish_brief_template":
+{ Args: { "p_template_id": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"is_fallback": boolean,
+"name": string,
+"status": Database["public"]['Enums']["brief_template_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brief_templates"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1985,6 +2168,7 @@ isOneToOne: false
 { Args: { "p_job_request_id": string,"p_message": string }; Returns: {
               "additional_notes": string | null,
 "avoid_colours": string | null,
+"brief_template_version_id": string | null,
 "briefing_method": Database["public"]['Enums']["briefing_method"],
 "category_id": string | null,
 "created_at": string,
@@ -2028,6 +2212,9 @@ isOneToOne: false
 { Args: { "p_package_id": string }; Returns: {
               "password": string,"username": string
             }[]
+                           },
+"save_brief_answers":
+{ Args: { "p_answers": Json,"p_job_request_id": string }; Returns: Json
                            },
 "save_draft_version":
 { Args: { "p_deployment_ref"?: string,"p_notes"?: string,"p_package_id": string,"p_preview_url"?: string,"p_requested_review_date"?: string,"p_source_revision"?: string }; Returns: {
@@ -2079,6 +2266,24 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "brand_assets"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_brief_template_archived":
+{ Args: { "p_archived": boolean,"p_template_id": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"current_version_id": string | null,
+"description": string | null,
+"id": string,
+"is_fallback": boolean,
+"name": string,
+"status": Database["public"]['Enums']["brief_template_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "brief_templates"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2209,6 +2414,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_request_brief_template":
+{ Args: { "p_job_request_id": string,"p_template_id": string }; Returns: string
+                           },
 "set_staging_credentials":
 { Args: { "p_package_id": string,"p_password": string,"p_username": string }; Returns: undefined
                            },
@@ -2239,6 +2447,7 @@ isOneToOne: false
 { Args: { "p_job_request_id": string }; Returns: {
               "additional_notes": string | null,
 "avoid_colours": string | null,
+"brief_template_version_id": string | null,
 "briefing_method": Database["public"]['Enums']["briefing_method"],
 "category_id": string | null,
 "created_at": string,
@@ -2277,7 +2486,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","brand_asset_section": "logo"|"guideline"|"imagery"|"approved_creative"|"font"|"other","brand_asset_status": "pending_verification"|"approved"|"archived","brand_message_kind": "tagline"|"description"|"tone"|"key_message"|"preferred_language"|"avoid_terms","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image"|"brand_asset","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived","proof_type": "artwork"|"website_preview","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"
+            "account_status": "active"|"deactivated","approval_channel": "portal"|"email"|"phone"|"in_person"|"other","approval_type": "client"|"internal"|"client_recorded","artwork_version_status": "draft"|"published"|"superseded"|"withdrawn","brand_asset_section": "logo"|"guideline"|"imagery"|"approved_creative"|"font"|"other","brand_asset_status": "pending_verification"|"approved"|"archived","brand_message_kind": "tagline"|"description"|"tone"|"key_message"|"preferred_language"|"avoid_terms","brief_field_type": "short_text"|"long_text"|"number"|"date"|"dropdown"|"multiple_choice"|"checkbox"|"url"|"file_upload"|"colour"|"heading"|"explanation","brief_template_status": "draft"|"published"|"archived","briefing_method": "written"|"moodboard"|"both","delivery_status": "sent"|"failed","feedback_file_kind": "annotated_pdf"|"supporting","feedback_kind": "comment"|"change_request","feedback_status": "submitted"|"acknowledged"|"in_progress"|"resolved"|"superseded","file_category": "source"|"request_attachment"|"feedback"|"message_attachment"|"proof"|"deliverable"|"working_file"|"client_document"|"moodboard_image"|"brand_asset","file_status": "pending_upload"|"quarantined"|"available"|"rejected"|"deleted","job_request_status": "draft"|"submitted"|"under_review"|"awaiting_information"|"accepted"|"declined"|"withdrawn","moodboard_item_type": "uploaded_image"|"external_link","moodboard_status": "draft"|"submitted"|"archived","org_role": "client_manager"|"client_contributor","organisation_status": "active"|"archived","outbox_status": "pending"|"processing"|"sent"|"failed"|"dead","project_priority": "low"|"normal"|"high"|"urgent","project_status": "new_request"|"awaiting_information"|"accepted"|"awaiting_review"|"in_progress"|"awaiting_client_review"|"changes_requested"|"awaiting_final_approval"|"approved"|"completed"|"on_hold"|"declined"|"archived","proof_status": "draft"|"awaiting_client_review"|"changes_requested"|"approved"|"archived","proof_type": "artwork"|"website_preview","request_update_kind": "info_request"|"client_reply"|"decision"|"moodboard_revision","scan_status": "pending"|"clean"|"infected"|"error","version_review_status": "not_published"|"awaiting_review"|"changes_requested"|"approved","website_launch_status": "not_ready"|"ready_for_launch"|"launched"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2397,7 +2606,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"approval_type": ["client", "internal", "client_recorded"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"brand_asset_section": ["logo", "guideline", "imagery", "approved_creative", "font", "other"],"brand_asset_status": ["pending_verification", "approved", "archived"],"brand_message_kind": ["tagline", "description", "tone", "key_message", "preferred_language", "avoid_terms"],"briefing_method": ["written", "moodboard", "both"],"delivery_status": ["sent", "failed"],"feedback_file_kind": ["annotated_pdf", "supporting"],"feedback_kind": ["comment", "change_request"],"feedback_status": ["submitted", "acknowledged", "in_progress", "resolved", "superseded"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable", "working_file", "client_document", "moodboard_image", "brand_asset"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "awaiting_information", "accepted", "declined", "withdrawn"],"moodboard_item_type": ["uploaded_image", "external_link"],"moodboard_status": ["draft", "submitted", "archived"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_priority": ["low", "normal", "high", "urgent"],"project_status": ["new_request", "awaiting_information", "accepted", "awaiting_review", "in_progress", "awaiting_client_review", "changes_requested", "awaiting_final_approval", "approved", "completed", "on_hold", "declined", "archived"],"proof_status": ["draft", "awaiting_client_review", "changes_requested", "approved", "archived"],"proof_type": ["artwork", "website_preview"],"request_update_kind": ["info_request", "client_reply", "decision", "moodboard_revision"],"scan_status": ["pending", "clean", "infected", "error"],"version_review_status": ["not_published", "awaiting_review", "changes_requested", "approved"],"website_launch_status": ["not_ready", "ready_for_launch", "launched"]
+            "account_status": ["active", "deactivated"],"approval_channel": ["portal", "email", "phone", "in_person", "other"],"approval_type": ["client", "internal", "client_recorded"],"artwork_version_status": ["draft", "published", "superseded", "withdrawn"],"brand_asset_section": ["logo", "guideline", "imagery", "approved_creative", "font", "other"],"brand_asset_status": ["pending_verification", "approved", "archived"],"brand_message_kind": ["tagline", "description", "tone", "key_message", "preferred_language", "avoid_terms"],"brief_field_type": ["short_text", "long_text", "number", "date", "dropdown", "multiple_choice", "checkbox", "url", "file_upload", "colour", "heading", "explanation"],"brief_template_status": ["draft", "published", "archived"],"briefing_method": ["written", "moodboard", "both"],"delivery_status": ["sent", "failed"],"feedback_file_kind": ["annotated_pdf", "supporting"],"feedback_kind": ["comment", "change_request"],"feedback_status": ["submitted", "acknowledged", "in_progress", "resolved", "superseded"],"file_category": ["source", "request_attachment", "feedback", "message_attachment", "proof", "deliverable", "working_file", "client_document", "moodboard_image", "brand_asset"],"file_status": ["pending_upload", "quarantined", "available", "rejected", "deleted"],"job_request_status": ["draft", "submitted", "under_review", "awaiting_information", "accepted", "declined", "withdrawn"],"moodboard_item_type": ["uploaded_image", "external_link"],"moodboard_status": ["draft", "submitted", "archived"],"org_role": ["client_manager", "client_contributor"],"organisation_status": ["active", "archived"],"outbox_status": ["pending", "processing", "sent", "failed", "dead"],"project_priority": ["low", "normal", "high", "urgent"],"project_status": ["new_request", "awaiting_information", "accepted", "awaiting_review", "in_progress", "awaiting_client_review", "changes_requested", "awaiting_final_approval", "approved", "completed", "on_hold", "declined", "archived"],"proof_status": ["draft", "awaiting_client_review", "changes_requested", "approved", "archived"],"proof_type": ["artwork", "website_preview"],"request_update_kind": ["info_request", "client_reply", "decision", "moodboard_revision"],"scan_status": ["pending", "clean", "infected", "error"],"version_review_status": ["not_published", "awaiting_review", "changes_requested", "approved"],"website_launch_status": ["not_ready", "ready_for_launch", "launched"]
           }
         }
 } as const

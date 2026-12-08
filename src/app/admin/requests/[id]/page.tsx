@@ -11,6 +11,8 @@ import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { BrandReferences } from '@/components/brand-hub';
 import { loadBrandReferences } from '@/lib/brand';
+import { loadRequestBrief } from '@/lib/brief';
+import { BriefAnswersView } from '@/components/brief-answers';
 import { markUnderReviewAction } from '../actions';
 import { AcceptForm, DeclineForm, InfoForm } from '../forms';
 
@@ -22,6 +24,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
   const supabase = await createClient();
   const r = await loadRequest(supabase, id);
   const brandRefs = r ? await loadBrandReferences(supabase, { jobRequestId: r.request.id }) : [];
+  const brief = r ? await loadRequestBrief(supabase, r.request) : { templateName: null, fields: [], answers: {} };
   if (!r || r.request.status === 'draft') notFound();
   const q = r.request;
   const { data: categories } = await supabase.from('project_categories').select('id, name').eq('is_active', true).order('sort_order');
@@ -51,6 +54,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
               </nav>
             </div>
             <div id="brief"><BriefSummary r={r} /></div>
+            {brief.templateName && <div className="mt-6 border-t border-line pt-6"><BriefAnswersView templateName={brief.templateName} fields={brief.fields} answers={brief.answers} files={r.attachments} /></div>}
           </Card>
           {r.board && (
             <Card id="moodboard">

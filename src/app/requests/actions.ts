@@ -44,7 +44,7 @@ export async function createRequestAction(_prev: ActionState, formData: FormData
   const { data, error } = await supabase.from('job_requests')
     .insert({ ...parsed.data, organisation_id: organisationId, idempotency_key: randomUUID() }).select('id').single();
   if (error || !data) return { message: 'Your draft could not be saved. Please try again.', values };
-  redirect(`/requests/${data.id}/edit?step=brief`);
+  redirect(`/requests/${data.id}/edit?step=questions`);
 }
 
 export async function saveDetailsAction(requestId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -57,7 +57,7 @@ export async function saveDetailsAction(requestId: string, _prev: ActionState, f
   if (!data?.length) return { message: 'This draft can no longer be edited.' };
   revalidatePath(`/requests/${requestId}`, 'layout');
   const next = String(formData.get('next') ?? '');
-  if (next === 'brief' || next === 'review') redirect(`/requests/${requestId}/edit?step=${next}`);
+  if (next === 'questions' || next === 'brief' || next === 'review') redirect(`/requests/${requestId}/edit?step=${next}`);
   return { ok: true, message: 'Draft saved.' };
 }
 
@@ -84,7 +84,7 @@ export async function saveBriefAction(requestId: string, _prev: ActionState, for
   if (!data?.length) return { message: 'This draft can no longer be edited.' };
   revalidatePath(`/requests/${requestId}`, 'layout');
   const next = String(formData.get('next') ?? '');
-  if (next === 'files' || next === 'details') redirect(`/requests/${requestId}/edit?step=${next}`);
+  if (next === 'files' || next === 'details' || next === 'questions') redirect(`/requests/${requestId}/edit?step=${next}`);
   return { ok: true, message: 'Draft saved.' };
 }
 

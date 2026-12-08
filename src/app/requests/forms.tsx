@@ -52,7 +52,7 @@ export function DetailsForm({ requestId, initial, categories, organisations }: {
         <SubmitButton pendingLabel="Saving…">{requestId ? 'Save and continue' : 'Save draft and continue'}</SubmitButton>
         {requestId && <button name="next" value="" className={buttonStyles.secondary}>Save draft</button>}
       </div>
-      <input type="hidden" name="next" value="brief" />
+      <input type="hidden" name="next" value="questions" />
       <p className="text-xs text-ink-faint">Fields marked * are needed before you submit. Your draft is saved each time you continue.</p>
     </form>
   );
@@ -97,8 +97,11 @@ export function BriefForm({ requestId, initial, moodboard }: { requestId: string
             error={state?.fieldErrors?.description} />
         </div>
 
-        <details className="rounded-2xl border border-line bg-surface p-4" open={!!(initial.preferred_colours || initial.style_keywords || initial.desired_feeling)}>
-          <summary className="cursor-pointer font-medium">Creative direction <span className="font-normal text-ink-faint">(optional — answer as many or as few as you like)</span></summary>
+        {/* Creative direction now lives in the editable brief templates (step "About this job").
+            Drafts started before templates keep and can still edit their earlier answers here. */}
+        {Boolean(initial.preferred_colours || initial.avoid_colours || initial.style_keywords || initial.typography_aesthetic || initial.desired_feeling || initial.dislikes) && (
+        <details className="rounded-2xl border border-line bg-surface p-4" open>
+          <summary className="cursor-pointer font-medium">Creative direction <span className="font-normal text-ink-faint">(your earlier answers)</span></summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <TextArea label="Colours you'd love to see" name="preferred_colours" defaultValue={initial.preferred_colours} rows={2} maxLength={500} />
             <TextArea label="Colours to avoid" name="avoid_colours" defaultValue={initial.avoid_colours} rows={2} maxLength={500} />
@@ -108,6 +111,7 @@ export function BriefForm({ requestId, initial, moodboard }: { requestId: string
             <TextArea label="Examples or styles you don't like" name="dislikes" defaultValue={initial.dislikes} rows={2} maxLength={2000} />
           </div>
         </details>
+        )}
         <FormMessage state={state} />
       </form>
 
@@ -121,7 +125,7 @@ export function BriefForm({ requestId, initial, moodboard }: { requestId: string
       <div className="flex flex-wrap gap-3 border-t border-line pt-6">
         <button form="brief-form" name="next" value="files" className={buttonStyles.primary}>Save and continue</button>
         <button form="brief-form" name="next" value="" className={buttonStyles.secondary}>Save draft</button>
-        <button form="brief-form" name="next" value="details" className={buttonStyles.ghost}>← Back</button>
+        <button form="brief-form" name="next" value="questions" className={buttonStyles.ghost}>← Back</button>
       </div>
     </div>
   );

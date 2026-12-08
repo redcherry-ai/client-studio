@@ -50,9 +50,9 @@ export async function loadRequest(supabase: Supabase, id: string) {
 export type LoadedRequest = NonNullable<Awaited<ReturnType<typeof loadRequest>>>;
 
 /** Which required items are still missing (mirrors submit_job_request). */
-export function missingForSubmit(r: LoadedRequest): Array<{ step: 'details' | 'brief' | 'files'; label: string }> {
+export function missingForSubmit(r: LoadedRequest, briefMissing: string[] = []): Array<{ step: 'details' | 'questions' | 'brief' | 'files'; label: string }> {
   const q = r.request;
-  const out: Array<{ step: 'details' | 'brief' | 'files'; label: string }> = [];
+  const out: Array<{ step: 'details' | 'questions' | 'brief' | 'files'; label: string }> = [];
   if (!q.title || q.title.trim().length < 2) out.push({ step: 'details', label: 'Project name' });
   if (!q.category_id) out.push({ step: 'details', label: 'Type of design work' });
   if (!q.deliverables?.trim()) out.push({ step: 'details', label: 'Requested deliverables' });
@@ -60,6 +60,7 @@ export function missingForSubmit(r: LoadedRequest): Array<{ step: 'details' | 'b
   const activeItems = r.board?.items.filter((i) => !i.removed_at).length ?? 0;
   if (q.briefing_method !== 'moodboard' && (q.description?.trim().length ?? 0) < 30) out.push({ step: 'brief', label: 'Written description (a couple of sentences)' });
   if (q.briefing_method !== 'written' && activeItems < 1) out.push({ step: 'brief', label: 'At least one mood board image or link' });
+  for (const label of briefMissing) out.push({ step: 'questions', label });
   if (r.attachments.some((f) => f.status === 'pending_upload')) out.push({ step: 'files', label: 'Finish or remove uploads in progress' });
   return out;
 }

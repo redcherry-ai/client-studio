@@ -17,6 +17,7 @@ export function RequestStatusBadge({ status }: { status: string }) {
 
 export const REQUEST_STEPS = [
   { key: 'details', label: 'Project information' },
+  { key: 'questions', label: 'About this job' },
   { key: 'brief', label: 'Share your ideas' },
   { key: 'files', label: 'Supporting files' },
   { key: 'review', label: 'Review & submit' },
@@ -26,7 +27,7 @@ export type RequestStep = (typeof REQUEST_STEPS)[number]['key'];
 export function Stepper({ requestId, current, missing }: { requestId?: string; current: RequestStep; missing?: Set<string> }) {
   return (
     <nav aria-label="Request steps" className="mb-8">
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {REQUEST_STEPS.map((s, i) => {
           const active = s.key === current;
           const inner = (

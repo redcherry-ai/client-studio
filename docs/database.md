@@ -102,3 +102,16 @@ Stage 3 Milestone 6 (migration 022): `package_final_files` + `publish_final_file
 | `project_files.brand_profile_id`, category `brand_asset` | Brand Hub uploads use the normal upload/scan pipeline and 50 MB limit | Files used by the Brand Hub, approvals or final deliveries cannot be deleted (`guard_in_use` trigger) |
 
 Functions: `create_brand_upload_slot`, `add_brand_asset`, `add_brand_asset_version`, `set_brand_asset_status`, `promote_file_to_brand_hub` (admin), `reference_brand_asset`, `remove_brand_asset_reference`. `request_snapshot` and `record_file_download` extended.
+
+## Enhancement E2b — briefing templates (migrations 028–029)
+| Table / change | Purpose | Notable rules |
+|---|---|---|
+| `brief_templates` | A template's name, description and status (draft / published / archived); one *fallback* (General) | Red Cherry only; clients see published templates |
+| `brief_template_fields` | The editable working copy of the questions (12 answer types, help text, required, "optional for mood-board briefs", choices, order) | Red Cherry only; editing never changes what clients see until published |
+| `brief_template_versions` | Each publish freezes the questions | Append-only; clients read the current published version, or the version their own request used |
+| `brief_template_categories` | Which categories a template serves | Several templates per category → the client chooses; none → General |
+| `job_requests.brief_template_version_id`, `job_request_brief_responses` | The version a request uses and its answers | Answers validated by type server-side; only the requester / organisation managers while a draft; required questions checked on submission; the submitted snapshot holds the exact questions and answers |
+
+Request **essentials** (name, category, deliverables, use, deadline, briefing method, written description, mood board) stay fixed columns. The former optional creative-direction questions are now the editable *General design brief* template (decision F3); drafts that already had those answers keep them.
+
+Functions: `publish_brief_template`, `duplicate_brief_template`, `set_brief_template_archived` (admin); `set_request_brief_template`, `save_brief_answers`, `get_brief_missing` (client); `submit_job_request` and `request_snapshot` extended. Eight starter templates are seeded and published.
