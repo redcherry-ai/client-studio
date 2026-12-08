@@ -74,7 +74,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardTitle>Requiring your attention</CardTitle>
+          <CardTitle>Your actions</CardTitle>
           {attention.length + infoNeeded.length + toReview.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (
             <ul className="divide-y divide-line">
               {toReview.map((k) => (

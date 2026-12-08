@@ -55,6 +55,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admin_action_reads": {
+                  Row: {
+                    "admin_id": string,"item_key": string,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_id"?: string,"item_key": string,"seen_at"?: string
+                  }
+                  Update: {
+                    "admin_id"?: string,"item_key"?: string,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_action_reads_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"app_settings": {
                   Row: {
                     "id": boolean,"max_upload_bytes": number,"updated_at": string,"updated_by": string | null
@@ -2505,6 +2525,9 @@ isOneToOne: false
                            },
 "get_max_upload_bytes":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"mark_actions_seen":
+{ Args: { "p_keys": (string)[] }; Returns: number
                            },
 "mark_job_request_under_review":
 { Args: { "p_job_request_id": string }; Returns: undefined

@@ -197,3 +197,14 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * Times are shown in New Zealand time with the UTC instant.
   * Includes the full SHA-256 checksums of the approved files, the checklist answers with N/A reasons, the declaration and its wording version, the certificate ID (the approval ID) and a SHA-256 *record fingerprint* of the certificate's contents.
 * Built with `pdf-lib` and `@pdf-lib/fontkit`, using the embedded DejaVu Sans font (free licence in `assets/fonts/`) so te reo Māori macrons print correctly.
+
+## Enhancement E4a — Action Centre (migration 037)
+* The Action Centre (`/admin/actions`) is built on every load from live records. Nothing is copied into a separate task list.
+  * **Categories:** job requests submitted or under review; open feedback (submitted, acknowledged or in progress, including client additions); proofs with changes requested; selected concepts still to develop; approved artwork without final files; approved websites not yet launched; client-uploaded brand assets awaiting a check; unpublished proofs; undelivered emails.
+  * An item leaves the list only when its business record changes (for example, the feedback is resolved or the final files are sent).
+* `admin_action_reads (admin_id, item_key, seen_at)` stores each administrator's own "seen" markers.
+  * An item is **New** when it has no marker, or when the record changed after it was seen (for example, the client added to their feedback).
+  * **Reading is not completing:** marking an item as seen only removes the highlight.
+  * Writes go only through `mark_actions_seen(keys)` (administrators only; keys are validated; at most 500 per call). RLS lets each administrator read only their own markers, and clients see none.
+* The administrator menu is now a sidebar in six groups (Today, Clients, Work, Reviews, Set-up, System). On phones and tablets it becomes a collapsible menu.
+* Clients: the dashboard's attention list is now titled **Your actions**. It covers proofs to review or approve, concept choices and requests needing information. It runs as the client, so RLS limits it to their own organisation and projects.

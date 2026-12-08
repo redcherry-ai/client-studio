@@ -4,6 +4,7 @@ import { Card, CardTitle, EmptyState, Notice, PageHeader, SelectField, Stat, Sta
 import { requireAdmin } from '@/lib/auth/dal';
 import { ACTIVE_STATUSES, PROJECT_STATUS_LABELS, formatDate, formatDateTime, isoDaysAgo } from '@/lib/labels';
 import { activityText } from '@/lib/projects';
+import { loadAdminActions } from '@/lib/action-centre';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Administrator dashboard' };
@@ -11,9 +12,10 @@ export const metadata: Metadata = { title: 'Administrator dashboard' };
 const STATUS_KEYS = Object.keys(PROJECT_STATUS_LABELS);
 
 export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ org?: string; status?: string; q?: string }> }) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const { org, status, q } = await searchParams;
   const supabase = await createClient();
+  const actionsP = loadAdminActions(supabase, me.id);
   const count = { count: 'exact' as const, head: true };
   const since = isoDaysAgo(30);
 
@@ -48,6 +50,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     // Internally approved by Red Cherry but still awaiting the client's sign-off.
     supabase.from('artwork_approvals').select('artwork_version_id, version:artwork_versions!artwork_approvals_artwork_version_id_organisation_id_fkey!inner(status, review_status)').eq('approval_type', 'internal').eq('version.status', 'published').neq('version.review_status', 'approved'),
   ]);
+  const actionCount = (await actionsP).length;
   const sentPkgs = new Set((sentFinal.data ?? []).map((f) => f.proof_package_id));
   const awaitingFinal = (approvedPkgs.data ?? []).filter((p) => p.proof_type === 'artwork' && !sentPkgs.has(p.id)).length;
   const websitesToLaunch = (approvedPkgs.data ?? []).filter((p) => p.proof_type === 'website_preview' && p.launch_status === 'not_ready').length + (readyLaunch.count ?? 0);
@@ -55,7 +58,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader eyebrow="Red Cherry" title="Studio overview" description="Requests, reviews and approvals across every client."
-        actions={<Link href="/admin/organisations" className={buttonStyles.primary}>Manage clients</Link>} />
+        actions={<><Link href="/admin/actions" className={buttonStyles.primary}>Action Centre{actionCount ? ` (${actionCount})` : ''}</Link>
+          <Link href="/admin/organisations" className={buttonStyles.secondary}>Manage clients</Link></>} />
 
       {(failedEmail.count ?? 0) > 0 && (
         <div className="mb-6"><Notice tone="error">

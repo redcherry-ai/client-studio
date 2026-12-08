@@ -6,15 +6,15 @@ export function AppHeader({ user, nav }: { user: CurrentUser; nav: Array<{ href:
   const name = user.fullName ?? user.email;
   return (
     <header className="border-b border-line bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
+      <div className={`mx-auto flex ${user.isAdmin ? "max-w-7xl" : "max-w-6xl"} flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6`}>
         <Link href={user.isAdmin ? '/admin' : '/dashboard'} aria-label="Red Cherry Client Studio home"><Logo compact /></Link>
-        <nav aria-label="Main" className="order-3 flex w-full gap-0.5 overflow-x-auto text-sm lg:order-2 lg:w-auto">
+        {nav.length > 0 && <nav aria-label="Main" className="order-3 flex w-full gap-0.5 overflow-x-auto text-sm lg:order-2 lg:w-auto">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">
               {n.label}
             </Link>
           ))}
-        </nav>
+        </nav>}
         <div className="order-2 flex items-center gap-3 text-sm lg:order-3">
           <Link href="/account" className={`hidden max-w-[10rem] truncate text-ink-soft hover:text-cherry-800 ${user.isAdmin ? '2xl:block' : 'sm:block'}`} title={user.email}>
             {name}
