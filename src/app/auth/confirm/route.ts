@@ -1,6 +1,7 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { publicUrl } from '@/lib/public-origin';
 import { safeNextPath } from '@/lib/validation';
 
 /**
@@ -23,5 +24,5 @@ export async function GET(request: NextRequest) {
   } else if (tokenHash && type && ['recovery', 'email_change', 'email'].includes(type)) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
-  return NextResponse.redirect(new URL(ok ? next : '/login?error=link', url.origin), { status: 303 });
+  return NextResponse.redirect(publicUrl(ok ? next : '/login?error=link', url.origin), { status: 303 });
 }
