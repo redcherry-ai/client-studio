@@ -1,0 +1,118 @@
+# Client Studio on ONE small server (the low-cost path; see docs/self-hosting.md).
+#   docker compose -f deploy/server.compose.yml --env-file deploy/server.env --profile web up -d --build
+# Services talk over a private network. Only the front door is reachable from outside:
+#   --profile web     Caddy on ports 80/443 with automatic HTTPS (needs a DNS A record), or
+#   --profile tunnel  a Cloudflare Tunnel with no open ports at all (needs the domain on Cloudflare).
+# ClamAV, the portal, the scan worker and the ops worker publish no ports.
+name: client-studio
+
+x-supabase: &supabase
+  NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+  SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY}
+  OUTBOX_DISPATCH_SECRET: ${OUTBOX_DISPATCH_SECRET}
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/app.Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_MAX_UPLOAD_MB: ${NEXT_PUBLIC_MAX_UPLOAD_MB:-50}
+    restart: unless-stopped
+    environment:
+      <<: *supabase
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_MAX_UPLOAD_MB: ${NEXT_PUBLIC_MAX_UPLOAD_MB:-50}
+      APP_URL: https://${APP_DOMAIN}
+      EMAIL_TRANSPORT: resend
+      EMAIL_FROM: ${EMAIL_FROM}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      NODE_OPTIONS: --max-old-space-size=384
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/login"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  clamav:
+    image: clamav/clamav:1.5.5
+    restart: unless-stopped
+    environment:
+      # Keep memory flat at about 1.1 GB: by default clamd briefly holds two copies of the
+      # virus database (about 2 GB) while it reloads updates. Scans wait a minute instead.
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+      # Scan whole files up to the 100 MB upload ceiling, and treat anything too big or too
+      # deeply nested to scan fully as a finding rather than silently passing it.
+      CLAMD_CONF_StreamMaxLength: 110M
+      CLAMD_CONF_MaxFileSize: 110M
+      CLAMD_CONF_AlertExceedsMax: "yes"
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    volumes: [clamav-db:/var/lib/clamav]
+
+  scan-worker:
+    build: { context: .., dockerfile: workers/Dockerfile }
+    restart: unless-stopped
+    depends_on: { clamav: { condition: service_healthy } }
+    environment:
+      <<: *supabase
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      SCAN_INTERVAL_MS: "10000"
+      APP_URL: http://app:3000 # prompts immediate email delivery over the private network
+      NODE_OPTIONS: --max-old-space-size=256
+
+  ops:
+    build: { context: .., dockerfile: deploy/ops.Dockerfile }
+    restart: unless-stopped
+    environment:
+      <<: *supabase
+      APP_INTERNAL_URL: http://app:3000
+      DATABASE_URL: ${DATABASE_URL}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM}
+      ALERT_EMAIL: ${ALERT_EMAIL}
+      NODE_OPTIONS: --max-old-space-size=256
+    volumes: [ops-state:/var/lib/ops]
+
+  caddy:
+    profiles: [web]
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2024.12.2
+    restart: unless-stopped
+    depends_on: [app]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+
+volumes:
+  clamav-db:
+  ops-state:
+  caddy-data:
+  caddy-config:

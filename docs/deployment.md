@@ -40,6 +40,9 @@ The security suite refuses to run against a non-local Supabase URL.
 ## Environments
 Keep **separate Supabase projects** for development/staging and production (spec §19). Never copy production data into development; use `seed-demo.mjs`.
 
+## Low-cost option: one server
+`docs/self-hosting.md` runs the portal, ClamAV and the workers on one small server with Supabase and Resend on free plans to start, then grows in steps. The managed setup below remains an option.
+
 ## Production setup (requires explicit approval — paid services)
 
 ### Supabase (start on Free, upgrade to Pro before real clients — decision #1)

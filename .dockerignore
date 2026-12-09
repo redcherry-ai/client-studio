@@ -1,0 +1,12 @@
+# Keep secrets, local state and build output out of container builds.
+.env*
+!.env.example
+**/node_modules
+.next
+test-results
+playwright-report
+coverage
+supabase/.temp
+supabase/.branches
+deploy/*.env
+.git

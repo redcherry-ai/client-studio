@@ -3,8 +3,15 @@
 #   docker compose -f deploy/scan-host.compose.yml --env-file deploy/scan-worker.env up -d --build
 services:
   clamav:
-    image: clamav/clamav:stable          # freshclam keeps definitions current in production
+    image: clamav/clamav:1.5.5           # freshclam keeps definitions current in production
     restart: unless-stopped
+    environment:
+      # Same scanner settings as deploy/server.compose.yml: flat memory during updates, whole
+      # files up to the 100 MB ceiling scanned, and anything unscannable flagged, not passed.
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+      CLAMD_CONF_StreamMaxLength: 110M
+      CLAMD_CONF_MaxFileSize: 110M
+      CLAMD_CONF_AlertExceedsMax: "yes"
     healthcheck:
       test: ["CMD", "clamdcheck.sh"]
       interval: 60s

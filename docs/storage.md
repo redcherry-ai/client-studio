@@ -49,3 +49,5 @@ Browser → Supabase Storage **TUS resumable upload** endpoint (`/storage/v1/upl
 
 ### Deploying the scan host
 `deploy/scan-host.compose.yml` runs ClamAV (with `freshclam` updates) and the worker on a private network on a small server (~NZ$5–10/month). clamd is never exposed to the internet. Secrets go in `deploy/scan-worker.env` on that host only (template: `deploy/scan-worker.env.example`). Verified here: the worker runs on the `node:22-alpine` base image against local ClamAV. The full image build could not complete in this workspace because Docker builds have no route to the npm registry through the workspace proxy — **build it once on the scan host or in CI**.
+
+For the one-server setup, the same scanner and worker run inside `deploy/server.compose.yml` beside the portal; see `docs/self-hosting.md` for the scanner limits and memory settings.

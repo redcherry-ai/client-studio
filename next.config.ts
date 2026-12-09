@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   // per-user and tenant-scoped, so nothing should be cached across requests.
   cacheComponents: false,
   poweredByHeader: false,
+  // Self-hosting (deploy/app.Dockerfile) builds a standalone server bundle; local
+  // development and the test suite keep the normal `next start` layout.
+  output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,
   // The certificate fonts are read at runtime; make sure deployments include them.
   outputFileTracingIncludes: { '/api/approvals/[id]/certificate': ['./assets/fonts/**'] },
   turbopack: {

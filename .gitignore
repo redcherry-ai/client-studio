@@ -50,3 +50,4 @@ supabase/.temp
 
 # scan host secrets
 deploy/scan-worker.env
+deploy/server.env

@@ -1,0 +1,10 @@
+# HTTPS front door for the one-server setup. Caddy gets and renews the certificate
+# automatically; the portal itself is only reachable through it.
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
