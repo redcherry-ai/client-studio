@@ -50,7 +50,7 @@ export function MfaEnrolment() {
     );
   }
   return (
-    <form action={verify} className="grid gap-5 sm:grid-cols-[180px_1fr]">
+    <form action={verify} className="grid grid-cols-1 gap-5 sm:grid-cols-[180px_1fr]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={enrol.qr} alt="QR code for your authenticator app" width={180} height={180} className="rounded-xl border border-line bg-white p-2" />
       <div className="space-y-4">

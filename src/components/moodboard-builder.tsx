@@ -107,7 +107,7 @@ export function MoodboardBuilder(props: Props) {
           {editable ? 'Add images you love, or links to examples on websites or Pinterest. Pictures often say more than words!' : 'No inspiration items.'}
         </div>
       ) : (
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Mood board items">
+        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Mood board items">
           {active.map((item, idx) => (
             <li key={item.id}
               draggable={editable}
@@ -156,7 +156,7 @@ export function MoodboardBuilder(props: Props) {
       )}
 
       {editable && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-line bg-surface p-4">
             <p className="mb-3 text-sm font-medium">Add inspiration images</p>
             <FileUploader category="moodboard_image" imagesOnly maxMb={maxMb}
@@ -293,7 +293,7 @@ function Lightbox({ item, index, total, onClose, onPrev, onNext }: { item: Board
           <button type="button" className={buttonStyles.ghost} onClick={() => ref.current?.close()}>Close</button>
         </div>
       </div>
-      <div className="grid gap-4 p-4 md:grid-cols-[1fr_260px]">
+      <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-[1fr_260px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/api/files/${item.project_file_id}/preview`} alt={item.caption ?? 'Inspiration image'} className="max-h-[75vh] w-full rounded-lg object-contain bg-paper" />
         <ItemNotesView item={item} />

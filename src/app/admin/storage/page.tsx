@@ -36,7 +36,7 @@ export default async function StoragePage() {
         <div className="mb-6"><Notice tone="error">Storage is at {pct}% of the allowance (warning level {level}%). Consider tidying up or raising the plan&rsquo;s storage.</Notice></div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <Card data-testid="storage-total">
             <CardTitle>In use</CardTitle>

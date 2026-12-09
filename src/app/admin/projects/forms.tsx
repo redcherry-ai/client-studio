@@ -31,7 +31,7 @@ export function ProjectForm({ projectId, initial, categories, admins, organisati
         <label htmlFor="description" className="mb-1.5 block text-sm font-medium">Description</label>
         <textarea id="description" name="description" rows={4} defaultValue={v.description ?? ''} maxLength={10000} className={inputStyles} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField label="Category" name="category_id" defaultValue={v.category_id ?? ''}>
           <option value="">Not set</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

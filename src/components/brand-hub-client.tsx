@@ -38,7 +38,7 @@ export function AddAssetForm({ profileId, maxMb, defaultSection = 'logo', admin 
   const [message, setMessage] = useState<ActionState>(null);
   return (
     <div className="space-y-3 rounded-2xl border border-line bg-paper/50 p-4" data-testid="add-asset-form">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SelectField label="Section" name="section" value={section} onChange={(e) => setSection(e.target.value)}>
           {SECTION_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </SelectField>
@@ -97,7 +97,7 @@ export function AddColourForm({ profileId, orgId }: { profileId: string; orgId: 
   const v = state?.ok ? {} : (state?.values ?? {});
   return (
     <form action={action} className="space-y-3 rounded-2xl border border-line bg-paper/50 p-4" key={state?.ok ? state.message : 'colour'} data-testid="add-colour-form">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field id="colour-name" label="Colour name" name="name" defaultValue={v.name} maxLength={100} required />
         <Field id="colour-hex" label="HEX" name="hex" defaultValue={v.hex} placeholder="#C6012B" required />
         <SelectField label="Role" name="role" defaultValue={v.role ?? 'primary'}><option value="primary">Primary</option><option value="secondary">Secondary</option></SelectField>
@@ -118,7 +118,7 @@ export function AddTypefaceForm({ profileId, orgId }: { profileId: string; orgId
   const v = state?.ok ? {} : (state?.values ?? {});
   return (
     <form action={action} className="space-y-3 rounded-2xl border border-line bg-paper/50 p-4" key={state?.ok ? state.message : 'type'}>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field id="type-family" label="Typeface" name="family" defaultValue={v.family} maxLength={120} required />
         <SelectField label="Role" name="role" defaultValue={v.role ?? 'primary'}><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="other">Other</option></SelectField>
         <Field id="type-weights" label="Weights and styles" name="weights" defaultValue={v.weights} maxLength={200} placeholder="Regular, Medium, Bold" />
@@ -230,7 +230,7 @@ export function PromoteFileForm({ files, profiles, path }: { files: Array<{ id: 
   if (files.length === 0 || profiles.length === 0) return null;
   return (
     <form action={action} className="space-y-3" data-testid="promote-form" key={state?.ok ? state.message : 'promote'}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SelectField label="File" name="file" value={fileId} onChange={(e) => setFileId(e.target.value)}>
           {files.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
         </SelectField>

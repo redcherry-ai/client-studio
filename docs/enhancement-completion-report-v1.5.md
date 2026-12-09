@@ -135,7 +135,7 @@ The reminder and storage jobs ran in well under a second in the security tests. 
 * **Bulk downloads:** these are built in the browser, so very large selections depend on the device's memory. Limits: 500 MB per ZIP and 2 GB per request, with a one-by-one fallback.
 
 ### Known defects (minor, none security-related)
-* On a phone, the client top menu scrolls sideways within itself and the last item ("Account") is partly cut off at the edge. The page itself does not scroll sideways (tested).
+* *Fixed 9 Dec:* on a phone, some pages (notably website and artwork proof pages) were wider than the screen, so the right side of their boxes was cut off. Every responsive layout grid now uses one full-width column on small screens, and the phone test now fails if any box extends past the screen edge. "Account" moved from the client menu to beside "Sign out", so the menu no longer runs off the screen.
 * The storage page lists stored objects without a portal record as "unlinked" only after a day. Uploads in progress are deliberately not listed before then.
 
 ### Deferred features (not implemented; do not treat as available)

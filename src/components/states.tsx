@@ -9,7 +9,7 @@ export function LoadingState({ label = 'Loading…', rows = 3, className }: { la
         <div className="h-3 w-32 rounded-full bg-cherry-100" />
         <div className="h-8 w-72 max-w-full rounded-lg bg-line" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-24 rounded-2xl border border-line bg-surface" />)}
       </div>
       <div className="space-y-3 rounded-2xl border border-line bg-surface p-6">

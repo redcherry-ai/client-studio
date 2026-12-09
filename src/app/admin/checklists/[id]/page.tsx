@@ -33,7 +33,7 @@ export default async function ChecklistEditorPage({ params }: { params: Promise<
           {t.version && <span className="text-sm text-ink-soft">Last published {formatDateTime(t.version.published_at)}</span>}</span>}
         actions={<ChecklistActions id={t.id} status={t.status} changed={changed} />} />
       {t.status === 'published' && changed && <div className="mb-6"><Notice>Your edits are saved but not live yet. Publish to use them for proof versions published from now on. Versions already published keep their checklist.</Notice></div>}
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Card>
             <CardTitle>Items</CardTitle>

@@ -33,7 +33,7 @@ export function NewPackageForm({ projectId }: { projectId: string }) {
         <textarea id="pkg-description" name="description" rows={2} maxLength={5000} defaultValue={v.description} className={inputStyles} />
       </div>
       {type === 'website_preview' && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field id="proof-website-name" label="Website name" name="website_name" maxLength={200} defaultValue={v.website_name} />
           <Field id="proof-staging-origin" label="Staging site" name="staging_origin" type="url" placeholder="https://staging.example.co.nz" defaultValue={v.staging_origin}
             hint="Preview links must be on this site. https only." />
@@ -57,7 +57,7 @@ export function DraftDetailsForm({ projectId, pkgId, website, initial, earlier }
       {website && (
         <>
           <Field label="Preview URL" name="preview_url" type="url" defaultValue={v.preview_url} placeholder="https://staging.example.co.nz/" required />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Deployment / release reference" name="deployment_ref" defaultValue={v.deployment_ref} maxLength={200} required
               hint="The exact build the client is reviewing, e.g. a Vercel deployment id." />
             <Field label="Source revision (optional)" name="source_revision" defaultValue={v.source_revision} maxLength={200} hint="e.g. a git commit" />
@@ -187,7 +187,7 @@ export function StagingCredentialsForm({ projectId, pkgId, saved }: { projectId:
   return (
     <form action={action} className="space-y-3" key={state?.ok ? 'saved' : 'form'} autoComplete="off">
       <p className="text-sm text-ink-soft">{saved ? 'A staging login is saved (encrypted). Enter new details to replace it.' : 'If the staging site is password-protected, store the login here. It is encrypted and never emailed.'}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Username" name="username" autoComplete="off" maxLength={200} />
         <Field label="Password" name="password" type="password" autoComplete="new-password" maxLength={500} required />
       </div>
@@ -201,7 +201,7 @@ export function WebsitePageForm({ projectId, pkgId, orgId }: { projectId: string
   const [state, action] = useActionState<ActionState, FormData>(addWebsitePageAction.bind(null, projectId, pkgId, orgId), null);
   return (
     <form action={action} className="space-y-2" key={state?.ok ? `p-${state.message}` : 'page'}>
-      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <Field id="page-title" label="Page name" name="title" defaultValue={state?.values?.title} maxLength={200} placeholder="About us" />
         <Field id="page-path" label="Path" name="path" defaultValue={state?.values?.path} maxLength={500} placeholder="/about-us" />
         <SubmitButton variant="secondary" pendingLabel="…">Add page</SubmitButton>
@@ -255,7 +255,7 @@ export function RecordApprovalForm({ projectId, pkgId, versionId, versionNumber,
   return (
     <form action={action} className="space-y-3" data-testid="record-approval-form">
       <p className="text-sm text-ink-soft">For an approval of version {versionNumber} the client gave outside the portal. It is recorded in your name and shown to the client as recorded by Red Cherry.</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SelectField label="How did it come in?" name="channel" defaultValue={v.channel ?? 'email'}>
           <option value="email">Email</option><option value="phone">Phone call</option><option value="in_person">In person</option><option value="other">Other</option>
         </SelectField>
@@ -315,7 +315,7 @@ export function ProofChecklistsForm({ projectId, pkgId, client, internal, option
   );
   return (
     <form action={action} className="space-y-3" data-testid="proof-checklists-form">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {pick('client', client, 'Client approval checklist')}
         {pick('internal', internal, 'Red Cherry checklist')}
       </div>

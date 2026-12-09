@@ -127,7 +127,7 @@ export function TemplateChooser({ requestId, options, current }: { requestId: st
   return (
     <fieldset className="space-y-2" data-testid="template-chooser">
       <legend className="mb-2 text-sm font-medium">Which kind of job is this?</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {options.map((o) => (
           <label key={o.id} className={cn('cursor-pointer rounded-2xl border p-3 text-sm', current === o.id ? 'border-cherry-500 bg-cherry-50' : 'border-line hover:border-cherry-200')}>
             <input type="radio" name="template" className="sr-only" checked={current === o.id} disabled={pending}

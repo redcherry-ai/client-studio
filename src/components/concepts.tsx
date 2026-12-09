@@ -9,7 +9,7 @@ const nameOf = (f: Concept['files'][number]) => f.original_filename ?? f.file?.o
 /** The concepts side by side. Images preview through the private preview route; everything else downloads. */
 export function ConceptGallery({ concepts, selected, footer }: { concepts: Concept[]; selected?: Set<string>; footer?: (c: Concept) => React.ReactNode }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {concepts.map((c) => {
         const preview = c.files.find((f) => IMAGE.test(nameOf(f)) && (f.file?.status ?? 'available') === 'available');
         return (

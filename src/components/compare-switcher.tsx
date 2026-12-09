@@ -14,7 +14,7 @@ export function CompareSwitcher({ labels, children }: { labels: [string, string]
             className={cn('rounded-full px-3 py-1.5 text-sm font-medium', shown === i ? 'bg-cherry-700 text-white' : 'text-ink-soft')}>{l}</button>
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {children.map((c, i) => <div key={i} className={cn('min-w-0', shown === i ? 'block' : 'hidden md:block')} data-testid={`compare-col-${i}`}>{c}</div>)}
       </div>
     </div>

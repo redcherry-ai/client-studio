@@ -93,7 +93,7 @@ export function BrandHubView({ hub, basePath, canEdit, admin, maxMb, showArchive
       <Card id="colours">
         <CardTitle>Brand colours</CardTitle>
         {colours.length === 0 ? <p className="mb-4 text-sm text-ink-soft">No colours yet.</p> : (
-          <ul className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {colours.map((c) => (
               <li key={c.id} className="flex gap-3 rounded-2xl border border-line bg-surface p-3" data-testid="brand-colour">
                 <span className="h-16 w-16 shrink-0 rounded-xl border border-line" style={{ background: c.hex }} aria-hidden />

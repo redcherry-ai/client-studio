@@ -83,7 +83,7 @@ export function AttachmentList({ files, canRemove, currentUserId, empty = 'No fi
 function Row({ label, children }: { label: string; children: ReactNode }) {
   if (children === null || children === undefined || children === '') return null;
   return (
-    <div className="grid gap-1 border-b border-line py-3 last:border-0 sm:grid-cols-[200px_1fr]">
+    <div className="grid grid-cols-1 gap-1 border-b border-line py-3 last:border-0 sm:grid-cols-[200px_1fr]">
       <dt className="text-sm text-ink-soft">{label}</dt>
       <dd className="whitespace-pre-wrap break-words text-sm">{children}</dd>
     </div>

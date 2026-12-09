@@ -24,7 +24,7 @@ export default async function RequestsPage() {
       <PageHeader eyebrow="Job requests" title="Your requests" description="Ask Red Cherry for new creative work, and follow up on requests you have sent."
         actions={isManager && <ButtonLink href="/requests/new">Submit new job request</ButtonLink>} />
       {!isManager && <p className="mb-6 text-sm text-ink-soft">New job requests are submitted by your organisation&apos;s Client Managers.</p>}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-4 font-semibold">Drafts</h2>
           {drafts.length === 0 ? <EmptyState title="No drafts" /> : (

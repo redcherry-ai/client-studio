@@ -104,7 +104,7 @@ export function FeedbackForm({ projectId, pkgId, versionId, versionNumber, websi
                 <p className="text-sm font-semibold">Item {n + 1}</p>
                 {items.length > 1 && <button type="button" className={cn(buttonStyles.ghost, 'px-2 py-1 text-xs')} onClick={() => setItems((all) => all.filter((x) => x.key !== it.key))}>Remove item</button>}
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
                   <label htmlFor={`target-${it.key}`} className="mb-1.5 block text-sm">Which page?</label>
                   <select id={`target-${it.key}`} value={it.target} onChange={(e) => patchItem(it.key, { target: e.target.value })} className={inputStyles}>

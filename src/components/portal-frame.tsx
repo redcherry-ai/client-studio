@@ -18,7 +18,6 @@ const CLIENT_NAV = [
   { href: '/projects', label: 'Projects' },
   { href: '/requests', label: 'Requests' },
   { href: '/brand', label: 'Brand Hub' },
-  { href: '/account', label: 'Account' },
 ];
 
 export function PortalFrame({ user, children }: { user: CurrentUser; children: React.ReactNode }) {

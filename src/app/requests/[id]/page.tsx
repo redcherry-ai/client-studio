@@ -59,7 +59,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
         </div>} />
       {r.copiedFrom && <p className="-mt-4 mb-6 text-sm text-ink-soft">Based on an earlier {r.copiedFrom.kind}: <a className="text-cherry-700 hover:underline" href={r.copiedFrom.kind === 'request' ? `/requests/${r.copiedFrom.id}` : `/projects/${r.copiedFrom.id}`}>{r.copiedFrom.title}</a></p>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           {q.status === 'awaiting_information' && (
             <Card className="border-warn-700/30">

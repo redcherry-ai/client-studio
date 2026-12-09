@@ -72,7 +72,7 @@ export default async function AdminProjectPage({ params, searchParams }: { param
           <a key={h} href={h} className={buttonStyles.ghost}>{l}</a>))}
       </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Card id="overview">
             <CardTitle>Project details</CardTitle>

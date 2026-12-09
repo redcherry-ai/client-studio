@@ -69,7 +69,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
       <PageHeader eyebrow="Administration" title="Projects" description="Every client project, most recently active first."
         actions={<ButtonLink href="/admin/projects/new">New project</ButtonLink>} />
       <Card className="mb-6">
-        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+        <form method="get" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
           <div>
             <label htmlFor="q" className="mb-1.5 block text-sm font-medium">Search</label>
             <input id="q" name="q" defaultValue={q} placeholder="Title or reference" className="block w-full rounded-xl border border-line px-3.5 py-2.5 text-sm" />

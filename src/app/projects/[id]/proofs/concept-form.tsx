@@ -47,7 +47,7 @@ export function ConceptResponseForm({ projectId, pkgId, concepts, idempotencyKey
             </div>
             <details className="mt-2 text-sm">
               <summary className="cursor-pointer text-ink-soft">Comments on Concept {c.label} (optional)</summary>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <textarea name={`likes_${c.id}`} rows={2} maxLength={2000} aria-label={`What you like about Concept ${c.label}`} placeholder="What do you like?" className={inputStyles} />
                 <textarea name={`dislikes_${c.id}`} rows={2} maxLength={2000} aria-label={`What you dislike about Concept ${c.label}`} placeholder="What don’t you like?" className={inputStyles} />
                 {settings.changes && <textarea name={`changes_${c.id}`} rows={2} maxLength={2000} aria-label={`Changes to Concept ${c.label}`} placeholder="What would you change?" className={cn(inputStyles, 'sm:col-span-2')} />}

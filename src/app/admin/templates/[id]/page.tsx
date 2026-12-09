@@ -36,7 +36,7 @@ export default async function TemplateEditorPage({ params }: { params: Promise<{
         actions={<TemplateActions id={t.id} status={t.status} isFallback={t.is_fallback} changed={changed} />} />
       {t.status === 'published' && changed && <div className="mb-6"><Notice>Your edits are saved but not live yet. Publish to use them for new requests. Requests already started keep the version they began with.</Notice></div>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Card>
             <CardTitle>Questions</CardTitle>

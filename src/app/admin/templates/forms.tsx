@@ -19,7 +19,7 @@ type FieldRow = { id: string; key: string; type: string; label: string; help_tex
 export function NewTemplateForm() {
   const [state, action] = useActionState<ActionState, FormData>(createTemplateAction, null);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
+    <form action={action} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
       <Field id="tpl-name" label="Name" name="name" maxLength={120} required placeholder="e.g. Vehicle signage" />
       <Field id="tpl-desc" label="Description (optional)" name="description" maxLength={1000} />
       <SubmitButton pendingLabel="Creating…">Create template</SubmitButton>
@@ -56,7 +56,7 @@ function FieldInputs({ f, idp }: { f?: FieldRow; idp: string }) {
   const needsOptions = type === 'dropdown' || type === 'multiple_choice';
   const isText = type === 'heading' || type === 'explanation';
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <label htmlFor={`${idp}-label`} className="mb-1.5 block text-sm font-medium">{type === 'heading' ? 'Heading' : type === 'explanation' ? 'Text to show' : 'Question'}</label>
         <input id={`${idp}-label`} name="label" defaultValue={f?.label} maxLength={300} required className={inputStyles} />

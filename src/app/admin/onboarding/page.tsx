@@ -20,7 +20,7 @@ export default async function OnboardingTemplatesPage() {
       <PageHeader eyebrow="Set-up" title="Onboarding checklists"
         description="Getting-started lists you can give a new client from their client page. Clients get their own copy, so editing a checklist here never changes one already given." />
       <div className="mb-6"><Notice>Shown to clients: “{ONBOARDING_NOTICE}”</Notice></div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           {templates.length === 0 && <EmptyState title="No checklists yet" />}
           {templates.map((t) => (

@@ -57,12 +57,12 @@ export default async function ClientProjectPage({ params }: { params: Promise<{ 
           <a key={h} href={h} className="rounded-full px-3 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800">{l}</a>))}
       </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card id="overview">
             <CardTitle>Overview</CardTitle>
             {pr.description ? <p className="whitespace-pre-wrap text-sm">{pr.description}</p> : <p className="text-sm text-ink-soft">No description yet.</p>}
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+            <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
               <div><dt className="text-ink-faint">Requested completion</dt><dd>{formatDate(pr.requested_completion_date)}</dd></div>
               <div><dt className="text-ink-faint">Agreed completion</dt><dd>{pr.agreed_completion_date ? formatDate(pr.agreed_completion_date) : 'To be confirmed'}</dd></div>
               <div><dt className="text-ink-faint">Your Red Cherry contact</dt><dd>{contact?.full_name ?? contact?.email ?? 'Red Cherry team'}</dd></div>

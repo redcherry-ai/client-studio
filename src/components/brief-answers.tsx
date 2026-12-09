@@ -20,7 +20,7 @@ export function BriefAnswersView({ templateName, fields, answers, files = [], ed
           {answered.map((f) => f.type === 'heading'
             ? <dt key={f.key} className="pt-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">{f.label}</dt>
             : (
-              <div key={f.key} className="grid gap-1 sm:grid-cols-[220px_1fr]">
+              <div key={f.key} className="grid grid-cols-1 gap-1 sm:grid-cols-[220px_1fr]">
                 <dt className="text-ink-soft">{f.label}</dt>
                 <dd className="whitespace-pre-wrap">
                   {f.type === 'file_upload' && Array.isArray(answers[f.key])

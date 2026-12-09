@@ -37,7 +37,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
       <PageHeader eyebrow="Administration" title="New job requests" description="Review requests, ask for more information, accept them as projects or decline them."
         actions={<Link href="/admin/templates" className={buttonStyles.secondary}>Briefing templates</Link>} />
       <Card className="mb-6">
-        <form method="get" className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end">
+        <form method="get" className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end">
           <SelectField label="Status" name="status" defaultValue={status}>
             <option value="open">Needs action</option>
             <option value="all">All</option>

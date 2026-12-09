@@ -22,7 +22,7 @@ export function AddItemForm({ templateId }: { templateId: string }) {
   const [kind, setKind] = useState('task');
   return (
     <form action={action} className="space-y-2 rounded-xl border border-dashed border-line p-3" data-testid="add-onboarding-item">
-      <div className="grid gap-2 sm:grid-cols-[1fr_180px]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_180px]">
         <input aria-label="Item title" name="title" required maxLength={200} placeholder="e.g. Upload your logo" className={cn(inputStyles, 'text-sm')} />
         <select aria-label="Item type" name="kind" value={kind} onChange={(e) => setKind(e.target.value)} className={cn(inputStyles, 'text-sm')}>
           <option value="task">Task</option><option value="upload">Upload to Brand Hub</option><option value="confirm">Read and confirm</option>

@@ -58,7 +58,7 @@ export default async function AdminProofsPage({ searchParams }: { searchParams: 
       <PageHeader eyebrow="Administration" title="Proofs" description="Every artwork proof and website preview across clients. Work waiting on Red Cherry is listed first."
         actions={<Link href="/admin/checklists" className={buttonStyles.secondary}>Approval checklists</Link>} />
       <Card className="mb-6">
-        <form method="get" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr_0.8fr_auto] lg:items-end">
+        <form method="get" className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr_0.8fr_auto] lg:items-end">
           <div>
             <label htmlFor="proof-q" className="mb-1.5 block text-sm font-medium">Project or proof</label>
             <input id="proof-q" name="q" defaultValue={text} placeholder="Title or reference" className="block w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm" />

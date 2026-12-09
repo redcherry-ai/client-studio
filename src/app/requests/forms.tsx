@@ -81,7 +81,7 @@ export function BriefForm({ requestId, initial, moodboard }: { requestId: string
       <form action={formAction} id="brief-form" className="space-y-6">
         <fieldset>
           <legend className="mb-3 text-base font-semibold">How would you like to share your ideas?</legend>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {options.map((o) => (
               <label key={o.value} className={cn('cursor-pointer rounded-2xl border p-4 transition-colors', method === o.value ? 'border-cherry-500 bg-cherry-50' : 'border-line bg-surface hover:border-cherry-200')}>
                 <input type="radio" name="briefing_method" value={o.value} checked={method === o.value} onChange={() => setMethod(o.value)} className="sr-only" />
@@ -104,7 +104,7 @@ export function BriefForm({ requestId, initial, moodboard }: { requestId: string
         {Boolean(initial.preferred_colours || initial.avoid_colours || initial.style_keywords || initial.typography_aesthetic || initial.desired_feeling || initial.dislikes) && (
         <details className="rounded-2xl border border-line bg-surface p-4" open>
           <summary className="cursor-pointer font-medium">Creative direction <span className="font-normal text-ink-faint">(your earlier answers)</span></summary>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextArea label="Colours you'd love to see" name="preferred_colours" defaultValue={initial.preferred_colours} rows={2} maxLength={500} />
             <TextArea label="Colours to avoid" name="avoid_colours" defaultValue={initial.avoid_colours} rows={2} maxLength={500} />
             <TextArea label="A few words for the style" name="style_keywords" defaultValue={initial.style_keywords} rows={2} maxLength={500} hint="e.g. clean, playful, earthy, premium" />

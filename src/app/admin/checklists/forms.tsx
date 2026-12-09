@@ -14,7 +14,7 @@ type Item = { id: string; label: string; notes: string | null; required: boolean
 export function NewChecklistForm() {
   const [state, action] = useActionState<ActionState, FormData>(createChecklistAction, null);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+    <form action={action} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
       <Field id="cl-name" label="Name" name="name" maxLength={120} required placeholder="e.g. Signage approval checklist" />
       <SelectField label="Completed by" name="audience" defaultValue="client">
         <option value="client">The client’s approver</option>

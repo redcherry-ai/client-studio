@@ -62,7 +62,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
       {pkg.developed_from && <p className="-mt-4 mb-4 text-sm text-ink-soft">Developed from <Link href={`/projects/${id}/proofs/${pkg.developed_from.proof_package_id}`} className="text-cherry-700 hover:underline">your selected direction: Concept {pkg.developed_from.label} — {pkg.developed_from.title}</Link></p>}
       {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           {current && (
             <Card id="current">

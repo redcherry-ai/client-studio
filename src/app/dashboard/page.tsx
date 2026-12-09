@@ -68,13 +68,13 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
         {(permissions.data ?? []).length > 0 && <Badge tone="cherry">Designated artwork approver</Badge>}
       </div>
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat label="Active projects" value={active.length} href="/projects" />
         <Stat label="Needs your attention" value={attention.length + infoNeeded.length + toReview.length} hint="Proofs to review, or information requested" />
         <Stat label="Requests with Red Cherry" value={(requests.data ?? []).length} href="/requests" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardTitle>Your actions</CardTitle>
           {attention.length + infoNeeded.length + toReview.length + openTasks.length === 0 ? <EmptyState title="You're all caught up">Nothing is waiting on you right now.</EmptyState> : (

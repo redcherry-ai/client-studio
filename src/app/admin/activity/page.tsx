@@ -28,7 +28,7 @@ export default async function ActivityPage() {
         {(data ?? []).length === 0 ? <EmptyState title="No activity yet" /> : (
           <ul className="divide-y divide-line text-sm">
             {data!.map((e) => (
-              <li key={e.id} className="grid gap-1 py-3 sm:grid-cols-[180px_1fr]">
+              <li key={e.id} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
                 <span className="text-xs text-ink-faint">{formatDateTime(e.created_at)}</span>
                 <span>
                   <span className="font-medium">{e.event_type}</span>

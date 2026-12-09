@@ -27,7 +27,7 @@ function Inputs({ d, set, idp, autoNote }: { d: DiagState; set: (p: Partial<Diag
   return (
     <div className="space-y-2">
       {autoNote && <p className="text-xs text-ink-faint">Filled in from the browser you are using now. Please correct anything that is wrong.</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
           <label htmlFor={`${idp}-device`} className="mb-1 block text-xs font-medium">Device</label>
           <select id={`${idp}-device`} value={d.device} onChange={(e) => set({ device: e.target.value })} className={cn(inputStyles, 'py-1.5 text-sm')}>

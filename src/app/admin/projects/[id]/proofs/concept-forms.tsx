@@ -41,7 +41,7 @@ export function ConceptSettingsForm({ projectId, pkgId, s, locked }: { projectId
 
 function ConceptFields({ c, idp }: { c?: ConceptRow; idp: string }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Field id={`${idp}-title`} label="Title" name="title" defaultValue={c?.title} maxLength={120} required placeholder="e.g. Minimalist" />
       <Field id={`${idp}-ref`} label="Brief or mood board reference (optional)" name="reference_note" defaultValue={c?.reference_note ?? ''} maxLength={1000} />
       <div className="sm:col-span-2">

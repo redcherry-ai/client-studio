@@ -110,7 +110,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
       {pkg.developed_from && <p className="-mt-4 mb-4 text-sm text-ink-soft">Developed from <Link href={`/admin/projects/${id}/proofs/${pkg.developed_from.proof_package_id}`} className="text-cherry-700 hover:underline">Concept {pkg.developed_from.label} — {pkg.developed_from.title}</Link></p>}
       {pkg.description && <p className="-mt-4 mb-6 max-w-3xl whitespace-pre-wrap text-sm text-ink-soft">{pkg.description}</p>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         {concept ? <AdminConceptMain supabase={supabase} projectId={id} pkgId={pkgId} /> : (
         <div className="space-y-6">
           <Card id="draft" className="border-cherry-700/20">

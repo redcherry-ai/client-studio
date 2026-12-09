@@ -50,7 +50,7 @@ export async function ClientConceptView({ supabase, user, pkg, sent }: {
           <CardTitle>The concepts</CardTitle>
           <ConceptGallery concepts={review.concepts} selected={new Set(chosen.map((c) => c.id))} />
         </Card>
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
           <Card id="respond">
             <CardTitle>{closed ? 'Selections are closed' : mine ? 'Change your response' : 'Your response'}</CardTitle>
             {closed

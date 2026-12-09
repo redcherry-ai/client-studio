@@ -84,7 +84,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
       <Card className="mb-6">
         <CardTitle>Projects</CardTitle>
-        <form className="mb-5 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" method="get">
+        <form className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" method="get">
           <div>
             <label htmlFor="q" className="mb-1.5 block text-sm font-medium">Project</label>
             <input id="q" name="q" defaultValue={q} placeholder="Title or reference" className="block w-full rounded-xl border border-line px-3.5 py-2.5 text-sm" />
@@ -120,7 +120,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         )}
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="lg:col-span-2">
           <CardTitle action={<Link href="/admin/projects" className="text-sm text-cherry-700 hover:underline">Outstanding work</Link>}>Recent activity</CardTitle>
           {(recent.data ?? []).length === 0 ? <EmptyState title="No activity yet" /> : (

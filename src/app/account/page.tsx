@@ -21,7 +21,7 @@ export default async function AccountPage() {
   return (
     <PortalFrame user={user}>
       <PageHeader eyebrow="Account" title="Your account" description={user.email} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardTitle>Your details</CardTitle>
           <ProfileForm fullName={profile?.full_name ?? ''} phone={profile?.phone ?? ''} />

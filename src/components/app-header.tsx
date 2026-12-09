@@ -16,8 +16,10 @@ export function AppHeader({ user, nav }: { user: CurrentUser; nav: Array<{ href:
           ))}
         </nav>}
         <div className="order-2 flex items-center gap-3 text-sm lg:order-3">
-          <Link href="/account" className={`hidden max-w-[10rem] truncate text-ink-soft hover:text-cherry-800 ${user.isAdmin ? '2xl:block' : 'sm:block'}`} title={user.email}>
-            {name}
+          {/* Always visible beside Sign out: "Account" on small screens, the person's name on wide ones. */}
+          <Link href="/account" className="max-w-[10rem] truncate rounded-full px-2.5 py-1.5 text-ink-soft hover:bg-cherry-50 hover:text-cherry-800" title={`Your account (${user.email})`}>
+            <span className={user.isAdmin ? '2xl:hidden' : 'sm:hidden'}>Account</span>
+            <span className={`hidden ${user.isAdmin ? '2xl:inline' : 'sm:inline'}`}>{name}</span>
           </Link>
           <form action="/auth/signout" method="post">
             <button className="rounded-full border border-line px-3 py-1.5 text-ink-soft hover:border-cherry-200 hover:text-cherry-800">Sign out</button>

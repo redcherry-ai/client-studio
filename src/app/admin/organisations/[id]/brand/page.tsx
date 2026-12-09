@@ -32,7 +32,7 @@ export default async function AdminBrandHubPage({ params, searchParams }: { para
     <>
       <p className="mb-4 text-sm"><Link href={`/admin/organisations/${id}`} className="text-ink-soft hover:text-cherry-800">← {org.name}</Link></p>
       <PageHeader eyebrow={org.name} title="Brand Hub" description={pending ? `${pending} client upload${pending === 1 ? '' : 's'} awaiting your check.` : 'Logos, colours, fonts, guidelines and approved creative for this client.'} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <BrandHubView hub={hub} basePath={`/admin/organisations/${id}/brand`} canEdit admin maxMb={maxUploadMb()} showArchived={archived === '1'} />
         </div>

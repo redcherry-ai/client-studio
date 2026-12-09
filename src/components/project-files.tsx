@@ -70,7 +70,7 @@ export function ProjectFiles({ projectId, files, admin, currentUserId, maxMb, ca
       {canUpload && (admin ? (
         <div className="rounded-2xl border border-line bg-paper/50 p-4">
           <p className="mb-3 text-sm font-semibold">Upload files</p>
-          <div className="mb-3 grid gap-3 sm:grid-cols-2">
+          <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SelectField label="Type" name="category" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
               <option value="client_document">Client-Facing Document</option>
               <option value="deliverable">Final Deliverable</option>

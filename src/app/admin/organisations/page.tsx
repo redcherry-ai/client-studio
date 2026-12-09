@@ -18,7 +18,7 @@ export default async function OrganisationsPage() {
   return (
     <>
       <PageHeader eyebrow="Administration" title="Client organisations" description="Each organisation's projects, files and people are completely separated from every other client." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <Card>
           <CardTitle>All clients</CardTitle>
           {(orgs ?? []).length === 0 ? <EmptyState title="No client organisations yet">Create the first one using the form.</EmptyState> : (

@@ -58,7 +58,7 @@ export default async function OrganisationPage({ params }: { params: Promise<{ i
         description={<>Created {formatDate(org.created_at)} · {org.status === 'active' ? <Badge tone="success">Active</Badge> : <Badge tone="muted">Archived</Badge>}</>}
         actions={<Link href={`/admin/organisations/${org.id}/brand`} className={buttonStyles.secondary}>Brand Hub</Link>} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card>
             <CardTitle>People</CardTitle>
