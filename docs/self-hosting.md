@@ -13,7 +13,7 @@ One small Linux server in Sydney runs the portal, the virus scanner and the back
 | `caddy` (profile `web`) **or** `cloudflared` (profile `tunnel`) | The only way in. Caddy serves HTTPS on ports 80/443 with automatic certificates; a Cloudflare Tunnel needs no open ports but needs the domain's DNS on Cloudflare. |
 
 ## What was and wasn't tested here
-Tested on the local stack: the standalone portal build (`BUILD_STANDALONE=1`) serving the app, the ops worker's email, backup and health tasks, the backup → wipe → restore drill, and the scanner settings. **Not run here:** building the three container images, because this workspace's Docker has no access to package registries. Build them on the server (step 8 below) and do step 9's checks before any real client is invited.
+Tested on the local stack: the standalone portal build (`BUILD_STANDALONE=1`), which passed **all 70 browser tests** on a fresh database (9 Dec 2026, after a fix so redirects use `APP_URL` instead of the server's listen address and a test-locator fix); the ops worker's email, backup and health tasks, the backup → wipe → restore drill, and the scanner settings. **Not run here:** building the three container images, because this workspace's Docker has no access to package registries. Build them on the server (step 8 below) and do step 9's checks before any real client is invited.
 
 ## Sizing (measured on the local stack, 9 Dec 2026)
 * ClamAV: **1.1 GB** steady. With its default settings it briefly holds two copies of the virus database while reloading updates (**2.0 GB** peak, measured). The compose file sets `ConcurrentDatabaseReload no`, which keeps it at 1.1 GB; scans wait about a minute during each reload instead.

@@ -14,7 +14,7 @@ test.describe.serial('approval checklists', () => {
   test('Red Cherry builds and publishes a checklist; category defaults are listed', async ({ page }) => {
     await signIn(page, ADMIN);
     await page.goto('/admin/proofs');
-    await page.getByRole('link', { name: 'Approval checklists' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Approval checklists' }).click();
     await expect(page.getByRole('heading', { name: 'Approval checklists' })).toBeVisible();
     // Seeded starter checklists are the defaults for their categories.
     await expect(page.getByLabel('Packaging & Labels: client checklist')).toHaveValue(/[0-9a-f-]{36}/);
