@@ -68,6 +68,8 @@ test.describe.serial('version comparison', () => {
     await page.goto(adminProof);
     await page.getByRole('button', { name: 'Publish version 2 for client review' }).click();
     await expect(page.getByText('Version 2 published.')).toBeVisible();
+    // Quick-reference thumbnails of what the client now sees: the PDF's one page and the PNG.
+    await expect(page.getByTestId('admin-current-preview').getByTestId('pdf-thumb')).toHaveCount(2);
     reviewUrl = /https?:\/\/\S+\/projects\/[0-9a-f-]+\/proofs\/[0-9a-f-]+/.exec(await latestEmail(MANAGER, `Menu board (${TITLE})`))![0];
   });
 

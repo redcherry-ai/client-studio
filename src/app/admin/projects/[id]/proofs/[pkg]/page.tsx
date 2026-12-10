@@ -7,7 +7,8 @@ import { ApprovalRecords, FeedbackList, FinalFilesList, ProofStatusBadge, Versio
 import { Badge, Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth/dal';
 import { ROLE_LABELS, formatDate, formatDateTime } from '@/lib/labels';
-import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, nextNumber } from '@/lib/proofs';
+import { currentOf, draftOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, loadPreviews, nextNumber } from '@/lib/proofs';
+import { PreviewThumbnails } from '@/components/compare';
 import { maxUploadMb } from '@/lib/uploads';
 import { PromoteFileForm } from '@/components/brand-hub-client';
 import { BriefAnswersView } from '@/components/brief-answers';
@@ -62,6 +63,7 @@ export default async function AdminProofPage({ params, searchParams }: { params:
   const unsent = (deliverables ?? []).filter((f) => !sentIds.has(f.id) && f.status !== 'rejected')
     .map((f) => ({ id: f.id, name: f.original_filename, size: f.size_bytes, status: f.status }));
   const current = currentOf(pkg);
+  const previews = current && !website && !concept ? await loadPreviews(supabase, current.files.map((f) => f.file_id)) : null;
   const [internalChecklist, { data: checklistOptions }, { data: categoryDefaults }] = await Promise.all([
     loadChecklistVersion(supabase, current?.internal_checklist_version_id),
     supabase.from('approval_checklist_templates').select('id, name, audience').eq('status', 'published').order('name'),
@@ -141,6 +143,13 @@ export default async function AdminProofPage({ params, searchParams }: { params:
               </div>
             )}
           </Card>
+
+          {current && previews && (
+            <Card id="current-preview" data-testid="admin-current-preview">
+              <CardTitle>Version {current.version_number} as the client sees it</CardTitle>
+              <PreviewThumbnails files={current.files} previews={previews} />
+            </Card>
+          )}
 
           <Card id="approvals">
             <CardTitle>Approvals {!project.client_signoff_required && <Badge tone="muted">Client sign-off not required</Badge>}</CardTitle>

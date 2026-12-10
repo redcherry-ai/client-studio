@@ -46,6 +46,52 @@ function FilePreviewBlock({ f, preview }: { f: VersionFile; preview?: FilePrevie
   );
 }
 
+/** Small page thumbnails for quick reference (admin proof page). Each opens the full page in a new tab. */
+export function PreviewThumbnails({ files, previews }: { files: VersionFile[]; previews: Map<string, FilePreview> }) {
+  const sorted = [...files].sort((a, b) => a.sort_order - b.sort_order);
+  if (sorted.length === 0) return <p className="text-sm text-ink-faint">No files.</p>;
+  return (
+    <ul className="space-y-4" data-testid="preview-thumbnails">
+      {sorted.map((f) => {
+        const name = f.original_filename ?? f.file?.original_filename ?? 'File';
+        const available = f.file?.status === 'available';
+        const preview = previews.get(f.file_id);
+        const thumb = (src: string, alt: string, key?: number) => (
+          <a key={key} href={src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-line bg-white hover:border-cherry-700/40">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={alt} loading="lazy" data-testid="pdf-thumb" className="aspect-[3/4] w-full object-contain" />
+          </a>
+        );
+        let body: React.ReactNode;
+        if (!available) body = <p className="text-xs text-ink-faint">This file is not available.</p>;
+        else if (IMAGE.test(name)) body = <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{thumb(`/api/files/${f.file_id}/preview`, `Preview of ${name}`)}</div>;
+        else if (PDF.test(name) && preview?.status === 'ready' && preview.pages.length > 0) {
+          body = (
+            <>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{preview.pages.map((n) => thumb(`/api/files/${f.file_id}/preview?page=${n}`, `${name}, page ${n}`, n))}</div>
+              {preview.page_count && preview.page_count > preview.pages.length && (
+                <p className="mt-1 text-xs text-ink-faint">First {preview.pages.length} of {preview.page_count} pages.</p>
+              )}
+            </>
+          );
+        } else if (PDF.test(name) && (!preview || preview.status === 'pending' || preview.status === 'processing')) {
+          body = <p className="text-xs text-ink-faint" data-testid="preview-pending">Page previews are being prepared. Refresh in a moment.</p>;
+        } else body = <p className="text-xs text-ink-faint">No preview for this file type.</p>;
+        return (
+          <li key={f.file_id} className="space-y-2">
+            <div className="flex items-center gap-2 text-sm">
+              <FileIcon filename={name} />
+              <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+              {available && <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>}
+            </div>
+            {body}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function VersionColumn({ v, previews, website }: { v: Version; previews: Map<string, FilePreview>; website: boolean }) {
   return (
     <Card className="space-y-3 p-4 sm:p-5">
