@@ -28,7 +28,7 @@ export function ConceptGallery({ concepts, selected, footer }: { concepts: Conce
               <ul className="mt-3 space-y-1">
                 {c.files.map((f) => (
                   <li key={f.file_id} className="flex items-center gap-2 text-sm">
-                    <FileIcon filename={nameOf(f)} />
+                    <FileIcon filename={nameOf(f)} fileId={f.file_id} />
                     <span className="min-w-0 flex-1 truncate">{nameOf(f)}</span>
                     <span className="text-xs text-ink-faint">{formatBytes(f.size_bytes ?? f.file?.size_bytes)}</span>
                     <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-2 py-0.5 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>

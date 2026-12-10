@@ -10,13 +10,13 @@ import { pngSize, popplerRenderer, processPreviewQueue } from '../../src/lib/sca
 
 let w: World;
 
-async function storedProof(org: string, project: string, by: string, name: string, bytes: Uint8Array) {
+async function storedProof(org: string, project: string, by: string, name: string, bytes: Uint8Array, category = 'proof', clientVisible = false) {
   const id = randomUUID();
   const path = `${org}/${id}/${name}`;
   await service.storage.from('project-files').upload(path, bytes, { contentType: 'application/octet-stream' }).then((r) => { if (r.error) throw r.error; });
   return (await service.from('project_files').insert({
-    id, organisation_id: org, project_id: project, uploaded_by: by, category: 'proof', bucket: 'project-files', object_path: path,
-    original_filename: name, mime_type: 'application/pdf', size_bytes: bytes.length, sha256: 'a'.repeat(64), status: 'available', scan_status: 'clean', client_visible: false, // as uploaded by Red Cherry; publishing shares it
+    id, organisation_id: org, project_id: project, uploaded_by: by, category, bucket: 'project-files', object_path: path,
+    original_filename: name, mime_type: 'application/pdf', size_bytes: bytes.length, sha256: 'a'.repeat(64), status: 'available', scan_status: 'clean', client_visible: clientVisible, // proofs: as uploaded by Red Cherry; publishing shares them
   }).select('id').single().throwOnError()).data!;
 }
 
@@ -99,5 +99,21 @@ describe('PDF page previews', () => {
     // Clients cannot alter preview rows.
     await w.managerA.client.from('file_preview_pages').delete().eq('file_id', good.id);
     expect((await service.from('file_preview_pages').select('page_number').eq('file_id', good.id)).data!.length).toBe(2);
+  }, 180_000);
+
+  it('every released PDF gets previews, not only proofs; an internal working file stays hidden from the client', async () => {
+    const doc = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `doc-${randomUUID().slice(0, 6)}.pdf`, tinyPdf(1), 'client_document', true);
+    const internal = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `work-${randomUUID().slice(0, 6)}.pdf`, tinyPdf(1), 'working_file', false);
+    for (let i = 0; i < 100; i++) {
+      const s = await processPreviewQueue(service, popplerRenderer, 20, 20);
+      const mine = (await service.from('file_previews').select('status').in('file_id', [doc.id, internal.id])).data!;
+      if (s.claimed === 0 || (mine.length === 2 && mine.every((m) => ['ready', 'unsupported', 'failed'].includes(m.status)))) break;
+    }
+    const prev = (await service.from('file_previews').select('file_id, status').in('file_id', [doc.id, internal.id])).data!;
+    expect(prev.map((p) => p.status)).toEqual(['ready', 'ready']);
+    expect((await w.managerA.client.from('file_preview_pages').select('page_number').eq('file_id', doc.id)).data!.length).toBe(1);
+    expect((await w.managerA.client.from('file_preview_pages').select('page_number').eq('file_id', internal.id)).data).toEqual([]);
+    expect((await w.managerB.client.from('file_preview_pages').select('page_number').eq('file_id', doc.id)).data).toEqual([]);
+    expect((await w.admin.client.from('file_preview_pages').select('page_number').eq('file_id', internal.id)).data!.length).toBe(1);
   }, 180_000);
 });

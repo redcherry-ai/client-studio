@@ -93,7 +93,7 @@ export function ConceptEditor({ projectId, pkgId, c, maxMb }: { projectId: strin
         {c.files.length === 0 && <li className="text-sm text-ink-faint">No files yet.</li>}
         {c.files.map((f) => (
           <li key={f.file_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="concept-file">
-            <FileIcon filename={f.name} />
+            <FileIcon filename={f.name} fileId={f.file_id} />
             <span className="min-w-0 flex-1 truncate">{f.name}</span>
             <span className="text-xs text-ink-faint">{formatBytes(f.size)}</span>
             {f.status === 'available' ? <Badge tone="success">Security check passed</Badge> : f.status === 'rejected' ? <Badge tone="cherry">Rejected</Badge> : <Badge tone="progress">Security check in progress</Badge>}

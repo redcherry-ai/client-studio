@@ -34,7 +34,7 @@ export function Discussion({ projectId, messages, files, currentUserId, maxMb, c
                 <p className="mt-1 whitespace-pre-wrap break-words">{m.body}</p>
                 {byMessage(m.id).map((f) => (
                   <p key={f.id} className="mt-2 flex items-center gap-2 text-xs">
-                    <FileIcon filename={f.original_filename} className="h-7 w-7 text-[9px]" />
+                    <FileIcon filename={f.original_filename} fileId={f.id} className="h-7 w-7 text-[9px]" />
                     {f.status === 'available' ? <a className="text-cherry-700 underline" href={`/api/files/${f.id}/download`}>{f.original_filename}</a>
                       : <span className="text-ink-faint">{f.original_filename} (security check in progress)</span>}
                   </p>

@@ -65,7 +65,7 @@ export function VersionDetails({ v, website }: { v: Version; website: boolean })
         <ul className="space-y-1">
           {v.files.map((f) => (
             <li key={f.file_id} className="flex items-center gap-2 text-sm">
-              <FileIcon filename={f.original_filename ?? ''} />
+              <FileIcon filename={f.original_filename ?? ''} fileId={f.file_id} />
               <span className="min-w-0 flex-1 truncate">{f.original_filename}</span>
               <span className="text-xs text-ink-faint">{formatBytes(f.size_bytes)}</span>
               <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>
@@ -123,7 +123,7 @@ function AttachmentLinks({ files }: { files: FeedbackFile[] }) {
     <ul className="mt-2 space-y-1">
       {files.map((f) => (
         <li key={f.file_id} className="flex items-center gap-2 text-sm">
-          <FileIcon filename={f.file?.original_filename ?? ''} />
+          <FileIcon filename={f.file?.original_filename ?? ''} fileId={f.file_id} />
           <span className="min-w-0 flex-1 truncate">{f.file?.original_filename} <span className="text-ink-faint">· {f.kind === 'annotated_pdf' ? 'Annotated proof' : 'Attachment'}</span></span>
           {f.file?.status === 'available'
             ? <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>
@@ -231,7 +231,7 @@ export function FinalFilesList({ files }: { files: FinalFile[] }) {
           <ul className="space-y-1">
             {b.map((f) => (
               <li key={f.file_id} className="flex items-center gap-2 text-sm">
-                <FileIcon filename={f.file?.original_filename ?? ''} />
+                <FileIcon filename={f.file?.original_filename ?? ''} fileId={f.file_id} />
                 <span className="min-w-0 flex-1 truncate">{f.file?.original_filename}</span>
                 <span className="text-xs text-ink-faint">{formatBytes(f.file?.size_bytes)}</span>
                 <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>

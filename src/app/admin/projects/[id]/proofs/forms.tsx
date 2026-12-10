@@ -98,7 +98,7 @@ export function DraftFiles({ projectId, pkgId, versionId, website, files, maxMb 
         <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
           {files.map((f) => (
             <li key={f.file_id} className="flex flex-wrap items-center gap-3 p-3" data-testid="draft-file">
-              <FileIcon filename={f.name} />
+              <FileIcon filename={f.name} fileId={f.file_id} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{f.name}</p>
                 <p className="text-xs text-ink-faint">{formatBytes(f.size)} · {f.file_role === 'supporting_pdf' ? 'Supporting PDF' : f.file_role === 'screenshot' ? 'Screenshot' : 'Artwork'}</p>
@@ -397,7 +397,7 @@ export function FinalFilesForm({ projectId, pkgId, idempotencyKey, unsent, maxMb
               <li key={f.id} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="file" value={f.id} defaultChecked={f.status === 'available'} disabled={f.status !== 'available'} id={`final-${f.id}`} />
                 <label htmlFor={`final-${f.id}`} className="flex min-w-0 flex-1 items-center gap-2">
-                  <FileIcon filename={f.name} /><span className="truncate">{f.name}</span><span className="text-xs text-ink-faint">{formatBytes(f.size)}</span>
+                  <FileIcon filename={f.name} fileId={f.id} /><span className="truncate">{f.name}</span><span className="text-xs text-ink-faint">{formatBytes(f.size)}</span>
                 </label>
                 {f.status === 'available' ? <Badge tone="success">Security check passed</Badge> : f.status === 'rejected' ? <Badge tone="cherry">Rejected</Badge> : <Badge tone="progress">Security check in progress</Badge>}
               </li>

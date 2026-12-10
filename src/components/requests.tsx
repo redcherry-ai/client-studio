@@ -64,7 +64,7 @@ export function AttachmentList({ files, canRemove, currentUserId, empty = 'No fi
     <ul className="divide-y divide-line">
       {files.map((f) => (
         <li key={f.id} className="flex items-center gap-3 py-3">
-          <FileIcon filename={f.original_filename} />
+          <FileIcon filename={f.original_filename} fileId={f.id} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{f.original_filename}</p>
             <p className="text-xs text-ink-faint">{formatBytes(f.size_bytes)} · added {formatDateTime(f.created_at)}</p>

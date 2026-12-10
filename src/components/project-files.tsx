@@ -46,7 +46,7 @@ export function ProjectFiles({ projectId, files, admin, currentUserId, maxMb, ca
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {g.items.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center gap-3 p-3" data-testid="project-file">
-                <FileIcon filename={f.original_filename} />
+                <FileIcon filename={f.original_filename} fileId={f.id} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{f.original_filename}</p>
                   <p className="text-xs text-ink-faint">{formatBytes(f.size_bytes)} · {f.uploader?.is_admin ? 'Red Cherry' : (f.uploader?.full_name ?? f.uploader?.email ?? '')} · {formatDateTime(f.created_at)}</p>

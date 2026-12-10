@@ -17,7 +17,7 @@ function AssetCard({ a, profileId, canEdit, admin, maxMb }: { a: BrandAsset; pro
         {f && f.status === 'available' && RASTER.test(f.original_filename)
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed preview URL; not optimisable
           ? <img src={`/api/files/${f.id}/preview`} alt={a.title} className="max-h-full max-w-full object-contain" loading="lazy" />
-          : <FileIcon filename={f?.original_filename ?? ''} />}
+          : <FileIcon filename={f?.original_filename ?? ''} fileId={f?.id} />}
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{a.title}</p>
@@ -182,7 +182,7 @@ export function BrandReferences({ refs, empty }: { refs: Refs; empty?: string })
         const newer = v?.asset && v.asset.current_version_id !== v.id;
         return (
           <li key={r.id} className="flex items-center gap-3 text-sm">
-            <FileIcon filename={v?.file?.original_filename ?? ''} />
+            <FileIcon filename={v?.file?.original_filename ?? ''} fileId={v?.file?.id} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{v?.asset?.title ?? 'Brand asset'} <span className="font-normal text-ink-faint">· version {v?.version_number}</span></span>
               <span className="block truncate text-xs text-ink-faint">{v?.file?.original_filename}{newer ? ' · a newer version is in the Brand Hub' : ''}</span>

@@ -96,6 +96,13 @@ test.describe.serial('version comparison', () => {
     await expect(docx.getByRole('link', { name: 'Download' })).toBeVisible();
     v1PdfId = /\/api\/files\/([0-9a-f-]+)\/preview/.exec((await a.getByTestId('pdf-page').first().getAttribute('src'))!)![1];
 
+    // Any PDF icon opens the portal's page preview (images, never the PDF itself) in a new tab.
+    const [viewer] = await Promise.all([page.context().waitForEvent('page'), a.getByTestId('pdf-preview-link').first().click()]);
+    await expect(viewer).toHaveURL(new RegExp(`/files/${v1PdfId}/view$`));
+    await expect(viewer.getByTestId('preview-page')).toHaveCount(2);
+    expect((await imagesLoaded(viewer, '[data-testid="preview-page"]')).every((w) => w > 0)).toBe(true);
+    await viewer.close();
+
     // Choosing versions explicitly works too.
     await page.getByLabel('Compare').selectOption({ label: 'Version 2 (current)' });
     await page.getByLabel('with').selectOption({ label: 'Version 1' });
@@ -118,5 +125,7 @@ test.describe.serial('version comparison', () => {
     expect(compare?.status()).toBe(404);
     const img = await page.request.get(`/api/files/${v1PdfId}/preview?page=1`, { maxRedirects: 0 });
     expect(img.status()).toBe(404);
+    const viewer = await page.goto(`/files/${v1PdfId}/view`);
+    expect(viewer?.status()).toBe(404);
   });
 });

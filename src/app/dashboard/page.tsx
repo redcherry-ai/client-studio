@@ -111,7 +111,7 @@ export default async function ClientDashboard({ searchParams }: { searchParams: 
             <ul className="space-y-3 text-sm">
               {files.data!.map((f) => (
                 <li key={f.id} className="flex items-center gap-3">
-                  <FileIcon filename={f.original_filename} className="h-8 w-8 text-[9px]" />
+                  <FileIcon filename={f.original_filename} fileId={f.id} className="h-8 w-8 text-[9px]" />
                   <span className="min-w-0"><a href={`/api/files/${f.id}/download`} className="block truncate font-medium hover:text-cherry-800">{f.original_filename}</a>
                     <span className="text-xs text-ink-faint">{f.project.title} · {formatBytes(f.size_bytes)} · {formatDate(f.released_at)}</span></span>
                 </li>

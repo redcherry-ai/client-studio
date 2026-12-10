@@ -36,7 +36,7 @@ function FilePreviewBlock({ f, preview }: { f: VersionFile; preview?: FilePrevie
   return (
     <li className="space-y-2" data-testid="compare-file">
       <div className="flex items-center gap-2 text-sm">
-        <FileIcon filename={name} />
+        <FileIcon filename={name} fileId={f.file_id} />
         <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
         <span className="text-xs text-ink-faint">{formatBytes(f.size_bytes)}</span>
         {available && <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>}
@@ -80,7 +80,7 @@ export function PreviewThumbnails({ files, previews }: { files: VersionFile[]; p
         return (
           <li key={f.file_id} className="space-y-2">
             <div className="flex items-center gap-2 text-sm">
-              <FileIcon filename={name} />
+              <FileIcon filename={name} fileId={f.file_id} />
               <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
               {available && <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>}
             </div>
