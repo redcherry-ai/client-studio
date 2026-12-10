@@ -5,7 +5,8 @@
  *   node --experimental-strip-types workers/scan-worker.ts            # loop
  *   node --experimental-strip-types workers/scan-worker.ts --once     # single pass
  *
- * Also renders private page previews of released proof PDFs (needs poppler-utils: pdfinfo, pdftoppm).
+ * Also renders private previews of released PDFs, AI, EPS, SVG, GIF, TIFF, BMP, HEIC and PSD files
+ * (needs poppler-utils, ghostscript, rsvg-convert and ImageMagick; see src/lib/scanning/previews.ts).
  *
  * Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, CLAMD_HOST (127.0.0.1), CLAMD_PORT (3310), SCAN_INTERVAL_MS (10000),
  *      PREVIEW_MAX_PAGES (20; 0 turns page previews off)
@@ -15,7 +16,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { clamdScanner } from '../src/lib/scanning/clamd.ts';
 import { cleanupAbandonedUploads, processScanQueue } from '../src/lib/scanning/worker.ts';
-import { popplerRenderer, processPreviewQueue } from '../src/lib/scanning/previews.ts';
+import { fileRenderer, processPreviewQueue } from '../src/lib/scanning/previews.ts';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
@@ -63,7 +64,7 @@ async function tick() {
   if (notify) await kickEmail();
   if (previewPages > 0) {
     for (;;) {
-      const p = await processPreviewQueue(admin, popplerRenderer, 3, previewPages);
+      const p = await processPreviewQueue(admin, fileRenderer, 3, previewPages);
       if (p.claimed) console.log(`[preview] ${JSON.stringify(p)}`);
       if (p.claimed < 3) break;
     }

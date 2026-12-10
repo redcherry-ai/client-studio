@@ -90,7 +90,7 @@ test.describe.serial('projects', () => {
     const dl = await client.request.get(await client.getByTestId('project-file').filter({ hasText: `menu-copy-${run}.pdf` }).getByRole('link', { name: 'Download' }).getAttribute('href') as string, { maxRedirects: 0 });
     expect(dl.status()).toBe(303);
     await client.goto('/dashboard');
-    await expect(client.getByRole('link', { name: `menu-copy-${run}.pdf` })).toBeVisible();
+    await expect(client.getByRole('link', { name: `menu-copy-${run}.pdf`, exact: true })).toBeVisible();
 
     // Sharing the internal document makes it appear for the client.
     await page.getByTestId('project-file').filter({ hasText: `pricing-draft-${run}.pdf` }).getByRole('button', { name: 'Share with client' }).click();

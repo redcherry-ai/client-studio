@@ -5,13 +5,31 @@ import path from 'node:path';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * PDF page previews (enhancement E3d). Runs in the scan worker, after files are
- * released. Uses poppler-utils (pdfinfo + pdftoppm) on the worker host only;
- * the PDF has already passed the malware scan. Pages are rendered to PNG and
- * stored privately in project-files under previews/<file id>/.
+ * Page and image previews (E3d, extended). Runs in the scan worker, only for
+ * files that have ALREADY passed the malware scan and been released. Every
+ * format is converted to PNG on the worker host; the portal only ever shows
+ * those PNGs (in <img>), never the original file. Stored privately in
+ * project-files under previews/<file id>/.
+ *
+ *   PDF, PDF-compatible AI   poppler (pdfinfo + pdftoppm), up to maxPages pages
+ *   EPS, PostScript AI       Ghostscript with -dSAFER, first page
+ *   SVG                      librsvg (rsvg-convert): no scripts, no network,
+ *                            no files outside its own empty temp folder
+ *   GIF TIFF BMP HEIC PSD    ImageMagick with the coder forced from the verified
+ *                            file signature (never guessed), strict resource
+ *                            limits, first frame / flattened composite only
+ *
+ * Bytes that don't match the extension's real format are recorded as
+ * 'unsupported' and never handed to a converter.
  */
 export type RenderedPage = { page: number; png: Uint8Array; width: number; height: number };
 export type PdfRenderer = (pdf: Uint8Array, maxPages: number) => Promise<{ pageCount: number; pages: RenderedPage[] }>;
+/** Renders any supported file; 'unsupported' when the bytes are not the format the name claims. */
+export type FileRenderer = (bytes: Uint8Array, filename: string, maxPages: number) => Promise<{ pageCount: number; pages: RenderedPage[] } | 'unsupported'>;
+
+/** Extensions the worker makes previews for (keep in step with claim_files_for_preview). */
+export const RENDERED_EXTENSIONS = ['pdf', 'ai', 'eps', 'svg', 'gif', 'tif', 'tiff', 'bmp', 'heic', 'heif', 'psd'] as const;
+const MAX_SIDE = 1400;
 export type PreviewSummary = { claimed: number; ready: number; failed: number };
 
 type Claimed = { file_id: string; organisation_id: string; object_path: string; original_filename: string };
@@ -54,7 +72,84 @@ export const popplerRenderer: PdfRenderer = async (pdf, maxPages) => {
   }
 };
 
-export async function processPreviewQueue(admin: SupabaseClient, render: PdfRenderer, limit = 3, maxPages = 20): Promise<PreviewSummary> {
+const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
+const startsWith = (b: Uint8Array, sig: number[], at = 0) => sig.every((v, i) => b[at + i] === v);
+
+/** What the bytes really are, from their signature. Null when unknown. */
+export function sniffFormat(b: Uint8Array): 'pdf' | 'ps' | 'eps-dos' | 'svg' | 'gif' | 'tiff' | 'bmp' | 'heic' | 'psd' | null {
+  if (b.length < 12) return null;
+  if (ascii(b, 0, 5) === '%PDF-') return 'pdf';
+  if (ascii(b, 0, 4) === '%!PS') return 'ps';
+  if (startsWith(b, [0xc5, 0xd0, 0xd3, 0xc6])) return 'eps-dos';
+  if (ascii(b, 0, 4) === 'GIF8') return 'gif';
+  if (startsWith(b, [0x49, 0x49, 0x2a, 0x00]) || startsWith(b, [0x4d, 0x4d, 0x00, 0x2a])) return 'tiff';
+  if (ascii(b, 0, 2) === 'BM') return 'bmp';
+  if (ascii(b, 0, 4) === '8BPS') return 'psd';
+  if (ascii(b, 4, 8) === 'ftyp' && /^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(ascii(b, 8, 12))) return 'heic';
+  const head = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, 4096)).replace(/^\ufeff/, '').trimStart();
+  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return 'svg';
+  return null;
+}
+
+/** Which converter a file name + real format pair goes to; null = unsupported. */
+export function converterFor(filename: string, format: ReturnType<typeof sniffFormat>): 'poppler' | 'ghostscript' | 'svg' | 'imagemagick' | null {
+  const ext = /\.([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase() ?? '';
+  if (ext === 'pdf') return format === 'pdf' ? 'poppler' : null;
+  if (ext === 'ai') return format === 'pdf' ? 'poppler' : format === 'ps' ? 'ghostscript' : null;
+  if (ext === 'eps') return format === 'ps' || format === 'eps-dos' ? 'ghostscript' : null;
+  if (ext === 'svg') return format === 'svg' ? 'svg' : null;
+  const want: Record<string, string> = { gif: 'gif', tif: 'tiff', tiff: 'tiff', bmp: 'bmp', heic: 'heic', heif: 'heic', psd: 'psd' };
+  return want[ext] && want[ext] === format ? 'imagemagick' : null;
+}
+
+let magickBin: string | undefined;
+async function magick(): Promise<string> {
+  if (!magickBin) magickBin = await run('magick', ['-version'], 10_000).then(() => 'magick', () => 'convert'); // ImageMagick 7, else 6
+  return magickBin;
+}
+const MAGICK_LIMITS = ['-limit', 'memory', '256MiB', '-limit', 'map', '512MiB', '-limit', 'disk', '1GiB', '-limit', 'area', '128MP',
+  '-limit', 'width', '16KP', '-limit', 'height', '16KP', '-limit', 'time', '90'];
+
+/** Shrinks a PNG so its longest side is at most MAX_SIDE (no-op when already smaller). */
+async function fitPng(file: string): Promise<void> {
+  await run(await magick(), [...MAGICK_LIMITS, `png:${file}`, '-resize', `${MAX_SIDE}x${MAX_SIDE}>`, '-strip', `png:${file}`], 90_000);
+}
+
+async function onePage(file: string): Promise<{ pageCount: number; pages: RenderedPage[] }> {
+  const png = new Uint8Array(await readFile(file));
+  const size = pngSize(png);
+  if (!size) throw new Error('converter produced no image');
+  return { pageCount: 1, pages: [{ page: 1, png, ...size }] };
+}
+
+/** Renders PDF, AI, EPS, SVG, GIF, TIFF, BMP, HEIC and PSD files (see the module comment). */
+export const fileRenderer: FileRenderer = async (bytes, filename, maxPages) => {
+  const format = sniffFormat(bytes);
+  const conv = converterFor(filename, format);
+  if (!conv) return 'unsupported';
+  if (conv === 'poppler') return popplerRenderer(bytes, maxPages);
+  const dir = await mkdtemp(path.join(tmpdir(), 'rc-preview-'));
+  try {
+    const input = path.join(dir, 'input');
+    const out = path.join(dir, 'page-1.png');
+    await writeFile(input, bytes);
+    if (conv === 'ghostscript') {
+      await run('gs', ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOINTERPOLATE', '-dEPSCrop', '-sDEVICE=png16m', '-r150',
+        '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', '-dFirstPage=1', '-dLastPage=1', `-sOutputFile=${out}`, input], 90_000);
+    } else if (conv === 'svg') {
+      await run('rsvg-convert', ['--format', 'png', '--keep-aspect-ratio', '--width', String(MAX_SIDE), '--output', out, input], 60_000);
+    } else {
+      const coder = format as string; // forced from the verified signature, never guessed by ImageMagick
+      await run(await magick(), [...MAGICK_LIMITS, `${coder}:${input}[0]`, '-auto-orient', '-background', 'none', '-resize', `${MAX_SIDE}x${MAX_SIDE}>`, '-strip', `png:${out}`], 90_000);
+    }
+    await fitPng(out);
+    return await onePage(out);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+};
+
+export async function processPreviewQueue(admin: SupabaseClient, render: FileRenderer, limit = 3, maxPages = 20): Promise<PreviewSummary> {
   const { data, error } = await admin.rpc('claim_files_for_preview', { p_limit: limit });
   if (error) throw error;
   const files = (data ?? []) as Claimed[];
@@ -64,11 +159,12 @@ export async function processPreviewQueue(admin: SupabaseClient, render: PdfRend
       const { data: blob, error: dl } = await admin.storage.from('project-files').download(f.object_path);
       if (dl || !blob) throw new Error(`download failed: ${dl?.message ?? 'no data'}`);
       const bytes = new Uint8Array(await blob.arrayBuffer());
-      if (String.fromCharCode(...bytes.subarray(0, 5)) !== '%PDF-') {
-        await admin.rpc('record_file_preview', { p_file_id: f.file_id, p_status: 'unsupported', p_detail: 'Not a PDF document' }).throwOnError();
+      const result = await render(bytes, f.original_filename, maxPages);
+      if (result === 'unsupported') {
+        await admin.rpc('record_file_preview', { p_file_id: f.file_id, p_status: 'unsupported', p_detail: 'Not the format its name says' }).throwOnError();
         continue;
       }
-      const { pageCount, pages } = await render(bytes, maxPages);
+      const { pageCount, pages } = result;
       if (pages.length === 0) throw new Error('no pages rendered');
       const recorded = [];
       for (const p of pages) {

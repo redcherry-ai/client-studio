@@ -97,7 +97,7 @@ test.describe.serial('version comparison', () => {
     v1PdfId = /\/api\/files\/([0-9a-f-]+)\/preview/.exec((await a.getByTestId('pdf-page').first().getAttribute('src'))!)![1];
 
     // Any PDF icon opens the portal's page preview (images, never the PDF itself) in a new tab.
-    const [viewer] = await Promise.all([page.context().waitForEvent('page'), a.getByTestId('pdf-preview-link').first().click()]);
+    const [viewer] = await Promise.all([page.context().waitForEvent('page'), a.getByTestId('file-preview-link').first().click()]);
     await expect(viewer).toHaveURL(new RegExp(`/files/${v1PdfId}/view$`));
     await expect(viewer.getByTestId('preview-page')).toHaveCount(2);
     expect((await imagesLoaded(viewer, '[data-testid="preview-page"]')).every((w) => w > 0)).toBe(true);

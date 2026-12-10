@@ -288,3 +288,19 @@ Functions: `duplicate_job_request(source request or project, copy mood board?, r
   * One request covers at most 2 GB or 500 files. Beyond that the person is asked to choose fewer files.
   * If the browser cannot build the ZIP (for example, low memory on an older phone), it offers the files one by one instead.
 * **Not built yet (needs the worker server, decision F6):** background ZIPs prepared on the server for very large selections, with an emailed link. Until the worker is deployed, the browser method above is the only bulk download.
+
+## Previews for every file icon (migrations 20261213000100, 20261214000100)
+
+* **What opens:** clicking a file icon anywhere in the portal opens `/files/:id/view` in a new tab. The page checks the file as the signed-in user (RLS), so someone who cannot see the file gets a 404.
+  * JPG, PNG and WEBP are shown as the image itself through `/api/files/:id/preview` (short-lived signed link).
+  * TXT and CSV: the server reads the first 256 KB and shows it as escaped text or a table (up to 500 rows). Nothing in the file is run or rendered as HTML.
+  * PDF, AI, EPS, SVG, GIF, TIFF, BMP, HEIC/HEIF and PSD are shown as PNG pages the scan worker makes. The original file is never rendered in the browser.
+  * Office, InDesign, Figma, Sketch, XD, Affinity, CorelDRAW, fonts, video and archives have no preview. The icon is plain and the file is downloaded as before.
+* **Worker queue:** `claim_files_for_preview` now queues every released file with one of the rendered extensions, not only proof PDFs. The list matches `RENDERED_EXTENSIONS` in `src/lib/scanning/previews.ts`, and a unit test checks that they agree.
+* **Converters:** the worker checks the file's real signature and only uses a converter when the name and signature agree; anything else is marked `unsupported`.
+  * poppler: PDF, and AI files saved with PDF compatibility.
+  * Ghostscript with `-dSAFER`: EPS, and PostScript-based AI. A test confirms that a PostScript file cannot read local files.
+  * `rsvg-convert`: SVG.
+  * ImageMagick: GIF, TIFF, BMP, HEIC and PSD, with the coder forced from the signature and resource limits applied.
+  Only the first page or frame of non-PDF files is shown.
+* **Deployment note:** the worker image adds `ghostscript`, `rsvg-convert`, `font-dejavu`, `imagemagick`, `imagemagick-heic` and `imagemagick-tiff`. These Alpine package names could not be checked from the development environment, so the image build runs a self-check and fails if any converter or ImageMagick coder is missing.

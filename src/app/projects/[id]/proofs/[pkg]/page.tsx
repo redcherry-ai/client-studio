@@ -82,7 +82,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
               {previews && current.files.length > 0 && (
                 <div className="mt-4 border-t border-line pt-4" data-testid="client-current-preview">
                   <h3 className="mb-2 text-sm font-semibold">Pages</h3>
-                  <PreviewThumbnails files={current.files} previews={previews} />
+                  <PreviewThumbnails files={current.files} previews={previews} downloads={false} />
                   <p className="mt-2 text-xs text-ink-faint">Select a page to see it full size. Previews are for checking only; download the file for print-accurate colour.</p>
                 </div>
               )}

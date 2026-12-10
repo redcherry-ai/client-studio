@@ -74,3 +74,20 @@ export async function authorisePdfPage(userClient: SupabaseClient, adminClient: 
   if (error || !data) return { ok: false, reason: 'not_found' };
   return { ok: true, url: data.signedUrl, filename: `${file.original_filename} page ${page}` };
 }
+
+const TEXT_READABLE = /\.(txt|csv)$/i;
+
+/**
+ * Plain-text preview (TXT/CSV): the same RLS lookup and release check as a
+ * download, then a short-lived signed URL that the SERVER reads (only the first
+ * few hundred KB). The text is shown escaped inside the portal page; the file is
+ * never served to the browser as a document.
+ */
+export async function authoriseTextRead(userClient: SupabaseClient, adminClient: SupabaseClient, fileId: string): Promise<DownloadDecision> {
+  const file = await releasedFile(userClient, fileId);
+  if ('ok' in file) return file;
+  if (!TEXT_READABLE.test(file.original_filename)) return { ok: false, reason: 'not_previewable' };
+  const { data, error } = await adminClient.storage.from('project-files').createSignedUrl(file.object_path, DOWNLOAD_URL_TTL_SECONDS);
+  if (error || !data) return { ok: false, reason: 'not_found' };
+  return { ok: true, url: data.signedUrl, filename: file.original_filename };
+}

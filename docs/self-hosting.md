@@ -8,7 +8,7 @@ One small Linux server in Sydney runs the portal, the virus scanner and the back
 |---|---|
 | `app` | The portal (Next.js standalone server, `deploy/app.Dockerfile`) |
 | `clamav` | ClamAV virus scanner with automatic definition updates. No published port. |
-| `scan-worker` | Scans every upload before release; renders PDF page previews |
+| `scan-worker` | Scans every upload before release; renders preview images (PDF, AI, EPS, SVG, GIF, TIFF, BMP, HEIC, PSD) |
 | `ops` | Sends queued email every minute; nightly encrypted database backup; weekly encrypted file backup; hourly health check with email alerts (`workers/ops.ts`) |
 | `caddy` (profile `web`) **or** `cloudflared` (profile `tunnel`) | The only way in. Caddy serves HTTPS on ports 80/443 with automatic certificates; a Cloudflare Tunnel needs no open ports but needs the domain's DNS on Cloudflare. |
 

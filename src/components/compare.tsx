@@ -47,7 +47,7 @@ function FilePreviewBlock({ f, preview }: { f: VersionFile; preview?: FilePrevie
 }
 
 /** Small page thumbnails for quick reference (admin proof page). Each opens the full page in a new tab. */
-export function PreviewThumbnails({ files, previews }: { files: VersionFile[]; previews: Map<string, FilePreview> }) {
+export function PreviewThumbnails({ files, previews, downloads = true }: { files: VersionFile[]; previews: Map<string, FilePreview>; downloads?: boolean }) {
   const sorted = [...files].sort((a, b) => a.sort_order - b.sort_order);
   if (sorted.length === 0) return <p className="text-sm text-ink-faint">No files.</p>;
   return (
@@ -82,7 +82,7 @@ export function PreviewThumbnails({ files, previews }: { files: VersionFile[]; p
             <div className="flex items-center gap-2 text-sm">
               <FileIcon filename={name} fileId={f.file_id} />
               <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-              {available && <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>}
+              {available && downloads && <a href={`/api/files/${f.file_id}/download`} className="rounded-full px-3 py-1 text-xs font-medium text-cherry-700 hover:bg-cherry-50">Download</a>}
             </div>
             {body}
           </li>

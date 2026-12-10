@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { tinyPdf } from '../pdf-fixture';
 import { buildWorld, directVersion, proofPackage, service, type World } from './fixtures';
-import { pngSize, popplerRenderer, processPreviewQueue } from '../../src/lib/scanning/previews';
+import { fileRenderer, pngSize, popplerRenderer, processPreviewQueue } from '../../src/lib/scanning/previews';
 
 let w: World;
 
@@ -68,7 +68,7 @@ describe('PDF page previews', () => {
     const fake = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `fake-${randomUUID().slice(0, 6)}.pdf`, new TextEncoder().encode('not a pdf'));
     // Other tests leave fixture rows with no stored bytes in the queue; work through it until ours are done.
     for (let i = 0; i < 100; i++) {
-      const s = await processPreviewQueue(service, popplerRenderer, 20, 20);
+      const s = await processPreviewQueue(service, fileRenderer, 20, 20);
       const mine = (await service.from('file_previews').select('status').in('file_id', [good.id, fake.id])).data!;
       if (s.claimed === 0 || (mine.length === 2 && mine.every((m) => ['ready', 'unsupported', 'failed'].includes(m.status)))) break;
     }
@@ -105,7 +105,7 @@ describe('PDF page previews', () => {
     const doc = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `doc-${randomUUID().slice(0, 6)}.pdf`, tinyPdf(1), 'client_document', true);
     const internal = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `work-${randomUUID().slice(0, 6)}.pdf`, tinyPdf(1), 'working_file', false);
     for (let i = 0; i < 100; i++) {
-      const s = await processPreviewQueue(service, popplerRenderer, 20, 20);
+      const s = await processPreviewQueue(service, fileRenderer, 20, 20);
       const mine = (await service.from('file_previews').select('status').in('file_id', [doc.id, internal.id])).data!;
       if (s.claimed === 0 || (mine.length === 2 && mine.every((m) => ['ready', 'unsupported', 'failed'].includes(m.status)))) break;
     }
@@ -115,5 +115,28 @@ describe('PDF page previews', () => {
     expect((await w.managerA.client.from('file_preview_pages').select('page_number').eq('file_id', internal.id)).data).toEqual([]);
     expect((await w.managerB.client.from('file_preview_pages').select('page_number').eq('file_id', doc.id)).data).toEqual([]);
     expect((await w.admin.client.from('file_preview_pages').select('page_number').eq('file_id', internal.id)).data!.length).toBe(1);
+  }, 180_000);
+  it('logos and design files (EPS, SVG) get a preview; a file disguised as one is unsupported; other types are never queued', async () => {
+    const t = (s: string) => new TextEncoder().encode(s);
+    const tag = randomUUID().slice(0, 6);
+    const eps = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `logo-${tag}.EPS`,
+      t('%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 120 60\n0 0 120 60 rectfill showpage\n'), 'client_document', true);
+    const svg = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `mark-${tag}.svg`,
+      t('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><rect width="20" height="10"/></svg>'), 'client_document', true);
+    const fake = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `fake-${tag}.gif`, tinyPdf(1), 'client_document', true);
+    const txt = await storedProof(w.orgA.id, w.projA1.id, w.admin.id, `notes-${tag}.txt`, t('hello'), 'client_document', true);
+    const ids = [eps.id, svg.id, fake.id];
+    for (let i = 0; i < 100; i++) {
+      const s = await processPreviewQueue(service, fileRenderer, 20, 20);
+      const mine = (await service.from('file_previews').select('status').in('file_id', ids)).data!;
+      if (s.claimed === 0 || (mine.length === 3 && mine.every((m) => ['ready', 'unsupported', 'failed'].includes(m.status)))) break;
+    }
+    const status = new Map((await service.from('file_previews').select('file_id, status').in('file_id', [...ids, txt.id])).data!.map((p) => [p.file_id, p.status]));
+    expect(status.get(eps.id)).toBe('ready');
+    expect(status.get(svg.id)).toBe('ready');
+    expect(status.get(fake.id)).toBe('unsupported');
+    expect(status.has(txt.id)).toBe(false);
+    expect((await w.managerA.client.from('file_preview_pages').select('page_number').eq('file_id', eps.id)).data!.length).toBe(1);
+    expect((await w.managerB.client.from('file_preview_pages').select('page_number').eq('file_id', eps.id)).data).toEqual([]);
   }, 180_000);
 });

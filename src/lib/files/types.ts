@@ -32,3 +32,19 @@ export function fileExtension(filename: string): string {
 export function isAllowedUpload(filename: string): boolean {
   return (ALLOWED_UPLOAD_EXTENSIONS as readonly string[]).includes(fileExtension(filename));
 }
+
+/**
+ * Types the worker turns into PNG preview pages (MUST match RENDERED_EXTENSIONS
+ * in src/lib/scanning/previews.ts and the list in claim_files_for_preview).
+ */
+export const RENDERED_PREVIEW_EXTENSIONS = ['pdf', 'ai', 'eps', 'svg', 'gif', 'tif', 'tiff', 'bmp', 'heic', 'heif', 'psd'] as const;
+/** Types the portal shows directly: images in <img>, text read on the server. */
+export const DIRECT_PREVIEW_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'txt', 'csv'] as const;
+
+export function isViewable(filename: string): boolean {
+  const ext = fileExtension(filename);
+  return (RENDERED_PREVIEW_EXTENSIONS as readonly string[]).includes(ext) || (DIRECT_PREVIEW_EXTENSIONS as readonly string[]).includes(ext);
+}
+export function isRenderedPreview(filename: string): boolean {
+  return (RENDERED_PREVIEW_EXTENSIONS as readonly string[]).includes(fileExtension(filename));
+}
