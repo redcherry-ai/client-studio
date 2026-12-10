@@ -1,23 +1,37 @@
 #!/usr/bin/env node
 /**
- * LOCAL DEVELOPMENT ONLY — creates two unrelated demonstration client
- * organisations with fictional people, projects and proofs so the UI and the
- * tenant boundaries can be explored. Refuses to run against a non-local URL.
+ * Creates two unrelated demonstration client organisations with fictional
+ * people, projects and proofs so the UI and the tenant boundaries can be
+ * explored.
  *
  *   node --env-file=.env.local scripts/seed-demo.mjs
  *
- * All demo accounts use the password printed at the end.
+ * Local projects use the fixed demo password printed at the end. A hosted
+ * STAGING project (never production) needs `--staging` and a DEMO_PASSWORD of
+ * at least 16 characters, because a hosted project is reachable from the
+ * internet and the fixed password is published in this repository:
+ *
+ *   DEMO_PASSWORD=... node scripts/seed-demo.mjs --staging
  */
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(url ?? '')) {
-  console.error('Refusing to seed demo data into a non-local Supabase project.');
-  process.exit(1);
+const isLocal = /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url ?? '');
+const staging = process.argv.includes('--staging');
+let PASSWORD = 'RedCherryDemo2026';
+if (!isLocal) {
+  if (!staging || !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url ?? '')) {
+    console.error('Refusing to seed demo data into a non-local Supabase project (a hosted staging project needs --staging).');
+    process.exit(1);
+  }
+  if ((process.env.DEMO_PASSWORD ?? '').length < 16) {
+    console.error('A hosted staging project needs DEMO_PASSWORD of at least 16 characters; the local demo password is public.');
+    process.exit(1);
+  }
+  PASSWORD = process.env.DEMO_PASSWORD;
 }
 const db = createClient(url, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-const PASSWORD = 'RedCherryDemo2026';
 const must = async (p) => { const { data, error } = await p; if (error) throw error; return data; };
 
 async function user(email, fullName, isAdmin = false) {
@@ -85,7 +99,7 @@ await project(tui, 'Winter menu boards', 'in_progress', 21);
 await project(harbour, 'Clinic window signage', 'awaiting_final_approval', 7);
 await db.from('project_memberships').upsert({ project_id: cups, organisation_id: tui, user_id: ids['sam@tui-coffee.test'] }, { onConflict: 'project_id,user_id' });
 
-console.log(`Demo data ready. Password for all demo accounts: ${PASSWORD}
+console.log(`Demo data ready. Password for all demo accounts: ${isLocal ? PASSWORD : '(the DEMO_PASSWORD you set)'}
   Admin:                       studio-admin@redcherry.test
   Tūī Coffee manager+approver: mere@tui-coffee.test
   Tūī Coffee contributor:      sam@tui-coffee.test (cup sleeve project only)
