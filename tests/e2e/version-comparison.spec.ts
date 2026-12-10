@@ -77,6 +77,7 @@ test.describe.serial('version comparison', () => {
     await signIn(page, MANAGER);
     await page.goto(reviewUrl);
     await expect(page.locator('#current').getByTestId('change-summary')).toContainText('Prices updated and the logo is larger.');
+    await expect(page.getByTestId('client-current-preview').getByTestId('pdf-thumb')).toHaveCount(2); // version 2: the PDF page and the PNG
     await page.getByRole('link', { name: 'Compare versions side by side →' }).click();
     await expect(page).toHaveURL(/\/compare$/);
     const [a, b] = [page.getByTestId('compare-col-0'), page.getByTestId('compare-col-1')];

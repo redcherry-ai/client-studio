@@ -8,7 +8,8 @@ import { Card, CardTitle, Notice, PageHeader, buttonStyles } from '@/components/
 import { requireUser } from '@/lib/auth/dal';
 import { formatDateTime } from '@/lib/labels';
 import { loadChecklistVersion } from '@/lib/checklists';
-import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage } from '@/lib/proofs';
+import { currentOf, loadApprovals, loadDeclaration, loadFeedback, loadFinalFiles, loadPackage, loadPreviews } from '@/lib/proofs';
+import { PreviewThumbnails } from '@/components/compare';
 import { maxUploadMb } from '@/lib/uploads';
 import { createClient } from '@/lib/supabase/server';
 import { ClientConceptView } from './concept-view';
@@ -43,7 +44,10 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   ]);
   if (!project) notFound();
   const current = currentOf(pkg);
-  const clientChecklist = await loadChecklistVersion(supabase, current?.client_checklist_version_id);
+  const [clientChecklist, previews] = await Promise.all([
+    loadChecklistVersion(supabase, current?.client_checklist_version_id),
+    current && !website ? loadPreviews(supabase, current.files.map((f) => f.file_id)) : Promise.resolve(null), // RLS: only files this client can see
+  ]);
   const closedProject = ['archived', 'declined'].includes(project.status);
   const open = current && current.review_status !== 'approved' && !['approved', 'archived'].includes(pkg.status) && !closedProject;
   const canApprove = (perms ?? []).some((p) => (p.project_id === null || p.project_id === id) && (p.proof_package_id === null || p.proof_package_id === pkgId));
@@ -75,6 +79,13 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
                 </div>
               )}
               <VersionDetails v={{ ...current, preview_url: null }} website={website} />
+              {previews && current.files.length > 0 && (
+                <div className="mt-4 border-t border-line pt-4" data-testid="client-current-preview">
+                  <h3 className="mb-2 text-sm font-semibold">Pages</h3>
+                  <PreviewThumbnails files={current.files} previews={previews} />
+                  <p className="mt-2 text-xs text-ink-faint">Select a page to see it full size. Previews are for checking only; download the file for print-accurate colour.</p>
+                </div>
+              )}
             </Card>
           )}
 
