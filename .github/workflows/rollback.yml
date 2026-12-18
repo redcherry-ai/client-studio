@@ -1,0 +1,39 @@
+# Puts an earlier release back. Leave the box empty for the one before the current release.
+# This changes the portal only. Database changes stay in place (see docs/releases.md).
+name: Roll back live
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit id of an earlier release (empty = previous release)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Choose the release
+        id: pick
+        env:
+          WANTED: ${{ inputs.commit }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Run this from the main branch."; exit 1; }
+          target=$(bash scripts/release/pick-rollback.sh "$WANTED")
+          echo "commit=$target" >> "$GITHUB_OUTPUT"
+      - name: Put it back and confirm
+        env:
+          TARGET: ${{ steps.pick.outputs.commit }}
+          LIVE_URL: ${{ vars.LIVE_URL || 'https://studio.redcherrymarketing.co.nz' }}
+        run: |
+          bash scripts/release/point-live.sh "$TARGET" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "Roll back to ${TARGET:0:7}"
+          bash scripts/release/wait-live.sh "$LIVE_URL" "$TARGET"

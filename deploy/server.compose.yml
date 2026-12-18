@@ -13,6 +13,7 @@ x-supabase: &supabase
 
 services:
   app:
+    image: ghcr.io/redcherry-ai/client-studio-app:${RELEASE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/app.Dockerfile
@@ -58,6 +59,7 @@ services:
     volumes: [clamav-db:/var/lib/clamav]
 
   scan-worker:
+    image: ghcr.io/redcherry-ai/client-studio-scan-worker:${RELEASE_TAG:-local}
     build: { context: .., dockerfile: workers/Dockerfile }
     restart: unless-stopped
     depends_on: { clamav: { condition: service_healthy } }
@@ -70,6 +72,7 @@ services:
       NODE_OPTIONS: --max-old-space-size=256
 
   ops:
+    image: ghcr.io/redcherry-ai/client-studio-ops:${RELEASE_TAG:-local}
     build: { context: .., dockerfile: deploy/ops.Dockerfile }
     restart: unless-stopped
     environment:

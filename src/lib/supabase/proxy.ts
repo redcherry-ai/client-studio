@@ -4,7 +4,7 @@ import { publicUrl } from '@/lib/public-origin';
 import type { Database } from './database.types';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './public-env';
 
-const PUBLIC_PATHS = ['/login', '/forgot-password', '/auth/', '/invite/', '/privacy', '/api/outbox/'];
+const PUBLIC_PATHS = ['/login', '/forgot-password', '/auth/', '/invite/', '/privacy', '/api/outbox/', '/api/version'];
 const MFA_PATH = '/login/mfa';
 
 function isPublic(pathname: string) {

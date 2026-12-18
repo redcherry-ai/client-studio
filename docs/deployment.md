@@ -49,7 +49,7 @@ Keep **separate Supabase projects** for development/staging and production (spec
 * Free plan: 50 MB per file (current setting), 1 GB storage, pauses after ~1 week of low activity, no backups. Fine for development with demo data only.
 * **Before inviting real clients:** upgrade to Pro, set Storage → Settings → global file size limit to 100 MB, run `node --env-file=<env> scripts/set-upload-limit.mjs --mb 100`, and set `NEXT_PUBLIC_MAX_UPLOAD_MB=100` in Vercel.
 * Region: ap-southeast-2 (Sydney).
-* `supabase link --project-ref <ref>` then `supabase db push` to apply migrations.
+* First setup only: `supabase link --project-ref <ref>` then `supabase db push`. After that, the release workflow applies migrations (`docs/releases.md`).
 * Auth settings (mirror `supabase/config.toml`): disable sign-ups; keep the email provider enabled; minimum password length 12 with letters+digits; secure password change on; TOTP MFA enabled; Site URL = production URL; redirect allow-list = `https://<domain>/**`.
 * Auth email: configure custom SMTP (Resend SMTP) so password-reset mail comes from Red Cherry's domain. Recommended: change the *Reset password* template link to
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/account/update-password` so it works across devices.

@@ -56,10 +56,9 @@ Tested on the local stack: the standalone portal build (`BUILD_STANDALONE=1`), w
    ```
 
 ## Updating
-```bash
-git pull && docker compose -f deploy/server.compose.yml --env-file deploy/server.env --profile web up -d --build
-```
-Database migrations are applied separately with `supabase db push` (never edit a pushed migration).
+Releases are automatic once the server has been set up to collect them: see `docs/releases.md`. No terminal is needed for a normal change.
+
+Fallback, only if GitHub is unavailable: build on the server with the start command in step 8. Such a build is replaced by the next automatic release.
 
 ## Backups and restore
 * **Database:** daily at 15:30 UTC (03:30 / 04:30 NZ): `pg_dump` of the `public`, `private`, `auth` and `storage` schemas, encrypted with `age`, uploaded as `db/<time>.dump.age`.

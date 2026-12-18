@@ -1,5 +1,5 @@
 # Client Studio portal as a self-hosted Node server (low-cost path, one server).
-# Built on the server itself:
+# Built by GitHub for every release (.github/workflows/release.yml). To build by hand:
 #   docker compose -f deploy/server.compose.yml --env-file deploy/server.env build
 # NEXT_PUBLIC_* values are baked into the browser bundle at build time, so they are
 # build arguments. Secrets are NOT build arguments: they arrive at runtime only.
@@ -24,7 +24,8 @@ RUN npm run build
 
 FROM node:22-alpine AS run
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+ARG RELEASE_COMMIT=unknown
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 RELEASE_COMMIT=$RELEASE_COMMIT
 # The standalone bundle carries only the files the server needs (including the
 # certificate fonts, via outputFileTracingIncludes); static assets are copied beside it.
 COPY --from=build --chown=node:node /app/.next/standalone ./

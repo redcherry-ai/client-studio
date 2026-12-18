@@ -1,0 +1,82 @@
+# Runs on every push: code checks, database and access-rule tests, browser tests and image builds,
+# all against throwaway copies with fictional data. Nothing here touches the live portal.
+name: Checks
+
+on:
+  push:
+    branches-ignore: [releases]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  code:
+    name: Code and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - name: Install file converters used by the preview tests
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils ghostscript librsvg2-bin imagemagick shellcheck
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - name: Release scripts
+        run: shellcheck deploy/updater/*.sh scripts/release/*.sh && bash deploy/updater/update.test.sh
+
+  portal:
+    name: Database, access rules and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - name: Install file converters
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils ghostscript librsvg2-bin imagemagick
+      - run: npm ci --no-audit --no-fund
+      - name: Start a throwaway database and virus scanner
+        run: bash scripts/dev-up.sh
+      - name: Access-rule and security tests
+        run: npm run test:security
+      - name: Reset and load fictional data
+        run: npx supabase db reset && node --env-file=.env.local scripts/seed-demo.mjs > /dev/null
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e
+
+  images:
+    name: Build image (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { name: app, file: deploy/app.Dockerfile }
+          - { name: scan-worker, file: workers/Dockerfile }
+          - { name: ops, file: deploy/ops.Dockerfile }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        env:
+          FILE: ${{ matrix.file }}
+        run: |
+          docker build -f "$FILE" -t test-image \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder \
+            --build-arg RELEASE_COMMIT="$GITHUB_SHA" .
+      - name: Start the portal and check it reports its version
+        if: matrix.name == 'app'
+        run: |
+          docker run -d --name portal -p 3000:3000 \
+            -e NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder test-image
+          POLL_SECONDS=2 bash scripts/release/wait-live.sh http://localhost:3000 "$GITHUB_SHA" 1 || { docker logs portal; exit 1; }

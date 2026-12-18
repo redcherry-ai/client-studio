@@ -1,0 +1,137 @@
+# Puts the current main branch live. Started by hand (or by Claude once Derrick or Angela says yes):
+# Actions > Release to live > Run workflow. See docs/releases.md.
+name: Release to live
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_data_changes:
+        description: Allow database changes that delete or rewrite data
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+env:
+  LIVE_URL: ${{ vars.LIVE_URL || 'https://studio.redcherrymarketing.co.nz' }}
+  IMAGE_PREFIX: ghcr.io/redcherry-ai/client-studio
+
+jobs:
+  ready:
+    name: Settings are in place
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check
+        env:
+          LIVE_DATABASE_URL: ${{ secrets.LIVE_DATABASE_URL }}
+          LIVE_SUPABASE_URL: ${{ vars.LIVE_SUPABASE_URL }}
+          LIVE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.LIVE_SUPABASE_PUBLISHABLE_KEY }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Releases can only be made from the main branch."; exit 1; }
+          missing=0
+          for v in LIVE_DATABASE_URL LIVE_SUPABASE_URL LIVE_SUPABASE_PUBLISHABLE_KEY BACKUP_AGE_RECIPIENT; do
+            [ -n "${!v}" ] || { echo "::error title=Setting missing::$v is not set. See docs/releases.md."; missing=1; }
+          done
+          case "$LIVE_SUPABASE_PUBLISHABLE_KEY" in sb_secret_*) echo "::error::LIVE_SUPABASE_PUBLISHABLE_KEY holds a secret key. Replace that key in Supabase, then use the publishable one."; missing=1;; esac
+          exit "$missing"
+
+  checks:
+    needs: ready
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    name: Build and store image (${{ matrix.name }})
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix:
+        include:
+          - { name: app, file: deploy/app.Dockerfile }
+          - { name: scan-worker, file: workers/Dockerfile }
+          - { name: ops, file: deploy/ops.Dockerfile }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and push
+        env:
+          NAME: ${{ matrix.name }}
+          FILE: ${{ matrix.file }}
+          TOKEN: ${{ github.token }}
+          SUPABASE_URL: ${{ vars.LIVE_SUPABASE_URL }}
+          PUBLISHABLE_KEY: ${{ vars.LIVE_SUPABASE_PUBLISHABLE_KEY }}
+          MAX_UPLOAD_MB: ${{ vars.MAX_UPLOAD_MB || '50' }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="$IMAGE_PREFIX-$NAME:$GITHUB_SHA"
+          docker build -f "$FILE" -t "$image" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" \
+            --build-arg NEXT_PUBLIC_MAX_UPLOAD_MB="$MAX_UPLOAD_MB" \
+            --build-arg RELEASE_COMMIT="$GITHUB_SHA" .
+          docker push --quiet "$image"
+
+  database:
+    name: Back up and update the database
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.LIVE_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Compare with the live database
+        id: pending
+        env:
+          ALLOW_DATA_CHANGES: ${{ inputs.allow_data_changes }}
+        run: |
+          docker run --rm -e DATABASE_URL postgres:17-alpine sh -c \
+            'psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c "select version from supabase_migrations.schema_migrations"' > "$RUNNER_TEMP/applied.txt"
+          node --experimental-strip-types scripts/release/check-migrations.ts "$RUNNER_TEMP/applied.txt"
+      - name: Encrypted backup before any change
+        if: steps.pending.outputs.count != '0'
+        env:
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          docker run --rm -e DATABASE_URL postgres:17-alpine sh -c \
+            'pg_dump --format=custom --no-owner --no-privileges --schema=public --schema=private --schema=auth --schema=storage --dbname="$DATABASE_URL"' \
+            | age --encrypt --recipient "$RECIPIENT" --output before-release.dump.age
+          test "$(stat -c %s before-release.dump.age)" -gt 10000
+      - uses: actions/upload-artifact@v7
+        if: steps.pending.outputs.count != '0'
+        with:
+          name: database-before-release-${{ github.run_id }}
+          path: before-release.dump.age
+          retention-days: 30
+          if-no-files-found: error
+      - name: Apply database changes
+        if: steps.pending.outputs.count != '0'
+        run: npx supabase db push --db-url "$DATABASE_URL" --yes
+
+  live:
+    name: Put live and confirm
+    needs: database
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tell the server which version to collect
+        run: bash scripts/release/point-live.sh "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "Release ${GITHUB_SHA:0:7}"
+      - name: Wait for the live site to report it
+        run: |
+          bash scripts/release/wait-live.sh "$LIVE_URL" "$GITHUB_SHA"
+          echo "Live at $LIVE_URL: ${GITHUB_SHA:0:7}" >> "$GITHUB_STEP_SUMMARY"
