@@ -72,11 +72,11 @@ jobs:
         run: |
           docker build -f "$FILE" -t test-image \
             --build-arg NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co \
-            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder-not-a-real-key \
             --build-arg RELEASE_COMMIT="$GITHUB_SHA" .
       - name: Start the portal and check it reports its version
         if: matrix.name == 'app'
         run: |
           docker run -d --name portal -p 3000:3000 \
-            -e NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder test-image
+            -e NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder-not-a-real-key test-image
           POLL_SECONDS=2 bash scripts/release/wait-live.sh http://localhost:3000 "$GITHUB_SHA" 1 || { docker logs portal; exit 1; }
